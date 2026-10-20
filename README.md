@@ -29,14 +29,16 @@ fmclean/            the tool
 app.py              Streamlit analyst interface
 eval/
   datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
-  score.py          cell-level precision / recall / F1        run_selection.py  FM comparison + decision rule
+  score.py          gold (labels / injected / benchmark dirty-vs-clean) + cell-level precision / recall / F1
+  run_selection.py  FM comparison + decision rule             check_sheet.py 'check what is flagged' sheets (precision)
   check_models.py   one tiny request per candidate model      estimate.py       pre-run token/cost estimate
-  grouping.py       scoring of category grouping on injected data (recovery by variant type)
+  grouping.py       scoring of category grouping (injected data; openFDA harmonised names) by variant type
   run_standardize.py  category grouping report + review sheets for real data
   models.json       candidate models and prices
-scripts/            fetch_openfda, make_injected, make_splits, make_label_sheets
+scripts/            fetch_openfda, make_injected, make_splits, make_benchmark_json, make_label_sheets
 knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
-data/               raw/ (+ raw/docs: openFDA field reference), injected/, splits/, labels/
+data/               raw/ (+ raw/raha: benchmark dirty/clean pairs, raw/docs: openFDA field reference),
+                    benchmark/ (Hospital as nested JSON), injected/, splits/, labels/
 docs/               labelling_guide.md, data_sources.md
 tests/              offline tests (no API keys needed)
 ```
@@ -89,9 +91,33 @@ data dictionary (vet visits). Files live in `knowledge/`; in the app the text is
 editable under *Knowledge for the model* (or add a .md/.txt file). Rule: knowledge describes the data; it
 never contains labelling decisions or the errors to find, otherwise the evaluation would be inflated.
 
+## Evaluation data
+
+Every selection dataset already has ground truth, so no manual labelling is needed
+(sources and licences: `docs/data_sources.md`):
+
+| Dataset | Format | Ground truth | Used for |
+|---|---|---|---|
+| `hospital`, `flights`, `beers`, `rayyan`, `movies` | tabular | Raha benchmark: a cell is an issue where `dirty.csv` differs from `clean.csv` | detection |
+| `hospital_json` | JSON | Hospital converted to nested records (`scripts/make_benchmark_json.py`), dirty vs clean | detection |
+| `injected_csv`, `injected_json` | tabular, JSON | injected errors (`eval/inject.py`) | detection + grouping |
+| `openfda_grouping` | JSON | FDA's harmonised `openfda.generic_name` groups the raw `medicinalproduct` spellings (silver standard) | grouping only |
+| `petnames` | tabular | none: case study, flagged cells checked by hand (`eval/check_sheet.py`) | precision only |
+
+Benchmarks are split with seed 795 into dev 300 rows (FM selection) / test 600 rows (final evaluation,
+used once) / rest, stratified by errors per row (`scripts/make_splits.py`); `hospital_json` uses
+Hospital's split. `openfda_grouping` scores dev + openFDA's unused rest records (dev alone has too few
+variant spellings). Benchmark errors carry no type, so only the mechanically decidable ones (missing,
+whitespace/case) count towards syntactic recall; the rest are `unclassified` and count only in overall F1.
+
+**Pet names** (case study): after the runs, `python -m eval.check_sheet make` writes the union of the
+cells any configuration flagged to `data/labels/petnames_dev_check.csv` (blind: no model names); fill
+`correct` with yes/no, then `python -m eval.check_sheet score` gives each configuration's precision.
+
 ## FM selection
 
-1. Label the dev splits (`data/labels/*_dev.csv`) following `docs/labelling_guide.md`.
+1. The default datasets (dev splits) are tabular = the five benchmarks + `injected_csv`, JSON =
+   `hospital_json` + `injected_json` + `openfda_grouping`. Nothing to label.
 2. Fill model ids and prices in `eval/models.json` (from each provider's official pages; record the date).
    `python -m eval.check_models --list` shows the model ids your keys can use; then
    `python -m eval.check_models` sends one tiny request per model (wrong ids, missing keys or models that
@@ -104,7 +130,7 @@ never contains labelling decisions or the errors to find, otherwise the evaluati
    no-knowledge ablation):
    `python -m eval.run_selection --knowledge both`
 5. Read `eval/results/selection_summary.md`. Each run measures **detection** (all datasets) and
-   **category grouping** (injected datasets, where the correct group of every value is known). The
+   **category grouping** (injected datasets and openFDA, where the correct group of every value is known). The
    decision rule is applied **per format**: the cheapest configuration whose detection F1 *and* semantic
    grouping recovery (synonyms, alternative forms, misplaced values) are both within 0.05 of the best,
    with ≥ 95% schema-valid responses and median latency ≤ 10 s. Tabular and JSON data can each get their

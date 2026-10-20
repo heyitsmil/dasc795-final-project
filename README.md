@@ -30,6 +30,7 @@ app.py              Streamlit analyst interface
 eval/
   datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
   score.py          cell-level precision / recall / F1        run_selection.py  FM comparison + decision rule
+  check_models.py   one tiny request per candidate model      estimate.py       pre-run token/cost estimate
   grouping.py       scoring of category grouping on injected data (recovery by variant type)
   run_standardize.py  category grouping report + review sheets for real data
   models.json       candidate models and prices
@@ -92,6 +93,11 @@ never contains labelling decisions or the errors to find, otherwise the evaluati
 
 1. Label the dev splits (`data/labels/*_dev.csv`) following `docs/labelling_guide.md`.
 2. Fill model ids and prices in `eval/models.json` (from each provider's official pages; record the date).
+   `python -m eval.check_models --list` shows the model ids your keys can use; then
+   `python -m eval.check_models` sends one tiny request per model (wrong ids, missing keys or models that
+   can't return the required JSON show up here, for a fraction of a cent).
+   `python -m eval.run_selection --estimate --knowledge both` estimates tokens and cost without calling any
+   model (calibrated from your earlier calls once you have some).
 3. Develop prompts on the debug set only, then freeze `PROMPT_VERSION`:
    `python -m eval.run_selection --models <one model per provider> --datasets debug --runs 1 --tag debug`
 4. Run the comparison (3 runs per model and dataset, with knowledge; `--knowledge both` adds the

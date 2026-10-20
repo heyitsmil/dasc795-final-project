@@ -255,3 +255,24 @@ def make_client(spec: ModelSpec, **kw) -> FMClient:
         from fmclean.fm.fake import FakeClient
         return FakeClient(spec, **{"use_cache": False, **kw})  # demo answers depend on the data, not the prompt
     return ADAPTERS[spec.provider](spec, **kw)
+
+
+def list_models(provider: str, host: str = "http://localhost:11434") -> list[str]:
+    """Model ids this account (or local Ollama) can use, straight from the provider's API."""
+    if provider == "anthropic":
+        import anthropic
+        return sorted(m.id for m in anthropic.Anthropic().models.list())
+    if provider == "openai":
+        import openai
+        return sorted(m.id for m in openai.OpenAI().models.list())
+    if provider == "gemini":
+        from google import genai
+        return sorted(m.name.removeprefix("models/") for m in genai.Client().models.list()
+                      if "generateContent" in (m.supported_actions or []))
+    if provider == "ollama":
+        import urllib.request
+        with urllib.request.urlopen(f"{host}/api/tags", timeout=5) as resp:
+            return sorted(m["name"] for m in json.load(resp).get("models", []))
+    if provider == "fake":
+        return ["fake"]
+    raise ValueError(f"unknown provider {provider}")

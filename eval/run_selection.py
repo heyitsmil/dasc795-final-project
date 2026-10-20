@@ -3,6 +3,8 @@
   python -m eval.run_selection                          # all usable models, all datasets, with knowledge
   python -m eval.run_selection --knowledge both         # also without knowledge (ablation)
   python -m eval.run_selection --models claude-haiku-5-5 fake --datasets debug --runs 1
+  python -m eval.run_selection --estimate              # cost estimate only: no model is called
+  python -m eval.check_models                           # one tiny request per model before a real run
 
 Outputs (eval/results/):
   <tag>_runs.csv          one row per model x knowledge x dataset x run
@@ -253,6 +255,7 @@ def main() -> None:
                     help="give the FM the dataset's documentation (docs), not (none), or run both (ablation)")
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--no-grouping", action="store_true", help="skip category grouping (detection only)")
+    ap.add_argument("--estimate", action="store_true", help="estimate tokens and cost without calling any model")
     ap.add_argument("--tag", default="selection", help="prefix for the result files")
     args = ap.parse_args()
 
@@ -271,13 +274,23 @@ def main() -> None:
               f"{'no gold' if gold is None else f'{len(gold)} gold issue cells'}, "
               f"knowledge file: {'yes' if load_knowledge(name) else 'no'}")
 
+    settings = {"docs": [True], "none": [False], "both": [True, False]}[args.knowledge]
+    if args.estimate:
+        from eval.estimate import estimate, pipeline_calls, report
+        calls_by_setting = {k: [c for name, (ds, _) in datasets.items()
+                                for c in pipeline_calls(name, ds, k, not args.no_grouping)] for k in settings}
+        rows = estimate(load_models(args.models), calls_by_setting, args.runs)
+        print("\n" + report(rows, f"Estimate for {args.runs} run(s) x {len(datasets)} dataset(s) x "
+                                  f"{len(settings)} knowledge setting(s); prompt version {PROMPT_VERSION}. "
+                                  "No model was called."))
+        return
+
     specs = []
     for spec in load_models(args.models):
         why = usable(spec)
         print(f"skip {spec.name}: {why}") if why else specs.append(spec)
     if not specs:
         sys.exit("no usable models (set model ids in eval/models.json and API keys in .env)")
-    settings = {"docs": [True], "none": [False], "both": [True, False]}[args.knowledge]
 
     def job(spec: ModelSpec) -> list[dict]:
         out = []

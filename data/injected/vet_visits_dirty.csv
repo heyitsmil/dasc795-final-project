@@ -1,0 +1,304 @@
+visit_id,clinic,species,breed,pet_name,age_years,weight_kg,visit_date,discharge_date,owner_phone,state,fee_usd
+V0001,Chesapeake Pet Care,Dog,Beagle,Daisy,10,light,2024-08-20,2024-08-22,(757) 555-6990,VA,92.37
+V0002,N/A,Bird,Budgerigar,Penny,11,0.45,2024-01-28,2024-01-28,(410) 555-6535,XX,311.28
+V0003,Virginia Beach Vet Clinic,Cat,Domestic Shorthair,N/A,11,6.5,2024-08-31,2024-09-02,(757) 555-3606,VA,187.09
+V0004,Virginia Beach Vet Clinic,Cat,Mixed breed,Bear,10,6.6,2024-01-24,2024-01-25,(804) 555-9535,MD,70.64
+V0005,Chesapeake Pet Care,Dog,Golden Retriever,Teddy,15,31.9,2024-09-19,2024-09-22,(919) 555-0895,VA,279.97
+V0006,Virginia Beach Vet Clinic,Dog,Beagle,Nala,11,37.8,2024-04-16,2024-04-17,(804) 555-4434,NC,314.68
+V0007,Norfolk Animal Hospital,Rabbit,Netherland Dwarf,Molly,1,2.8,2024-01-05,2024-01-05,(919) 555-1152,VA,122.29
+V0008,Virginia Beach Vet Clinic,Dog,Labrador Retriever,Gus,6,20.9,2024-03-01,2024-03-01,(757) 555-5559,MD,136.04
+V0009,Norfolk Animal Hospital,Cat,Persian,Milo,5,6.9,2024-01-19,2024-01-19,(804) 555-4681,MD,162.07
+V0010,Virginia Beach Vet Clinic,Cat,Persian,Pepper,84 months,6.4,2024-05-05,2024-05-05,(757) 555-9017,Virginia,159.72
+V0011,Norfolk Animal Hospital,Dog,Beagle,Nala,15,16.3,2024-10-03,2024-10-03,(757) 555-2306,VA,96.46
+V0012,Chesapeake Pet Care,Dog,Dachshund,Molly,5,9.8,,2024-12-01,(804) 555-2072,VA,164.96
+V0013,Norfolk Animal Hospital,Dog,Beagle,Winston,3,17.6,2024-08-09,2024-08-11,(757) 555-2212,VA,196.89
+V0014,Chesapeake Pet Care,Rabbit,Mixed breed,Teddy,4,2.3,2024-06-08,2024-06-08,(804) 555-7150,VA,104.28
+V0015,Virginia Beach Vet Clinic,Dog,German Shepherd,Rosie,8,4.9,2024-08-05,2024-08-05,(919) 555-3819,VA,102.15
+V0016,Norfolk Animal Hospital,Cat,Siamese,Ziggy,16,5.4,2024-04-18,2024-04-21,(757) 555-2152,VA,354.04
+V0017,Norfolk Animal Hospital,Cat,Maine Coon,Molly,5,3.3,2024-05-11,2024-05-11,(757) 555-7746,NC,131.52
+V0018,Virginia Beach Vet Clinic,Cat,Maine Coon,Olive,8,7.0,2024-04-09,2024-04-09,(757) 555-7648,MD,110.86
+V0019,Chesapeake Pet Care,Cat,Siamese,Luna,11,3.7,2024-02-22,2024-02-22,(757) 555-3430,VA,140.83
+V0020,Chesapeake Pet Care,Cat,Mixed breed,Oliver,9,4.4,2024-03-15,2024-03-15,7575550315,va,-1
+V0021,Chesapeake Pet Care,Cat,Domestic Shorthair,Ziggy,60 months,6.0,2024-02-25,2024-02-25,(757) 555-3082,VA,304.34
+V0022,Chesapeake Pet Care,Rabbit,Netherland Dwarf,Pepper,8,2.8,2024-04-14,2024-04-14,(804) 555-7115,NC,104.37
+V0023,Virginia Beach Vet Clinic,Rabbit,Netherland Dwarf,Oliver,10,2.9,2024-08-25,2024-08-25,(919) 555-0137,Virginia,82.4
+V0024,Chesapeake Pet Care,Dog,Golden Retriever,Olive,1,24.8,2024-07-14,2024-07-01,(757) 555-6505,NC,138.63
+V0025,Chesapeake Pet Care,Rabbit,Mixed breed,Luna,9,1.1,2024-12-19,2024-12-21,(410) 555-6935,VA,260.29
+V0026,Norfolk Animal Hospital,Dog,Mixed breed,Bear  ,1,27.1,2024-11-09,,(410) 555-8664,VA,148.45
+V0027,Norfolk Animal Hospital,Cat,Domestic Shorthair,Lily,16,12.8 lb,2024-11-09,2024-11-09,(410) 555-2137,VA,386.67
+V0028,Norfolk Animal Hospital,Cat,Persian,Penny,9,6.4,2024-04-13,2024-04-13,(757) 555-7989,NC,118.24
+V0029,Norolk Animal Hospital,Dog,Golden Retriever,Max,14,14.0,1900-01-01,2024-07-10,(757) 555-0618,MD,107.1
+V0030,Virginia Beach Vet Clinic,Dog,Golden Retriever,Charlie,2,16.2,2024-09-28,2024-10-01,(410) 555-5341,NC,142.31
+V0031,Chesapeake Pet Care,Bunny,Mixed breed,Penny,0,1.6,2024-11-29,2024-11-29,(410) 555-3404,VA,273.77
+V0032,Chesapeake Pet Care,Cat,Domestic Shorthair,Ziggy,8,3.2,2024-07-11,2024-07-11,(804) 555-8754,MD,82.06
+V0033,Chesapeake Pet Care,Cat,Mixed breed,"Luna, Pepper",1000,3.8,2024-09-27,2024-09-27,(919) 555-1864,NC,230.52
+V0034,Chesapeake Pet Care,Dog,Mixed breed,Bella,3,16.8,2024-08-23,2024-08-24,(804) 555-6507,MD,183.4
+V0035,Virginia Beach Vet Clinic,Cat,Maine Coon,Nala,8,4.6,2024-04-11,2024-04-12,(804) 555-7214,VA,299.42
+V0036,Chesapeake Pet Care,Dog,Mxied breed,Olive,2,17.4,2024-06-12,2024-05-24,(804) 555-9426,VA,229.61
+V0037,Norfolk Animal Hospital,Cat,Persian,Lily,4,4.5,2024-09-13,2024-09-13,(804) 555-8972,VA,54.2
+V0038,Virginia Beach Vet Clinic,Dog,Beagle,Milo,12,11.7,2024-07-03,2024-07-03,9195554840,VA,287.18
+V0039,Virginia Beach Vet Clinic,Dog,-,Bella,0,7.8,2024-12-15,2024-12-15,000-000-0000,VA,147.34
+V0040,-,Dog,Dachshund,Gus,10,7.6,2024-09-09,2024-09-11,(410) 555-4868,NC,131.21
+V0041,Norfolk Animal Hospital,Cat,Siamese,Sadie,9,3.5,2024-03-13,2024-03-15,(757) 555-7244,MD,212.23
+V0042,Virginia Beach Vet Clinic,Dog,German Shepherd,Pepper,11,34.4,,2024-11-23,(804) 555-5757,VA,64.68
+V0043,Norfolk Animal Hospital,Cat,Maine Coon,Rosie,3,4.8,2024-08-25,2024-08-28,(000) 000-0000,VA,329.29
+V0044,Norfolk Animal Hospital,Rabbit,Netherland Dwarf,Molly,6,1.8,2024-04-23,2024-04-23,(919) 555-8991,NC,278.86
+V0045,Norfolk Animal Hospital,Cat,Siamese,Bear,2,5.0,2024-05-18,2024-05-19,(757) 555-6963,VA,140.34
+V0046,Virginia Beach Vet Clinic,Siamese,Siamese,Lily,15,5.3,2024-12-03,2024-12-03,(804) 555-1138,VA,294.55
+V0047,Norfolk Animal Hospital,Cat,Siamese,Murphy,10,5.0,2024-04-11,2024-04-13,(804) 555-3985,VA,387.57
+V0048,Chesapeake Pet Care,Cat,Domestic Shorthair,Cooper,6,3.3,2024-06-20,2024-06-20,(804) 555-6181,VA,-1
+V0049,Norfolk Animal Hospital,Cat,Mixed breed,Cooper,18,4.2,2024-03-27,2024-03-27,(410) 555-7546,Virg.,139.33
+V0050,Chesapeake Pet Care,Dog,Doxie,Bear,14,21.9,2024-08-15,2024-08-17,(804) 555-2586,VA,164.27
+V0051,Chesapeake Pet Care,Cat,Mixed breed,Sadie,14,5.9,0000-00-00,2024-06-29,(919) 555-5726,VA,325.63
+V0052,Norfolk Animal Hospital,Cat,Siamese,N/A,8,5.4,2024-04-14,2024-04-15,(919) 555-7959,VA,122.92
+V0053,Chesapeake Pet Care,Dog,German Shepherd,Sadie,3,22.8,2024-09-29,2024-09-29,(919) 555-6619,VA,327.19
+V0054,Virginia Beach Vet Clinic,Cat,Persian,Winston,12,4.2,2024-10-03,2024-10-05,(757) 555-7251,VA,65.45
+V0055,Chesapeake Pet Care,Dog,Labrado rRetriever,Penny,9,22.2,1900-01-01,2024-09-13,(410) 555-4946,VA,122.13
+V0056,Chesapeake Pet Care ,Bird,Cockatiel,Penny,1,0.08,2024-08-08,2024-08-09,919.555.3563,VA,-1
+V0057,Norfolk Animal Hospital,Cat,Maine Coon,Max,2,5.8,2024-07-23,2024-07-23,(757) 555-8667,MD,372.25
+V0058,Norfolk Animal Hospital,Dog,Golden Retriever,Charlie,0,24.8,1900-01-01,2024-02-24,(804) 555-6502,VA,153.44
+V0059,Norfolk Animal Hospital,Dog,German Shepherd,Penny,15,21.1,11/04/2024,2024-11-07,(757) 555-3542,Va.,391.56
+V0060,Virginia Beach Vet Clinic,Dog,Dachshund,N/A,2,21.7,2024-05-24,2024-05-26,(410) 555-2715,XX,285.13
+V0061,Chesapeake Pet Care,Cat,Maine Coon,Charlie,16,4.9,2024-09-14,2024-09-14,000-000-0000,MD,227.22
+V0062,Norfolk Animal Hospital,Dog,Labrador Retriever,Murphy,0,13.4,2024-07-28,2024-07-30,(804) 555-5019,MD,332.37
+V0063,Chesapeake Pet Care,Dog,Golden Retriever,Olive,4,6.4,2024-01-10,2024-01-12,(804) 555-3364,ZZ,148.0
+V0064,Chesapeake Pet Care,Dog,Labrador Retriever,Molly,1,37.7,2024-03-07,2024-03-10,(757) 555-9808,VA,274.06
+V0065,Virginia Beach Vet Clinic,Dog,Beagle,Sadie,13,34.5,2024-07-03,2024-07-06,(410) 555-2026,VA,371.84
+V0066,Norfolk Animal Hospital,Dog,Dachshund,unknown,14,14.5,2024-02-24,2024-02-24,(757) 555-0073,NC,371.52
+V0067,Norfolk Animal Hospital,Dog,Dachshund,Bear,6,18.3,2024-11-25,2024-11-26,(757) 555-0246,VA,162.45
+V0068,Chesapeake Pet Care,Cat,Maine Coon,Rosie,10,3.4,2024-07-28,2024-07-28,(410) 555-0487,NC,243.53
+V0069,Virginia Beach Vet Clinic,Bird,Budgerigar,unknown,5,0.43,2024-07-03,2024-07-03,(757) 555-1036,VA ,186.87
+V0070,Norfolk Animal Hospital,Cat,Domestic Shorthair,N/A,15,4.8,2024-12-06,,(919) 555-9638,VA,313.14
+V0071,Chesapeake Pet Care,Cat,Domestic Shorthair,Ziggy,3,6.3,2024-08-15,2024-08-18,(757) 555-4611,VA,205.0
+V0072,Chesapeake Pet Care,Cat,Siamese,Penny,-1,6.3,2024-08-24,2024-08-24,(410) 555-8002,VA,392.66
+V0073,Virginia Beach Vet Clinic,,German Shepherd,Luna,1,23.1,2024-12-12,2024-12-12,(757) 555-3013,NC,381.09
+V0074,Norfolk Animal Hospital, Dog,Dachshund,Olive,7,22.0,2024-08-22,2024-08-22,(757) 555-0741,NC,64.54
+V0075,Norfolk Animal Hospital,Dog,Beagle,Winston,10,34.7,2024-10-12,2024-10-13,(410) 555-8747,Virginia,287.39
+V0076,Norfolk Animal Hospital,Cat,Domestic Shorthair,Penny,12,5.8,2024-10-18,2024-10-20,804-555-9527,VA,233.74
+V0077,Chesapeake Pet Care,Cat,Domestic Shorthair,Olive,11,4.2,2024-01-30,2024-02-02,(804) 555-2217,VA,261.93
+V0078,Virginia Beach Vet Clinic,Rabbit,Holland Lop,Oliver,8,2.5,02 May 2024,2024-05-05,(804) 555-9001,VA,234.5
+V0079,Chesapeake Pet Care,Cat,Maine Coon,Winston,3,5.0,2024-08-28,2024-08-28,(804) 555-8462,NC,159.19
+V0080,Norfolk Animal Hospital,Cat,Siamese,Nala,8,5.3,2024-01-14,2024-01-14,(410) 555-1111,VA,50.93
+V0081,Virginia Beach Vet Clinic,Bird,Parrot,Sadie,0,0.11,2024-12-24,2024-12-24,(919) 555-2107,VA,134.54
+V0082,Norfolk Animal Hospital,Rabbit,Mixed breed,Gus,1,1.4,07 Aug 2024,2024-08-08,(804) 555-3536,NC,237.29
+V0083,Chesapeake Pet Care,Cat,Maine Coon,Olive,0,5.8,2024-01-31,2024-02-03,(410) 555-5750,VA,198.51
+V0084,Virginia Beach Vet Clinic,Dog,Sausage dog,Charlie,2,7.4,2024-12-05,2024-12-06,(804) 555-0440,Virginia,184.69
+V0085,Virginia Beach Vet Clinic,Cat,Domestic Shorthair,Pepper,1,6.7,2024-12-07,2024-12-07,(757) 555-0258,VA,309.51
+V0086,Norfolk Animal Hospital,Dog,Mixed breed,Rosie,3,24.0,2024-04-04,2024-04-04,(919) 555-4420,VA,303.39
+V0087,Chesapeake Pet Care,Cat,DSH,Lily,13,3.3,2024-12-08,,(919) 555-3807,VA,114.29
+V0088,Virginia Beach Vet Clinic,Dog,Dachshund,Lucy,1,18.6,2024-05-30,2024-06-02,(919) 555-5830,va,208.48
+V0089,-,Dog,German Shepherd,Pepper,7,30.3,2024-12-19,2024-11-12,(410) 555-7707,VA,385.92
+V0090, Norfolk Animal Hospital,Cat,Siamese,,1,3.9,2024-03-21,2024-03-21,(410) 555-3849,MD,389.14
+V0091,Virginia Beach Vet Clinic,Dog,Dachshund,Lucy,8,4.6,1900-01-01,2024-01-08,(919) 555-6851,NC,345.54
+V0092,Virginia Beach Vet Clinic,Dog,Dachshund,Luna,13,22.2,2024-04-25,2024-04-28,(410) 555-9696,VA,280.23
+V0093,Norfolk Animal Hospital,Dog,Golden Retriever,Lily,6,9.1,2024-08-28,2024-08-29,(410) 555-2589,VA,280.81
+V0094,Chesapeake Pet Care,Dog,Labrador Retriever,Daisy,10,25.3,2024-03-07,2024-03-09,(804) 555-4771,NC,265.21
+V0095,Virginia Beach Vet Clinic,Dog,Dachshund,Lucy,15,12.0,2024-03-26,2024-03-26,(804) 555-9535,VA,236.36
+V0096,Norfolk Animal Hospital,Dog,German Shepherd,Molly,2,30.4,2024-10-24,2024-10-27,(919) 555-8778,VA,250.35
+V0097,Norfolk Animal Hospital,Bird,Cockatiel,Molly,12,0.07,2024-05-18,2024-05-18,(919) 555-9691,MD,318.93
+V0098,Norfolk Animal Hospital,Dog,Mixed breed,Lucy,10,11.6,2024-10-09,2024-10-09,(757) 555-3454,VA,
+V0099,Chesapeake Pet Care,Cat,Domestic Shorthair,Charlie,7,3.5,2024-11-03,2024-11-04,(410) 555-2208,NC,136.26
+V0100,Virginia Beach Vet Clinic,Cat,Maine Coon,Daisy,14,4.5,2024-08-31,2024-08-31,(804) 555-2160,VA,321.08
+V0101,Chesapeake Pet Care,Cat,Maine Coon,Bear,2,6.3,2024-10-15,2024-10-16,(804) 555-4954,VA,375.24
+V0102,Chesapeake Pet Care,Dog,German Shepherd,Hazel,15,19.6,2024-08-26,2024-08-26,(757) 555-2128,VA,290.27
+V0103,Virginia Beach Vet Clinic,Cat,Domestic Shorthair,Max,999,5.8,2024-10-24,2024-10-25,(410) 555-5434,ZZ,$252.68
+V0104,Chesapeake Pet Care,Rabbit,Netherland Dwarf,unknown,2,2.1,2024-10-12,2024-10-15,(757) 555-1130,VA,328.9
+V0105,Virginia Beach Vet Clinic,Cat,Domestic Shorthair,Gus,7,4.5,2024-04-25,2024-04-27,(919) 555-4942,VA,210.01
+V0106,Chesapeake Pet Care,Siamese,German Shepherd,Pepper,1000,31.8,2024-07-11,2024-07-14,(410) 555-2621,VA,389.55
+V0107,Virginia Beach Vet Clinic,Puppy,Golden Retriever,Sadie,12,12.9,2024-12-28,2024-12-28,(757) 555-0185,VA,63.02
+V0108,Chesapeake Pet Care,Cat,Maine Coon,Charlie,999,6.9,2024-09-13,2024-09-13,(919) 555-4824,VA,338.87
+V0109,Chesapeake Pet Care,Cat,Mixed breed,Olive,5,6.8,2024-01-15,2024-01-17,(757) 555-8728,VA,188.59
+V0110,Chesapeake Pet Care,Cat,Persian,Murphy,17,3.2,2024-04-05,2024-04-08,(919) 555-4570,VA,288.45
+V0111,Chesapeake Pet Care,Cat,Mixed breed,Gus,8,light,2024-03-24,2024-03-24,(410) 555-5812,VA,269.59
+V0112,Norfolk Animal Hospital,Dog,Labrador Retriever,Cooper,10,8.1,2024-05-22,2024-05-25,(757) 555-5776,NC,236.9
+V0113,Chesapeake Pet aCre,Cat,Persian,Winston,5,4.5,2024-06-02,2024-06-05,(757) 555-5712,VA,282.58
+V0114,Virginia Beach Vet Clinic,Dog,Mixed breed,Cooper,7,30.6,2024-01-31,2024-01-31,(919) 555-3670,VA,219.58
+V0115,Norfolk Animal Hospital,Dog,Golden Retriever,Luna,6,28.6,2024-12-01,2024-12-04,(757) 555-6373,MD,142.63
+V0116,Ches. Pet Care,Rabbit,Holland Lop,Olive,6,4.2 lb,2024-08-31,,(410) 555-3523,VA,-1
+V0117,Virginia Beach Vet Clinic,Dog,Beagle,Lily,6,16.5,2024-08-15,2024-08-15,(919) 555-9205,MD,264.03
+V0118,Norfolk Animal Hospital,Dog,German Shepherd,Charlie,9,38.6,2024-03-30,2024-03-31,(804) 555-2016,NC,315.91
+V0119,Virginia Beach Vet Clinic,Dog,Beagle,Murphy,1,32.5,2024-07-22,2024-07-22,(410) 555-6938,VA,316.16
+V0120,Norfolk Animal Hospital,Cat,Domestic Shorthair,Winston,7,5.3,2024-08-10,2024-08-11,(919) 555-5153,NC,175.18
+V0121,CHESAPEAKE PET CARE,Dog,Labrador Retriever,Winston,8,10.6,2024-05-29,2024-06-01,(757) 555-4789,VA,117.29
+V0122,Virginia Beach Vet Clinic,Dog,Labrador Retriever,Oliver,5,17.7,2024-11-07,2024-11-08,(757) 555-6297,VA,222.77
+V0123,Chesapeake Pet Care,Cat,Domestic Shorthair,Daisy,3,4.9,2024-01-08,2024-01-09,(804) 555-5257,VA,152.79
+V0124,Norfolk Animal Hospital,Dog,Labrador Retriever,Max,14,32.0,2024-11-13,2024-11-13,(000) 000-0000,VA,254.66
+V0125,Norfolk Animal Hospital,Rabbit,Holland Lop,Gus,0,1.2,2024-03-17,2024-03-20,(804) 555-1260,VA,175.45
+V0126,Norfolk Animal Hospital,Dog,Beagle,Olive,10,37.5,2024-02-28,2024-03-02,(410) 555-9605,VA ,287.61
+V0127,Virginia Beach Vet Clinic,Dog,German Shepherd,Lucy,6,12.0,2024-12-08,2024-12-08,(919) 555-4612,VA,233.84
+V0128,Chesapeake Pet Care,Dog,Beagle,Winston,9,39.7,2024-10-27,2024-10-27,(410) 555-1076,VA,63.01
+V0129,Virginia Beach Vet Clinic,Cat,Maine Coon,Lucy,3,5.0,2024-09-29,2024-09-30,(919) 555-4529,MD,385.6
+V0130,Virginia Beach Vet Clinic,Cat,Siamese,Murphy,15,3.4,2024-02-09,2024-02-12,(757) 555-7720,VA,248.04
+V0131,Norfolk Animal Hospital,Dog,Labrador Retriever,Rosie,0,2640.0,2024-04-10,2024-04-12,(919) 555-1418,VA,281.53
+V0132,Norfolk Animal Hospital,Dog,Beagle,Teddy,3,22.9,2024-03-21,2024-03-21,(919) 555-1108,VA,181.13
+V0133,Virginia Beach Vet Clinic,Cat,Mixed breed,,999,5.5,2024-02-20,2024-02-20,410.555.2397,NC,280.78
+V0134,Virginia Beach Vet Clinic,Dog,Beagle,Daisy,14,33.7,21 May 2024,20240522,(410) 555-5370,VA,373.47
+V0135,Chesapeake Pet Care,Cat,Mixed breed,"Ziggy, Murphy",,3.4,2024-01-24,2024-01-24,(757) 555-7343,NC,98.03
+V0136,Chesapeake Pet Care,,Dachshund,Hazel,15,9.9,2024-07-06,2024-07-09,(410) 555-7275,VA,186.96
+V0137,Virginia Beach Vet Clinic,Cat,Persian longhair,Bear,8,6.4,,2024-12-14,(410) 555-8543,VA,169.87
+V0138,Virginia Beach Vet Clinic,Dog,Dachshud,Luna,13,30.2,2024-11-23,2024-11-23,(804) 555-1652,VA,241.49
+V0139,Unknown,Cat,Mixed breed,Nala,15,5.9,2024-05-30,2024-06-02,(410) 555-0778,VA,320.83
+V0140,Chesapeake Pet Care,Dog,Dachshund,Oliver,2,36.2,2024-01-12,2024-01-12,000-000-0000,VA,93.42
+V0141,Chesapeake Pet Care,Biird,Cockatiel,Oliver,9,0.17,2024-03-27,2024-03-30,(919) 555-6667,VA,212.79
+V0142,Virginia Beach Vet Clinic,Dog,Beagle,Teddy,7,36.8,2024-06-26,2024-06-26,(804) 555-7983,VA,256.8
+V0143,Chesapeake Pet Care,Cat,Mixed breed,"Daisy, Cooper",9,0,2024-08-27,2024-08-29,(919) 555-4251,VA,132.81
+V0144,Virginia Beach Vet Clinic,Dog,Mixed breed,Penny,2,13.6,11/22/2024,2024-11-25,(919) 555-5839,VA,208.94
+V0145,Virginia Beach Vet Clinic,Dog,German Shepherd,Lily,10,17.8,2024-08-07,2024-08-10,(919) 555-9651,VA,232.09
+V0146,Chesapeake Pet Care,Dog,Mixed breed,Teddy,0,14.7,2024-01-04,2024-01-04,(919) 555-1843,VA,98.44
+V0147,Chesapeake Pet Care,Dog,Beagle,Ziggy,11,31.9,2024-03-14,2024-03-14,919.555.0571,MD,324.08
+V0148,Chesapeake Pet Care,Bird,Parrot,Bella,0,0.09,2024-08-01,2024-08-01,(804) 555-9129,VA,83.89
+V0149,Norfolk Animal Hospital,Cat,Persian,Hazel,12,3.7,2024-12-13,2024-12-13,(804) 555-2871,MD,395.69
+V0150,Chesapeake Pet Care,Cat,Mixed breed,Bella,2,5.5,2024-07-02,2024-07-02,(410) 555-4686,VA,66.9
+V0151,Chesapeake Pet Care,Cat,Domestic Shorthair,Cooper,9,4.3,2024-06-15,2024-06-17,(804) 555-6617,VA,-1
+V0152,Virginia Beach Vet Clinic,Bird,Parrot,Milo,7,0.29,2024-06-10,2024-06-10,(757) 555-9099,VA,178.96
+V0153,Chesapeake Pet Care,Dog,Mixed breed,Oliver,4,23.4,2024-10-03,2024-10-03,(410) 555-7874,VA,343.18
+V0154,Chesapeake Pet Care,Cat,Mixed breed,Rosie,14,4.2,2024-12-26,2024-12-26,(757) 555-5001,NC,197.4
+V0155,Chesapeake Pet Care,Cat,Mixde breed,Luna,7,4.1,2024-02-21,2024-02-23,(804) 555-2462,VA,90.92
+V0156,Chesapeake Pet Care,Dog,Beagle,Winston,9,17.3,2024-08-12,12 Aug 2024,(919) 555-3225,MD,117.03
+V0157,Norfolk Animal Hospital,Cat,Mixed breed,Bear,0,3.6,2024-06-01,2024-06-01,(410) 555-9480,Virginia,137.19
+V0158,Norfolk Animal Hospital,Dog,Golden Retriever,Cooper,10,27.5,2024-11-02,2024-11-04,757.555.7061,NC,69.36
+V0159,Norfolk Animal Hospital,Cat,Siamese,Olive,5,5.6,2024-09-21,2024-09-21,(804) 555-0872,MD,81.26
+V0160,Norfolk Animal Hospital,Dog,Beagle,unknown,0,38.1,2024-01-30,2024-01-30,(757) 555-1364,NC,254.22
+V0161,Norfolk Animal Hospital,Dog,Dachshund,Olive,3,36.3,2024-06-09,2024-06-12,(804) 555-0407,NC,61.64
+V0162,Chesapeake Pet Care,Cat,Persian,Lily,18,3.3,2024-03-04,2024-03-07,(804) 555-2721,VA,221.14
+V0163,Norfolk Animal Hospital,Cat,Siamese,Bear,5,4.8,2024-10-28,2024-10-29,(757) 555-7916,VA,337.31
+V0164,Norfolk Animal Hospital,Cat,Persian,Winston,12,5.3,2024-05-01,2024-05-01,(804) 555-8595,MD,238.1
+V0165,Virginia Beach Vet Clinic,Cat,Siamese,Murphy,999,5.0,2024-01-28,2024-01-28,(410) 555-0823,XX,394.12
+V0166,Norfolk Animal Hospital,Dog,German Shepherd,Nala,13,20.2,2024-07-02,2024-07-02,(757) 555-6858,VA,334.07
+V0167,Norfolk Animal Hospital,Dog,Beagle,Murphy,72 months,1340.0,2024-10-20,2024-10-20,(804) 555-3951,VA,188.97
+V0168,Chesapeake Pet Care,Dog,German Shepherd,Murphy,15,27.6,2024-08-19,2024-08-20,(410) 555-5477,VA,112350.0
+V0169,Unknown,Dog,Labrador Retriever,Penny,15,35.5,2024-10-27,2024-10-27,(757) 555-6529,VA,259.23
+V0170,Virginia Beach Vet Clinic,Cat,Mixed breed,Oliver,11,4.4,2024-06-15,2024-06-15,(804) 555-9569,NC,311.84
+V0171,Norfolk Animal Hospital,Dog,Dachshund,Nala,10,10.7,2024-06-28,2024-06-29,(757) 555-7964,VA,107.11
+V0172,Chesapeake Pet Care,Dog,Dachshund,Murphy,0,22.8,2024-01-16,2024-01-17,757.555.7657,VA,307.51
+V0173,Norfolk Animal Hospital,Cat,Mixed breed,Lily,18,4.1,2024-12-13,2024-12-15,(410) 555-4008,VA,353.63
+V0174,Norfolk Animal Hospital,Cat,Domestic Shorthair,Daisy,8,360.0,2024-11-29,2024-12-01,(919) 555-6702,VA,205.46
+V0175,Virginia Beach Vet Clinic,Cat,Siamese,Max,12,4.7,2024-03-25,2024-03-28,(757) 555-8316,NC,196.38
+V0176,Norfolk Animal Hospital,Dog,Beagle,Charlie,5,18.5,2024-07-03,2024-07-03,(919) 555-2360,MD,-1
+V0177,Virginia Beach Vet Clinic,Dog,German Shepherd,Sadie,12,4.7,,2024-03-04,(804) 555-9807,VA,168.96
+V0178,Norfolk Animal Hospital,Dog,beagle,Sadie,,2040.0,2024-12-13,2024-12-13,(804) 555-0214,VA,84.61
+V0179,Virginia Beach Vet Clinic,Cat,Domestic Shorthair,Winston,1,5.8,2024-06-19,2024-06-22,(410) 555-4680,VA,143.92
+V0180,Virginia Beach Vet Clinic,Cat,Persian,"Sadie, Lily",4,4.9,2024-07-30,2024-08-01,(804) 555-9633,MD,283620.0
+V0181,Norfolk Animal Hospital,Cat,Mixed breed,Hazel,5,370.0,2024-10-18,2024-10-18,(804) 555-9892,VA,210.79
+V0182,Norfolk Animal Hospital,Rabbit,Mixed breed,Penny,10,1.9,2024-07-27,2024-07-27,(410) 555-7739,VA,375.84
+V0183,Chesapeake Pet Care,Rabbit,Netherland Dwarf,Olive,2,2.3,2024-08-20,2024-08-23,(919) 555-1543,NC,273.23
+V0184,Virginia Beach Vet Clinic,Dog,Golden Retriever,Teddy,11,22.3,2024-07-12,2024-07-13,(919) 555-9949,MD,383.99
+V0185,Chesapeake Pet Care,Dog,German Shepherd,Nala,15,11.0,2024-12-05,2024-12-05,(757) 555-1104,VA,142.39
+V0186,Norfolk Animal Hospital,Bird,Budgerigar,Hazel,2,0.13,10/21/2024,2024-10-21,(410) 555-2571,VA,250.13
+V0187,Norfolk Animal Hospital,Cat,Persian,Max,3,3.6,2024-10-10,2024-10-11,(757) 555-9978,VA,52.84
+V0188,Virginia Beach Vet Clinic,Dog,Dachshund,Nala,11,15.2,2024-07-18,2024-07-18,(804) 555-5897,North Carolina,157.68
+V0189,Virginia Beach Vet Clinic,Cat,Maine Coon,Lily,16,3.0,2024-06-11,2024-06-11,(757) 555-1182,NC,304.05
+V0190,Norfolk Animal Hospital,Robot,Beagle,Max,3,18.9,2024-09-29,2024-09-29,(804) 555-0114,VA,387.06
+V0191,Virginia Beach Vet Clinic,Rabbit,Holland Lop,Olive,9,2.5,2024-05-20,2024-05-21,(919) 555-1662,VA,350.72
+V0192,Chesapeake Pet Care,Dog,Golden Retriever,Teddy,13,36.9,2024-06-21,2024-06-24,(410) 555-9101,NC,-1
+V0193,Virginia Beach Vet Clinic,Cat,Siamese,Ziggy,16,6.7,2024-08-23,2024-08-23,(919) 555-0066,VA,205.01
+V0194,Chesapeake Pet Care,Dog,Mixed breed,Winston,9,21.1,2024-04-25,2024-04-28,(757) 555-2773,VA,209.31
+V0195,Norfolk Animal Hospital,Cat,Mixed breed,Sadie,6,6.8,0000-00-00,2024-06-24,(919) 555-2642,VA,243.09
+V0196,Norfolk Animal Hospital,Dog,Golden Retriever,Sadie,13,35.4,2024-01-09,2024-01-12,(410) 555-6977,VA,181.65
+V0197,Norfolk Animal Hospital,Dog,Labrador Retriever,Lucy,13,23.9,2024-03-16,2024-03-16,(757) 555-1861,VA,322.47
+V0198,Norfolk Animal Hospital,Cat,Siamese,Nala,5,6.7,2024-03-08,2024-03-10,(919) 555-7390,VA,169.96
+V0199,Virginia Beach Vet Clinic,Bird,cockatiel,Hazel,11,0.42,2024-12-11,2024-12-11,(804) 555-6744,VA,393.37
+V0200,Norfolk Animal Hospital,Cat,Persian,Murphy,18,3.3,2024-01-26,2024-01-01,(804) 555-5010,VA,270.28
+V0201,Chesapeake Pet Care,Cat,Siamese,Sadie,8,3.5,2024-01-08,2023-12-07,(410) 555-7147,VA,322.94
+V0202,Chesapeake Pet Care,Rabbit,Holland Lop,Lily,2,1.4,2024-03-05,2024-03-06,(919) 555-0332,NC,140.48
+V0203,Norfolk Animal Hospital,Dog,Mixed breed,Oliver,8,36.1,2024-10-28,2024-10-31,(410) 555-7921,NC,80.65
+V0204,Chesapeake Pet Care,Cat,Persian,Daisy,11,5.4,2024-07-21,2024-07-21,(410) 555-4992,VA,62.14
+V0205,Chesapeake Pet Care,Dog,Beagle,Penny,1,24.3,2024-08-08,2024-08-08,(410) 555-5248,NC,150.67
+V0206,Virginia Beach Vet Clinic,Dog,Mixed breed,Bella,15,35.4,2024-08-26,2024-08-26,(804) 555-4167,MD,242.07
+V0207,Virginia Beach Vet Clinic,Dog,Golden Retriever,Charlie,3,24.9,2024-04-05,2024-03-29,(757) 555-6576,VA,$208.05
+V0208,Virginia Beach Vet Clinic,Bird,Budgerigar,Oliver,3,0.4,2024-07-01,2024-07-02,(757) 555-4004,VA,284.58
+V0209,Chesapeake Pet Care,Dog,German Shepherd,Milo,3,22.2,2024-05-09,2024-05-09,(410) 555-3442,VA,251.52
+V0210,Chesapeake Pet Care,Dog,Labrador Retriever,Ziggy,12,19.5,2024-10-17,2024-10-20,(757) 555-1136,VA,170.95
+V0211,Chesapeake Pet Care,Dog,Beagle,Bear,0,14.2,2024-05-03,2024-05-03,(757) 555-4976,VA,307.99
+V0212,Chesapeake Pet Care,Dog,Golden Retriever,Winston,6,29.1,2024-12-10,2024-12-10,(410) 555-6237,VA,151.34
+V0213,Chesapeake Pet Care,Cat,Siamese,Lucy,2,5.0,2024-01-20,2024-01-20,(804) 555-6652,NC,256.71
+V0214,Virginia Beach Vet Clinic,Cat,Domestic Shorthair,Molly,2,3.7,2024-07-17,2024-07-17,(804) 555-4206,VA,311.25
+V0215,Virginia Beach Vet Clinic,Dog,Mixed breed,Murphy,5,13.6,2024-03-20,2024-03-20,(410) 555-4869,VA,58.16
+V0216,Virginia Beach Vet Clinic,Rabbit, Mixed breed,Bear,5,2.5,2024-01-16,2024-01-16,(757) 555-1121,NC,356.86
+V0217,Virginia Beach Vet Clinic,Dog,Golden Retriever,Max,9,32.8,2024-08-31,2024-08-31,(804) 555-1006,VA,107.63
+V0218,Norfolk Animal Hospital,Dog,Labrador Retriever,Luna,11,5.2,2024-04-27,2024-04-27,(804) 555-8670,VA,356.64
+V0219,Virginia Beach Vet Clinic,Dog,Dachshund,Hazel,8,33.8,2024-09-08,2024-09-08,(919) 555-8830,VA,123.28
+V0220,Chesapeake Pet Care,Bird,Cockatiel,Rosie,10,0.1,2024-02-28,2024-03-01,(757) 555-5049,VA,190.32
+V0221,Norfolk Animal Hospital,Dog,Labrador Retriever,"Oliver, Milo",999,36.7,2024-12-07,2024-12-10,(757) 555-0971,MD,168.93
+V0222,Norfolk Animal Hospital,Dog,Labrador Retriever,Pepper,7,11.4,2024-02-10,2024-02-10,(919) 555-9894,MD,234.19
+V0223,Norfolk Animal Hospital,Cat,Mixed breed,Hazel,17,6.0,2024-07-11,2024-07-13,(919) 555-3626,NC,47.6
+V0224,Chesapeake Pet Care,Cat,Maine Coon,Rosie,4,5.9,2024-04-07,2024-04-07,(804) 555-9272,VA,215.41
+V0225,Norfolk Animal Hospital,Dog,Labrador Retriever,Rosie,230,9.6,2024-11-12,2024-11-12,(757) 555-6425,MD,171.09
+V0226,Virginia Beach Vet Clinic,Rabbit,Holland Lop,Nala,8,1.9,2024-08-05,2024-08-08,410.555.4346,VA,58.35
+V0227,Virginia Beach Vet Clinic,Dog,German Shepherd,Max,14,8.1,2024-12-17,2024-12-17,(757) 555-9974,VA,129.59
+V0228,Norfolk Animal Hospital,Cat,Persian,bear,2,4.7,2024-12-13,2024-12-15,(410) 555-5405,VA,289.23
+V0229,Chesapeake Pet Care,Dog,Dachshund,Gus,-1,33.5,2024-11-25,2024-11-27,(804) 555-3855,VA,201.84
+V0230,Virginia Beach Vet Clinic,Dog,Mixed breed,Max,11,31.5,2024-02-20,2024-02-22,(410) 555-4278,VA,354.2
+V0231,Norfolk Animal Hospital,Dog,Labrador Retriever,Hazel,0,16.1,2024-02-05,2024-02-08,(757) 555-5155,MD,$320.06
+V0232,Norfolk Animal Hospital,Dog,,Daisy,10,32.1,2024-03-27,2024-03-27,(757) 555-9481,VA,341.37
+V0233,Chesapeake Pet Care,Bird,Parrot,Teddy,144 months,0.19,2024-05-03,2024-05-03,(804) 555-7540,VA,268.63
+V0234,Chesapeake Pet Care,Cat,Mixed breed,Ziggy,-1,5.4,2024-11-14,2024-11-14,(410) 555-2417,VA,$304.91
+V0235,Chesapeake Pet Care,Bird,Cockatiel,Cooper,9,0.09,2024-06-27,2024-06-28,(919) 555-6817,VA,178.67
+V0236,Chesapeake Pet Care,Cat,Mixed breed,Hazel,10,4.3,2024-10-30,2024-10-30,(410) 555-8819,VA,205.58
+V0237,Chesapeake Pet Care,Dog,Beagle,Penny,0,15.6,2024-12-12,2024-12-13,(919) 555-1781,VA,327.16
+V0238,Norfolk Animal Hospital,Dog,Beagle,Sadie,7,32.4,2024-02-02,2024-02-02,(410) 555-2064,VA,262.68
+V0239,N/A,Cat,Mixed breed,daisy,10,4.2,2024-09-03,2024-09-03,(410) 555-5282,NC,53.35
+V0240,Chesapeake Pet Care,Cat,Maie Coon,Teddy,14,3.8,2024-11-28,2024-11-28,(919) 555-7199,MD,398.4
+V0241,Norfolk Animal Hospital,Dog,Mixed breed,Penny,3,37.8,2024-09-28,2024-09-28,(804) 555-5314,VA,48.5
+V0242,Chesapeake Pet Care,Cat,Mixed breed,N/A,9,7.0,2024-08-25,2024-08-27,(919) 555-6349,VA,256.49
+V0243, Virginia Beach Vet Clinic,Bird,Parrot,Bear,10,0.16,2024-08-20,2024-08-22,(919) 555-7422,NC,326.12
+V0244,Norfolk Animal Hospital,Cat,Siamese,Oliver,15,4.4,2024-01-25,2024-01-25,757.555.9745,VA,261.51
+V0245,Norfolk Animal Hospital,Cat,Siamese,Sadie,4,5.4,2024-04-08,04/09/2024,(919) 555-7518,VA,-1
+V0246,Chseapeake Pet Care,Dog,Beagle,Milo,12,32.1,2024-03-22,2024-03-22,(410) 555-9901,VA,101810.0
+V0247,Chesapeake Pet Care,Dog,German Shepherd,Max,8,16.9,2024-09-09,10 Sep 2024,(804) 555-2542,NC,171.05
+V0248,Chesapeake Pet Care,Cat,Mixed breed,Max,16,4.3,2024-06-26,2024-06-26,(757) 555-6476,VA,387.44
+V0249,Chesapeake Pet Care,Dog,Labrador Retriever,Sadie,1,6.6,2024-06-27,2024-06-29,(804) 555-0580,NC,207.17
+V0250,Virginia Beach Vet Clinic,Cat,Siamese,Lily,4,4.0,2024-01-09,2024-01-09,(919) 555-0870,Virg.,
+V0251,Norfolk Animal Hospital,Dog,Unknown,Sadie,8,6.5,2024-10-03,2024-10-06,(919) 555-1812,VA,181730.0
+V0252,Norfolk Animal Hospital,Cat,Siamese,Olive,0,4.5,2024-07-07,2024-07-07,(410) 555-5595,NC,77.82
+V0253,Norfolk Animal Hospital,Dog,Beagle,Charlie,0,14.8,2024-12-14,2024-12-15,,VA,269.89
+V0254,Virginia Beach Vet Clinic,Dog,Beagle,Sadie,0,9.8,2024-11-30,2024-12-03,(919) 555-0601,VA,208.99
+V0255,Norfolk Animal Hospital,Cat,Domestic Shorthair,Olive,15,4.0,2024-07-22,2024-07-23,(919) 555-5759,VA,157.14
+V0256,NORFOLK ANIMAL HOSPITAL,Dog,Labrador Retriever,Max,5,30.9,2024-02-07,2024-02-10,(757) 555-2431,VA,312.08
+V0257,Virginia Beach Vet Clinic,Dog,Golden Retriever,Murphy,14,35.9,2024-06-29,2024-06-29,(410) 555-1303,VA ,178.99
+V0258,Norfolk Animal Hospital,Dog,Beagle,Luna,8,30.0,2024-06-04,2024-06-04,(804) 555-5246,VA,274.0
+V0259,Chesapeake Pet Care,Dog,Mixed breed,Charlie,14,15.4,2024-12-06,20241206,(410) 555-4169,MD,248.32
+V0260,Virginia Beach Vet Clinic,Cat,Mixed breed,Gus,10?,5.4,2024-10-13,2024-10-14,(804) 555-7306,VA,288.3
+V0261,Chesapeake Pet Care,Dog,Mixed breed,Cooper,6,16.0,2024-11-20,2024-11-21,(804) 555-1358,VA,203.03
+V0262,Chesapeake Pet Care,Dog,Beagle,SADIE,14,34.8,2024-06-29,2024-06-29,(804) 555-0511,NC,252.62
+V0263,Norfolk Animal Hospital,Cat,Maine Coon,Molly,6,3.7,2024-07-30,2024-07-31,(757) 555-5739,VA,346.62
+V0264,Virginia Beach Vet Clinic,Cat,Maine Coon,Bella,14,6.4,2024-01-15,2024-01-18,(919) 555-0582,VA,306.55
+V0265,Virginia Becah Vet Clinic,Cat,Siamese,Olive,16,3.9,2024-11-09,2024-11-09,(757) 555-7834,MD,320.9
+V0266,Virginia Beach Vet Clinic,Dog,German Shepherd,Cooper,2,9.3,2024-12-10,2024-12-10,(410) 555-6602,NC,112.88
+V0267,Virginiaa Beach Vet Clinic,Dog,Golden Retriever,Cooper,1,22.5,2024-05-18,2024-05-20,(757) 555-0029,NC,177.71
+V0268,Chesapeake Pet Care,Rabbit,Holland Lop,Rosie,8,1.8,2024-10-29,2024-11-01,(410) 555-7668,VA,53.88
+V0269,Virginia Beach Vet Clinic,Cat,Perssian,"Teddy, Milo",13,3.9,2024-11-19,2024-11-20,(919) 555-0467,NC,343.73
+V0270,Virginia Beach Vet Clinic,Dog,Mixed breed,Hazel,2,34.4,2024-10-24,2024-10-24,(000) 000-0000,VA,376.4
+V0271,Norfolk Animal Hospital,Dog,Golden Retriever,Molly,13,30.5,2024-08-28,2024-08-31,(757) 555-3601,va,226.97
+V0272,Chesapeake Pet Care,Rabbit,Mixed breed,Lily,6,2.1,2024-11-02,2024-11-04,(804) 555-2060,VA,174.83
+V0273,Norfolk Animal Hospital,Dog,Golden Retriever,Max,1,15.9,2024-04-24,2024-04-24,410-555-9793,VA,89.09
+V0274,Norfolk Animal Hospital,Rabbit,Netherland Dwarf,Olive,7,0,2024-08-13,2024-08-14,(410) 555-2591,MD,332.15
+V0275,Virginia Beach Vet Clinic,Dog,Golden Retriever,Nala,9?,32.8,2024-04-06,2024-04-06,(757) 555-9416,VA,58.19
+V0276,Norfolk Animal Hospital,Rabbit,Mixed breed,Bear,8,1.8,2024-09-05,2024-09-05,(757) 555-5732,VA,339940.0
+V0277,Chesapeake Pet Care,Cat,Domestic Shorthair,Max,10,6.0,2024-01-16,2024-01-18,(410) 555-2700,NC,215.05
+V0278,Norfolk Animal Hospital,Dog,Golden Retriever,Olive,1,6.0,2024-07-01,2024-07-04,(804) 555-3082,VA,123.61
+V0279,Chesapeake Pet Care,Dog,Dachshund,Pepper,7,31.7,2024-04-13,2024-04-15,000-000-0000,VA,216.63
+V0280,Chesapeake Pet Care,Cat,Persian,Penny,7,5.6,2024-11-02,2024-11-03,(757) 555-4864,VA,358.59
+V0281,Chesapeake Pet Care,Cat,Siamese,Bella,7,5.1,2024-01-02,2024-01-05,(804) 555-4230,VA,341.73
+V0282,Virginia Beach Vet Clinic,Doggo,Mixed breed,Molly,13,30.9,2024-12-02,2024-12-03,(757) 555-0235,VA,362.69
+V0283,Chesapeake Pet Care,Cat,Siamese,Penny,0,3.1,0000-00-00,2024-09-27,(804) 555-4922,VA,146.9
+V0284,Chesapeake Pet Care,Rabbit,Netherland Dwarf,Milo,2,2.3,2024-02-13,2024-02-13,(410) 555-4009,MD,120.72
+V0285,Norfolk Animal Hospital,Cat,Maine Coon,"Nala, Penny",6,4.5,2024-03-22,2024-03-24,(757) 555-6071,VA,98.63
+V0286,Virginia Beach Vet Clinic,Dog,Beagle,Lily,15,21.6,2024-03-16,2024-03-19,(410) 555-3580,VA,154.39
+V0287,virginia beach vet clinic,Cat,Domestic Shorthair,Lily,5,4.8,2024-12-05,2024-12-07,(919) 555-3467,NC,360.9
+V0288,Virginia Beach Vet Clinic,Cat,Maine Coon,Teddy,999,3.7,2024-09-17,2024-09-17,757-555-1446,VA,74.81
+V0289,Chesapeake Pet Care,Cat,Siamese,Max,17,4.9,2024-06-17,2024-06-17,(410) 555-8167,NC,300.37
+V0290,Norfolk Animal Hosp.,Dog,Dachshund,Lily,13,30.0,2024-05-29,2024-05-29,(757) 555-1205,VA,254.84
+V0291,Norfolk Animal Hospital,Rabbit,Holland Lop,Max,150,2.9,2024-06-02,2024-06-02,(804) 555-7438,VA,375.46
+V0292,Chesapeake Pet Care,Rabbit,Holland Lop,Winston,3,1.1,2024-10-16,2024-10-16,(804) 555-5806,VA,56.32
+V0293,Virginia Beach Vet Clinic,Dog,Dachshund,Lucy,13,6.0,2024-02-22,2024-02-22,(757) 555-4235,VA,265.11
+V0294,Virginia Beach Vet Clinic,Cat,Unknown,Charlie,11,5.9,2024-08-17,2024-08-17,(919) 555-9444,MD,305.61
+V0295,Virginia Beach Vet Clinic,Dog,Dachshund,Rosie,4,24.7,2024-12-23,2024-12-26,(757) 555-6194,VA,349.83
+V0296,Virginia Beach Vet Clinic,Rabbit,Netherland Dwarf,Hazel,1000,1.1,2024-02-15,2024-02-18,(804) 555-8401,VA,268.9
+V0297,Norfolk Animal Hospital,Cat,Persian,Daisy,9,3.8,2024-05-22,2024-05-22,(919) 555-5094,VA,76.43
+V0298,Norfolk Animal Hospital,Dog,beagle,Max,2,39.8,,2024-02-06,(757) 555-1505,VA,
+V0299,Virginia Beach Vet Clinic,Dog,Labrador Retriever,Charlie,14,36.9,2024-06-22,2024-06-22,(410) 555-6431,VA,259.62
+V0300,Norfolk Animal Hospital,Dog,Mixed breed,Penny,11,39.6,2024-10-04,2024-10-06,000-000-0000,VA,183.49
+V0301,Norfolk Animal Hospital,Dog,Beagle,Luna,8,30.0,2024-06-04,2024-06-04,(804) 555-5246,VA,274.0
+V0302,-,Dog,German Shepherd,Pepper,7,30.3,2024-12-19,2024-11-12,(410) 555-7707,VA,385.92
+V0303,Virginia Beach Vet Clinic,Cat,Persian longhair,Bear,8,6.4,,2024-12-14,(410) 555-8543,VA,169.87

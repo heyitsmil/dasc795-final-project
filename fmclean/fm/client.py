@@ -1,0 +1,257 @@
+"""One interface for every foundation model; one small adapter per provider.
+
+Every call: same system prompt, same user prompt, same JSON schema. The adapter returns
+an FMResult with the parsed JSON, whether it matched the schema, token counts and latency.
+
+Calls are cached on disk (key = provider, model, params, prompts, schema, run index), so
+re-running an evaluation is free and reproducible, and every call is appended to a JSONL log.
+
+API keys come from environment variables (or a .env file); they are never logged.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+
+
+@dataclass
+class ModelSpec:
+    name: str  # label used in results tables
+    provider: str  # anthropic | openai | gemini | ollama | fake
+    model: str  # provider's exact model id
+    params: dict = field(default_factory=dict)  # provider-specific settings, e.g. {"effort": "medium"}
+    price_in: float | None = None  # USD per 1M input tokens (from the provider's pricing page)
+    price_out: float | None = None  # USD per 1M output tokens (thinking/reasoning tokens bill as output)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "ModelSpec":
+        return cls(**{k: d[k] for k in cls.__dataclass_fields__ if k in d})
+
+
+@dataclass
+class FMResult:
+    data: Any  # parsed JSON (None if unparseable)
+    raw_text: str
+    schema_valid: bool
+    input_tokens: int = 0
+    output_tokens: int = 0
+    latency_s: float = 0.0
+    cached: bool = False
+    error: str | None = None
+    stop_reason: str | None = None
+    model: str = ""
+    provider: str = ""
+    stage: str = ""
+
+    def cost(self, spec: ModelSpec) -> float | None:
+        if spec.price_in is None or spec.price_out is None:
+            return None
+        return (self.input_tokens * spec.price_in + self.output_tokens * spec.price_out) / 1e6
+
+
+def _parse_json(text: str) -> Any:
+    text = (text or "").strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1] if "\n" in text else text
+        text = text.rsplit("```", 1)[0]
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                return json.loads(text[start:end + 1])
+            except json.JSONDecodeError:
+                return None
+        return None
+
+
+class FMClient:
+    """Base class: caching, logging, schema validation. Adapters implement _call()."""
+
+    def __init__(self, spec: ModelSpec, cache_dir: str | Path = ".cache/fm", log_path: str | Path = "logs/fm_calls.jsonl",
+                 use_cache: bool = True):
+        self.spec = spec
+        self.cache_dir = Path(cache_dir)
+        self.log_path = Path(log_path)
+        self.use_cache = use_cache
+
+    # -- adapters override this --------------------------------------------------------
+    def _call(self, system: str, user: str, schema: dict, schema_name: str) -> dict:
+        """Return {"text", "input_tokens", "output_tokens", "stop_reason"}."""
+        raise NotImplementedError
+
+    # -- public ----------------------------------------------------------------------
+    def complete_json(self, system: str, user: str, schema: dict, *, schema_name: str = "output",
+                      stage: str = "", run: int = 0) -> FMResult:
+        key = hashlib.sha256(json.dumps(
+            [self.spec.provider, self.spec.model, self.spec.params, system, user, schema, run],
+            sort_keys=True).encode()).hexdigest()
+        cache_file = self.cache_dir / f"{key}.json"
+        if self.use_cache and cache_file.exists():
+            res = FMResult(**json.loads(cache_file.read_text()))
+            res.cached = True
+            return res
+
+        t0 = time.perf_counter()
+        try:
+            out = self._call(system, user, schema, schema_name)
+            error = None
+        except Exception as e:  # network, auth, rate limit, bad request: record and continue
+            out, error = {"text": ""}, f"{type(e).__name__}: {e}"
+        latency = time.perf_counter() - t0
+
+        data = _parse_json(out.get("text", "")) if not error else None
+        valid = False
+        if data is not None:
+            try:
+                jsonschema.validate(data, schema)
+                valid = True
+            except jsonschema.ValidationError:
+                valid = False
+        res = FMResult(
+            data=data, raw_text=out.get("text", ""), schema_valid=valid,
+            input_tokens=int(out.get("input_tokens") or 0), output_tokens=int(out.get("output_tokens") or 0),
+            latency_s=round(latency, 3), error=error, stop_reason=out.get("stop_reason"),
+            model=self.spec.model, provider=self.spec.provider, stage=stage,
+        )
+        if not error:  # never cache failures; they should be retried
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(json.dumps(asdict(res)))
+        self._log(res, key, run)
+        return res
+
+    def _log(self, res: FMResult, key: str, run: int) -> None:
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "name": self.spec.name, "provider": res.provider,
+            "model": res.model, "params": self.spec.params, "stage": res.stage, "run": run, "key": key,
+            "input_tokens": res.input_tokens, "output_tokens": res.output_tokens, "latency_s": res.latency_s,
+            "schema_valid": res.schema_valid, "stop_reason": res.stop_reason, "error": res.error,
+            "cost_usd": res.cost(self.spec),
+        }
+        with self.log_path.open("a") as fh:
+            fh.write(json.dumps(entry) + "\n")
+
+
+# ---------------------------------------------------------------------------- adapters
+class AnthropicClient(FMClient):
+    """params: effort ("low"|"medium"|"high"|...), max_tokens.
+    Current Claude models take no temperature; reasoning depth is set with effort.
+    Server-side refusal fallbacks are deliberately NOT enabled: they would silently answer with a
+    different model and confound the model comparison. A refusal is recorded as a failed call."""
+
+    def __init__(self, spec: ModelSpec, **kw):
+        super().__init__(spec, **kw)
+        import anthropic
+        self._client = anthropic.Anthropic()
+
+    def _call(self, system, user, schema, schema_name):
+        p = self.spec.params
+        output_config: dict = {"format": {"type": "json_schema", "schema": schema}}
+        if p.get("effort"):
+            output_config["effort"] = p["effort"]
+        resp = self._client.messages.create(
+            model=self.spec.model, max_tokens=p.get("max_tokens", 16000), system=system,
+            messages=[{"role": "user", "content": user}], output_config=output_config,
+        )
+        text = "" if resp.stop_reason == "refusal" else next((b.text for b in resp.content if b.type == "text"), "")
+        return {"text": text, "input_tokens": resp.usage.input_tokens, "output_tokens": resp.usage.output_tokens,
+                "stop_reason": resp.stop_reason}
+
+
+class OpenAIClient(FMClient):
+    """params: reasoning_effort (reasoning models only), max_tokens."""
+
+    def __init__(self, spec: ModelSpec, **kw):
+        super().__init__(spec, **kw)
+        import openai
+        self._client = openai.OpenAI()
+
+    def _call(self, system, user, schema, schema_name):
+        p = self.spec.params
+        extra = {"reasoning_effort": p["reasoning_effort"]} if p.get("reasoning_effort") else {}
+        resp = self._client.chat.completions.create(
+            model=self.spec.model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            response_format={"type": "json_schema",
+                             "json_schema": {"name": schema_name, "schema": schema, "strict": True}},
+            max_completion_tokens=p.get("max_tokens", 16000), **extra,
+        )
+        choice = resp.choices[0]
+        return {"text": choice.message.content or "", "input_tokens": resp.usage.prompt_tokens,
+                "output_tokens": resp.usage.completion_tokens, "stop_reason": choice.finish_reason}
+
+
+class GeminiClient(FMClient):
+    """params: thinking_budget (optional), max_tokens. Reads GEMINI_API_KEY (or GOOGLE_API_KEY)."""
+
+    def __init__(self, spec: ModelSpec, **kw):
+        super().__init__(spec, **kw)
+        from google import genai
+        self._genai = genai
+        self._client = genai.Client()
+
+    def _call(self, system, user, schema, schema_name):
+        from google.genai import types
+        p = self.spec.params
+        cfg = dict(system_instruction=system, response_mime_type="application/json",
+                   response_json_schema=schema, max_output_tokens=p.get("max_tokens", 16000))
+        if p.get("thinking_budget") is not None:
+            cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=p["thinking_budget"])
+        resp = self._client.models.generate_content(model=self.spec.model, contents=user,
+                                                    config=types.GenerateContentConfig(**cfg))
+        u = resp.usage_metadata
+        out_tokens = (u.candidates_token_count or 0) + (getattr(u, "thoughts_token_count", 0) or 0)
+        finish = resp.candidates[0].finish_reason if resp.candidates else None
+        return {"text": resp.text or "", "input_tokens": u.prompt_token_count or 0, "output_tokens": out_tokens,
+                "stop_reason": str(finish) if finish else None}
+
+
+class OllamaClient(FMClient):
+    """Local open model via Ollama (http://localhost:11434). params: host, num_ctx, max_tokens."""
+
+    def _call(self, system, user, schema, schema_name):
+        import urllib.request
+        p = self.spec.params
+        body = {
+            "model": self.spec.model, "stream": False, "format": schema,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "options": {"num_ctx": p.get("num_ctx", 32768), "num_predict": p.get("max_tokens", 8000)},
+        }
+        req = urllib.request.Request(f'{p.get("host", "http://localhost:11434")}/api/chat',
+                                     data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=p.get("timeout", 600)) as resp:
+            out = json.load(resp)
+        return {"text": out.get("message", {}).get("content", ""), "input_tokens": out.get("prompt_eval_count", 0),
+                "output_tokens": out.get("eval_count", 0), "stop_reason": out.get("done_reason")}
+
+
+ADAPTERS = {"anthropic": AnthropicClient, "openai": OpenAIClient, "gemini": GeminiClient, "ollama": OllamaClient}
+KEY_VARS = {"anthropic": ["ANTHROPIC_API_KEY"], "openai": ["OPENAI_API_KEY"], "gemini": ["GEMINI_API_KEY", "GOOGLE_API_KEY"]}
+
+
+def load_env() -> None:
+    try:
+        from dotenv import load_dotenv
+        load_dotenv()
+    except ImportError:
+        pass
+
+
+def has_credentials(provider: str) -> bool:
+    return provider not in KEY_VARS or any(os.environ.get(v) for v in KEY_VARS[provider])
+
+
+def make_client(spec: ModelSpec, **kw) -> FMClient:
+    if spec.provider == "fake":
+        from fmclean.fm.fake import FakeClient
+        return FakeClient(spec, **{"use_cache": False, **kw})  # demo answers depend on the data, not the prompt
+    return ADAPTERS[spec.provider](spec, **kw)

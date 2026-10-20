@@ -1,0 +1,202 @@
+record_id,path,issue_type,clean,dirty
+V0003,dates.discharge,cross_field_violation,2024-09-02,2024-07-29
+V0006,dates.visit,format_inconsistency,2024-04-16,04/16/2024
+V0008,clinic,whitespace_or_case,Virginia Beach Vet Clinic,VIRGINIA BEACH VET CLINIC
+V0008,dates.discharge,missing_value,2024-03-01,
+V0011,clinic,disguised_missing,Norfolk Animal Hospital,Unknown
+V0011,dates.visit,disguised_missing,2024-10-03,1900-01-01
+V0011,dates.discharge,cross_field_violation,2024-10-03,2024-09-13
+V0011,owner.state,synonym_variant,VA,Va.
+V0012,billing.fee_usd,format_inconsistency,164.96,$164.96
+V0016,pet.name,multiple_values,Ziggy,"Ziggy, Milo"
+V0016,owner.state,invalid_domain_value,VA,XX
+V0018,dates.visit,format_inconsistency,2024-04-09,20240409
+V0018,dates.discharge,format_inconsistency,2024-04-09,20240409
+V0019,pet.age_years,type_mismatch,11,11
+V0020,dates.visit,format_inconsistency,2024-03-15,15 Mar 2024
+V0022,pet.breed,whitespace_or_case,Netherland Dwarf,NETHERLAND DWARF
+V0022,pet.name,multiple_values,Pepper,"Pepper, Charlie"
+V0022,dates.discharge,cross_field_violation,2024-04-14,2024-03-06
+V0022,billing.fee_usd,type_mismatch,104.37,104.37
+V0024,owner.phone,format_inconsistency,(757) 555-6505,757.555.6505
+V0025,pet.breed,whitespace_or_case,Mixed breed, Mixed breed
+V0028,dates.discharge,cross_field_violation,2024-04-13,2024-04-10
+V0033,pet.age_years,outlier,12,1000
+V0034,pet.age_years,disguised_missing,3,999
+V0039,billing.fee_usd,type_mismatch,147.34,147.34
+V0044,clinic,disguised_missing,Norfolk Animal Hospital,N/A
+V0045,billing.fee_usd,disguised_missing,140.34,-1
+V0046,pet.weight_kg,unit_inconsistency,5.3,11.7 lb
+V0046,billing.fee_usd,disguised_missing,294.55,-1
+V0047,dates.discharge,format_inconsistency,2024-04-13,20240413
+V0053,pet.weight,structural_inconsistency,22.8,22.8
+V0054,pet.species,missing_value,Cat,
+V0057,pet.weight_kg,missing_value,5.8,
+V0057,dates.discharge,format_inconsistency,2024-07-23,23 Jul 2024
+V0060,pet.weight,structural_inconsistency,21.7,21.7
+V0061,owner.phone,format_inconsistency,(804) 555-4701,8045554701
+V0061,billing.fee_usd,format_inconsistency,227.22,$227.22
+V0063,clinic,disguised_missing,Chesapeake Pet Care,-
+V0064,owner.state,invalid_domain_value,VA,XX
+V0065,pet.age_years,type_mismatch,13,13
+V0067,owner.phone,format_inconsistency,(757) 555-0246,757.555.0246
+V0068,pet.species,typo_variant,Cat,Caat
+V0068,billing.fee_usd,outlier,243.53,243530.0
+V0069,pet.weight_kg,unit_inconsistency,0.43,0.9 lb
+V0069,owner.phone,disguised_missing,(757) 555-1036,(000) 000-0000
+V0070,pet.breed,missing_value,Domestic Shorthair,
+V0071,billing.fee_usd,outlier,205.0,205000.0
+V0072,pet.age_years,imprecise_value,11,11ish
+V0075,dates.discharge,missing_value,2024-10-13,
+V0077,pet.age_years,disguised_missing,11,999
+V0079,pet.weight_kg,unit_inconsistency,5.0,11.0 lb
+V0080,pet.age_years,type_mismatch,8,8
+V0081,clinic,disguised_missing,Virginia Beach Vet Clinic,N/A
+V0082,pet.name,whitespace_or_case,Gus,Gus  
+V0082,billing.fee_usd,type_mismatch,237.29,237.29
+V0083,pet.weight_kg,type_mismatch,5.8,5.8
+V0084,pet.weight_kg,type_mismatch,7.4,light
+V0092,billing.fee_usd,outlier,280.23,280230.0
+V0093,pet.species,synonym_variant,Dog,Puppy
+V0096,pet.species,whitespace_or_case,Dog,dog
+V0096,dates.discharge,format_inconsistency,2024-10-27,20241027
+V0097,pet.breed,whitespace_or_case,Cockatiel, Cockatiel
+V0098,clinic,missing_value,Norfolk Animal Hospital,
+V0098,dates.visit,disguised_missing,2024-10-09,0000-00-00
+V0099,clinic,whitespace_or_case,Chesapeake Pet Care,CHESAPEAKE PET CARE
+V0099,owner.state,synonym_variant,NC,N. Carolina
+V0102,clinic,typo_variant,Chesapeake Pet Care,Chesapeake Pe Care
+V0102,pet.species,disguised_missing,Dog,N/A
+V0102,billing.fee_usd,disguised_missing,290.27,-1
+V0103,pet.breed,synonym_variant,Domestic Shorthair,DSH
+V0103,owner.state,synonym_variant,NC,N.C.
+V0104,pet.weight_kg,disguised_missing,2.1,0
+V0104,dates.discharge,cross_field_violation,2024-10-15,2024-10-02
+V0106,pet.name,whitespace_or_case,Pepper,Pepper  
+V0106,owner.phone,format_inconsistency,(410) 555-2621,4105552621
+V0110,dates.visit,format_inconsistency,2024-04-05,20240405
+V0111,pet.species,invalid_domain_value,Cat,Robot
+V0112,pet.weight_kg,unit_inconsistency,8.1,17.9 lb
+V0112,dates.discharge,format_inconsistency,2024-05-25,25 May 2024
+V0112,owner.phone,format_inconsistency,(757) 555-5776,7575555776
+V0113,pet.name,disguised_missing,Winston,N/A
+V0116,pet.weight_kg,unit_inconsistency,1.9,4.2 lb
+V0117,billing.fee_usd,format_inconsistency,264.03,$264.03
+V0118,pet.name,disguised_missing,Charlie,N/A
+V0118,owner.state,format_inconsistency,NC,North Carolina
+V0120,pet.species,typo_variant,Cat,Cta
+V0120,dates.visit,disguised_missing,2024-08-10,1900-01-01
+V0121,dates.visit,format_inconsistency,2024-05-29,05/29/2024
+V0124,billing.fee_usd,format_inconsistency,254.66,$254.66
+V0125,pet.weight,structural_inconsistency,1.2,1.2
+V0126,pet.breed,disguised_missing,Beagle,N/A
+V0126,billing.fee_usd,disguised_missing,287.61,-1
+V0127,pet.age_years,type_mismatch,6,6
+V0128,owner.state,format_inconsistency,VA,Virginia
+V0130,pet.species,synonym_variant,Cat,Feline
+V0130,billing.fee_usd,type_mismatch,248.04,248.04
+V0131,owner.phone,disguised_missing,(919) 555-1418,000-000-0000
+V0131,billing.fee_usd,format_inconsistency,281.53,$281.53
+V0132,pet.species,misplaced_value,Dog,Siamese
+V0133,dates.discharge,cross_field_violation,2024-02-20,2024-02-04
+V0134,pet.name,whitespace_or_case,Daisy,Daisy  
+V0134,dates.discharge,cross_field_violation,2024-05-22,2024-05-01
+V0135,pet.name,whitespace_or_case,Ziggy,ZIGGY
+V0136,pet.breed,typo_variant,Dachshund,Dacshund
+V0136,pet.weight_kg,type_mismatch,9.9,heavy
+V0138,owner.phone,disguised_missing,(804) 555-1652,000-000-0000
+V0140,owner.phone,disguised_missing,(757) 555-7336,(000) 000-0000
+V0143,billing.fee_usd,type_mismatch,132.81,132.81
+V0145,dates.discharge,format_inconsistency,2024-08-10,10 Aug 2024
+V0145,owner.state,invalid_domain_value,VA,XX
+V0147,dates.visit,format_inconsistency,2024-03-14,20240314
+V0148,pet.name,multiple_values,Bella,"Bella, Milo"
+V0148,billing.fee_usd,type_mismatch,83.89,83.89
+V0149,pet.name,disguised_missing,Hazel,N/A
+V0150,pet.species,misplaced_value,Cat,Beagle
+V0153,pet.name,multiple_values,Oliver,"Oliver, Pepper"
+V0154,pet.breed,whitespace_or_case,Mixed breed,mixed breed
+V0158,pet.breed,synonym_variant,Golden Retriever,Golden
+V0158,owner.state,format_inconsistency,NC,North Carolina
+V0161,dates.visit,format_inconsistency,2024-06-09,06/09/2024
+V0162,clinic,missing_value,Chesapeake Pet Care,
+V0164,clinic,disguised_missing,Norfolk Animal Hospital,N/A
+V0165,pet.weight_kg,outlier,5.0,500.0
+V0167,pet.name,disguised_missing,Murphy,unknown
+V0167,billing.fee_usd,outlier,188.97,188970.0
+V0169,pet.name,disguised_missing,Penny,N/A
+V0169,billing.fee_usd,outlier,259.23,259230.0
+V0170,owner.phone,missing_value,(804) 555-9569,
+V0171,dates.discharge,format_inconsistency,2024-06-29,29 Jun 2024
+V0171,owner.phone,disguised_missing,(757) 555-7964,(000) 000-0000
+V0171,billing.fee_usd,outlier,107.11,107110.0
+V0173,pet.species,synonym_variant,Cat,Feline
+V0175,pet.species,typo_variant,Cat,Caat
+V0175,billing.fee_usd,outlier,196.38,196380.0
+V0178,owner.phone,disguised_missing,(804) 555-0214,(000) 000-0000
+V0180,dates.visit,format_inconsistency,2024-07-30,30 Jul 2024
+V0183,owner.state,format_inconsistency,NC,North Carolina
+V0184,billing.fee_usd,type_mismatch,383.99,383.99
+V0190,clinic,missing_value,Norfolk Animal Hospital,
+V0190,owner.phone,disguised_missing,(804) 555-0114,000-000-0000
+V0193,pet.age_years,type_mismatch,16,16
+V0193,owner.state,whitespace_or_case,VA,va
+V0194,pet.weight_kg,type_mismatch,21.1,21.1
+V0200,pet.species,misplaced_value,Cat,Siamese
+V0201,clinic,synonym_variant,Chesapeake Pet Care,Chesapeake PC
+V0202,owner.phone,disguised_missing,(919) 555-0332,000-000-0000
+V0203,billing.fee_usd,outlier,80.65,80650.0
+V0204,billing.fee_usd,disguised_missing,62.14,-1
+V0205,clinic,typo_variant,Chesapeake Pet Care,Chesapeake Pet CCare
+V0205,pet.species,whitespace_or_case,Dog,DOG
+V0209,owner.state,invalid_domain_value,VA,XX
+V0211,clinic,whitespace_or_case,Chesapeake Pet Care, Chesapeake Pet Care
+V0211,pet.age_years,unit_inconsistency,0,12 months
+V0212,owner.phone,format_inconsistency,(410) 555-6237,4105556237
+V0214,clinic,typo_variant,Virginia Beach Vet Clinic,Virginia Beacch Vet Clinic
+V0214,pet.name,disguised_missing,Molly,N/A
+V0219,clinic,synonym_variant,Virginia Beach Vet Clinic,Virginia Beach Veterinary Clinic
+V0221,clinic,disguised_missing,Norfolk Animal Hospital,-
+V0221,owner.phone,disguised_missing,(757) 555-0971,(000) 000-0000
+V0224,clinic,whitespace_or_case,Chesapeake Pet Care,CHESAPEAKE PET CARE
+V0224,pet.species,invalid_domain_value,Cat,Car
+V0225,pet.age_years,unit_inconsistency,6,72 months
+V0226,pet.breed,whitespace_or_case,Holland Lop, Holland Lop
+V0228,owner.phone,disguised_missing,(410) 555-5405,000-000-0000
+V0233,pet.species,invalid_domain_value,Bird,Robot
+V0235,pet.age_years,imprecise_value,9,9?
+V0236,pet.species,invalid_domain_value,Cat,Dragon
+V0236,pet.breed,missing_value,Mixed breed,
+V0236,owner.phone,format_inconsistency,(410) 555-8819,410-555-8819
+V0238,billing.fee_usd,outlier,262.68,262680.0
+V0244,pet.age_years,outlier,15,150
+V0246,owner.state,synonym_variant,VA,Virg.
+V0248,pet.species,disguised_missing,Cat,Unknown
+V0251,pet.name,multiple_values,Sadie,"Sadie, Teddy"
+V0253,clinic,disguised_missing,Norfolk Animal Hospital,-
+V0253,billing.fee_usd,format_inconsistency,269.89,$269.89
+V0254,clinic,typo_variant,Virginia Beach Vet Clinic,Virginia Beaach Vet Clinic
+V0255,pet.weight_kg,type_mismatch,4.0,4.0
+V0255,dates.discharge,format_inconsistency,2024-07-23,23 Jul 2024
+V0262,owner.state,missing_value,NC,
+V0265,owner.phone,disguised_missing,(757) 555-7834,000-000-0000
+V0267,dates.discharge,cross_field_violation,2024-05-20,2024-04-20
+V0270,owner.phone,disguised_missing,(410) 555-4328,(000) 000-0000
+V0271,pet.breed,typo_variant,Golden Retriever,Golden Retrieevr
+V0273,dates.discharge,cross_field_violation,2024-04-24,2024-03-19
+V0274,pet.species,synonym_variant,Rabbit,Bunny
+V0276,owner.state,synonym_variant,VA,Virg.
+V0283,pet.weight_kg,type_mismatch,3.1,heavy
+V0283,billing.fee_usd,disguised_missing,146.9,-1
+V0284,pet.species,invalid_domain_value,Rabbit,Dragon
+V0290,pet.name,whitespace_or_case,Lily,LILY
+V0290,pet.age_years,unit_inconsistency,13,156 months
+V0294,pet.species,synonym_variant,Cat,Kitten
+V0294,pet.breed,whitespace_or_case,Siamese,siamese
+V0296,pet.breed,disguised_missing,Netherland Dwarf,N/A
+V0298,billing.fee_usd,disguised_missing,79.85,-1
+V0299,pet.species,disguised_missing,Dog,-
+V0300,pet.breed,whitespace_or_case,Mixed breed,MIXED BREED
+V0301,*,duplicate_record,,duplicate of V0250
+V0302,*,duplicate_record,,duplicate of V0259
+V0303,*,duplicate_record,,duplicate of V0302

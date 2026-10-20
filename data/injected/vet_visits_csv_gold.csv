@@ -1,0 +1,206 @@
+record_id,path,issue_type,clean,dirty
+V0001,weight_kg,type_mismatch,12.7,light
+V0002,clinic,disguised_missing,Virginia Beach Vet Clinic,N/A
+V0002,state,invalid_domain_value,MD,XX
+V0003,pet_name,disguised_missing,Penny,N/A
+V0010,age_years,unit_inconsistency,7,84 months
+V0010,state,format_inconsistency,VA,Virginia
+V0012,visit_date,missing_value,2024-12-28,
+V0012,discharge_date,cross_field_violation,2024-12-31,2024-12-01
+V0020,owner_phone,format_inconsistency,(757) 555-0315,7575550315
+V0020,state,whitespace_or_case,VA,va
+V0020,fee_usd,disguised_missing,277.61,-1
+V0021,age_years,unit_inconsistency,5,60 months
+V0023,state,format_inconsistency,VA,Virginia
+V0024,discharge_date,cross_field_violation,2024-07-14,2024-07-01
+V0026,pet_name,whitespace_or_case,Bear,Bear  
+V0026,discharge_date,missing_value,2024-11-12,
+V0027,weight_kg,unit_inconsistency,5.8,12.8 lb
+V0029,clinic,typo_variant,Norfolk Animal Hospital,Norolk Animal Hospital
+V0029,visit_date,disguised_missing,2024-07-10,1900-01-01
+V0031,species,synonym_variant,Rabbit,Bunny
+V0033,pet_name,multiple_values,Luna,"Luna, Pepper"
+V0033,age_years,outlier,12,1000
+V0036,breed,typo_variant,Mixed breed,Mxied breed
+V0036,discharge_date,cross_field_violation,2024-06-13,2024-05-24
+V0038,owner_phone,format_inconsistency,(919) 555-4840,9195554840
+V0039,breed,disguised_missing,Mixed breed,-
+V0039,owner_phone,disguised_missing,(919) 555-3413,000-000-0000
+V0040,clinic,disguised_missing,Virginia Beach Vet Clinic,-
+V0042,visit_date,missing_value,2024-12-28,
+V0042,discharge_date,cross_field_violation,2024-12-28,2024-11-23
+V0043,owner_phone,disguised_missing,(410) 555-5437,(000) 000-0000
+V0046,species,misplaced_value,Cat,Siamese
+V0048,fee_usd,disguised_missing,233.57,-1
+V0049,state,synonym_variant,VA,Virg.
+V0050,breed,synonym_variant,Dachshund,Doxie
+V0051,visit_date,disguised_missing,2024-06-29,0000-00-00
+V0052,pet_name,disguised_missing,Sadie,N/A
+V0055,breed,typo_variant,Labrador Retriever,Labrado rRetriever
+V0055,visit_date,disguised_missing,2024-09-13,1900-01-01
+V0056,clinic,whitespace_or_case,Chesapeake Pet Care,Chesapeake Pet Care 
+V0056,owner_phone,format_inconsistency,(919) 555-3563,919.555.3563
+V0056,fee_usd,disguised_missing,193.87,-1
+V0058,visit_date,disguised_missing,2024-02-23,1900-01-01
+V0059,visit_date,format_inconsistency,2024-11-04,11/04/2024
+V0059,state,synonym_variant,VA,Va.
+V0060,pet_name,disguised_missing,Bella,N/A
+V0060,state,invalid_domain_value,VA,XX
+V0061,owner_phone,disguised_missing,(804) 555-4701,000-000-0000
+V0063,state,invalid_domain_value,VA,ZZ
+V0066,pet_name,disguised_missing,Luna,unknown
+V0069,pet_name,disguised_missing,Teddy,unknown
+V0069,state,whitespace_or_case,VA,VA 
+V0070,pet_name,disguised_missing,Bella,N/A
+V0070,discharge_date,missing_value,2024-12-07,
+V0072,age_years,disguised_missing,11,-1
+V0073,species,missing_value,Dog,
+V0074,species,whitespace_or_case,Dog, Dog
+V0075,state,format_inconsistency,VA,Virginia
+V0076,owner_phone,format_inconsistency,(804) 555-9527,804-555-9527
+V0078,visit_date,format_inconsistency,2024-05-02,02 May 2024
+V0082,visit_date,format_inconsistency,2024-08-07,07 Aug 2024
+V0084,breed,synonym_variant,Dachshund,Sausage dog
+V0084,state,format_inconsistency,VA,Virginia
+V0087,breed,synonym_variant,Domestic Shorthair,DSH
+V0087,discharge_date,missing_value,2024-12-08,
+V0088,state,whitespace_or_case,VA,va
+V0089,clinic,disguised_missing,Virginia Beach Vet Clinic,-
+V0089,discharge_date,cross_field_violation,2024-12-22,2024-11-12
+V0090,clinic,whitespace_or_case,Norfolk Animal Hospital, Norfolk Animal Hospital
+V0090,pet_name,missing_value,Penny,
+V0091,visit_date,disguised_missing,2024-01-07,1900-01-01
+V0098,fee_usd,missing_value,388.19,
+V0103,age_years,disguised_missing,4,999
+V0103,state,invalid_domain_value,NC,ZZ
+V0103,fee_usd,format_inconsistency,252.68,$252.68
+V0104,pet_name,disguised_missing,Oliver,unknown
+V0106,species,misplaced_value,Dog,Siamese
+V0106,age_years,outlier,11,1000
+V0107,species,synonym_variant,Dog,Puppy
+V0108,age_years,disguised_missing,17,999
+V0111,weight_kg,type_mismatch,5.4,light
+V0113,clinic,typo_variant,Chesapeake Pet Care,Chesapeake Pet aCre
+V0116,clinic,synonym_variant,Chesapeake Pet Care,Ches. Pet Care
+V0116,weight_kg,unit_inconsistency,1.9,4.2 lb
+V0116,discharge_date,missing_value,2024-09-02,
+V0116,fee_usd,disguised_missing,110.83,-1
+V0121,clinic,whitespace_or_case,Chesapeake Pet Care,CHESAPEAKE PET CARE
+V0124,owner_phone,disguised_missing,(919) 555-8494,(000) 000-0000
+V0126,state,whitespace_or_case,VA,VA 
+V0131,weight_kg,outlier,26.4,2640.0
+V0133,pet_name,missing_value,Gus,
+V0133,age_years,disguised_missing,15,999
+V0133,owner_phone,format_inconsistency,(410) 555-2397,410.555.2397
+V0134,visit_date,format_inconsistency,2024-05-21,21 May 2024
+V0134,discharge_date,format_inconsistency,2024-05-22,20240522
+V0135,pet_name,multiple_values,Ziggy,"Ziggy, Murphy"
+V0135,age_years,missing_value,5,
+V0136,species,missing_value,Dog,
+V0137,breed,synonym_variant,Persian,Persian longhair
+V0137,visit_date,missing_value,2024-12-13,
+V0138,breed,typo_variant,Dachshund,Dachshud
+V0139,clinic,disguised_missing,Virginia Beach Vet Clinic,Unknown
+V0140,owner_phone,disguised_missing,(757) 555-7336,000-000-0000
+V0141,species,typo_variant,Bird,Biird
+V0143,pet_name,multiple_values,Daisy,"Daisy, Cooper"
+V0143,weight_kg,disguised_missing,5.2,0
+V0144,visit_date,format_inconsistency,2024-11-22,11/22/2024
+V0147,owner_phone,format_inconsistency,(919) 555-0571,919.555.0571
+V0151,fee_usd,disguised_missing,162.33,-1
+V0155,breed,typo_variant,Mixed breed,Mixde breed
+V0156,discharge_date,format_inconsistency,2024-08-12,12 Aug 2024
+V0157,state,format_inconsistency,VA,Virginia
+V0158,owner_phone,format_inconsistency,(757) 555-7061,757.555.7061
+V0160,pet_name,disguised_missing,Hazel,unknown
+V0165,age_years,disguised_missing,2,999
+V0165,state,invalid_domain_value,NC,XX
+V0167,age_years,unit_inconsistency,6,72 months
+V0167,weight_kg,outlier,13.4,1340.0
+V0168,fee_usd,outlier,112.35,112350.0
+V0169,clinic,disguised_missing,Chesapeake Pet Care,Unknown
+V0172,owner_phone,format_inconsistency,(757) 555-7657,757.555.7657
+V0174,weight_kg,outlier,3.6,360.0
+V0176,fee_usd,disguised_missing,291.64,-1
+V0177,visit_date,missing_value,2024-03-04,
+V0178,breed,whitespace_or_case,Beagle,beagle
+V0178,age_years,missing_value,3,
+V0178,weight_kg,outlier,20.4,2040.0
+V0180,pet_name,multiple_values,Sadie,"Sadie, Lily"
+V0180,fee_usd,outlier,283.62,283620.0
+V0181,weight_kg,outlier,3.7,370.0
+V0186,visit_date,format_inconsistency,2024-10-21,10/21/2024
+V0188,state,format_inconsistency,NC,North Carolina
+V0190,species,invalid_domain_value,Dog,Robot
+V0192,fee_usd,disguised_missing,69.9,-1
+V0195,visit_date,disguised_missing,2024-06-24,0000-00-00
+V0199,breed,whitespace_or_case,Cockatiel,cockatiel
+V0200,discharge_date,cross_field_violation,2024-01-29,2024-01-01
+V0201,discharge_date,cross_field_violation,2024-01-08,2023-12-07
+V0207,discharge_date,cross_field_violation,2024-04-06,2024-03-29
+V0207,fee_usd,format_inconsistency,208.05,$208.05
+V0216,breed,whitespace_or_case,Mixed breed, Mixed breed
+V0221,pet_name,multiple_values,Oliver,"Oliver, Milo"
+V0221,age_years,disguised_missing,13,999
+V0225,age_years,outlier,6,230
+V0226,owner_phone,format_inconsistency,(410) 555-4346,410.555.4346
+V0228,pet_name,whitespace_or_case,Bear,bear
+V0229,age_years,disguised_missing,15,-1
+V0231,fee_usd,format_inconsistency,320.06,$320.06
+V0232,breed,missing_value,Golden Retriever,
+V0233,age_years,unit_inconsistency,12,144 months
+V0234,age_years,disguised_missing,10,-1
+V0234,fee_usd,format_inconsistency,304.91,$304.91
+V0239,clinic,disguised_missing,Chesapeake Pet Care,N/A
+V0239,pet_name,whitespace_or_case,Daisy,daisy
+V0240,breed,typo_variant,Maine Coon,Maie Coon
+V0242,pet_name,disguised_missing,Ziggy,N/A
+V0243,clinic,whitespace_or_case,Virginia Beach Vet Clinic, Virginia Beach Vet Clinic
+V0244,owner_phone,format_inconsistency,(757) 555-9745,757.555.9745
+V0245,discharge_date,format_inconsistency,2024-04-09,04/09/2024
+V0245,fee_usd,disguised_missing,305.14,-1
+V0246,clinic,typo_variant,Chesapeake Pet Care,Chseapeake Pet Care
+V0246,fee_usd,outlier,101.81,101810.0
+V0247,discharge_date,format_inconsistency,2024-09-10,10 Sep 2024
+V0250,state,synonym_variant,VA,Virg.
+V0250,fee_usd,missing_value,235.18,
+V0251,breed,disguised_missing,Labrador Retriever,Unknown
+V0251,fee_usd,outlier,181.73,181730.0
+V0253,owner_phone,missing_value,(757) 555-4513,
+V0256,clinic,whitespace_or_case,Norfolk Animal Hospital,NORFOLK ANIMAL HOSPITAL
+V0257,state,whitespace_or_case,VA,VA 
+V0259,discharge_date,format_inconsistency,2024-12-06,20241206
+V0260,age_years,imprecise_value,10,10?
+V0262,pet_name,whitespace_or_case,Sadie,SADIE
+V0265,clinic,typo_variant,Virginia Beach Vet Clinic,Virginia Becah Vet Clinic
+V0267,clinic,typo_variant,Virginia Beach Vet Clinic,Virginiaa Beach Vet Clinic
+V0269,breed,typo_variant,Persian,Perssian
+V0269,pet_name,multiple_values,Teddy,"Teddy, Milo"
+V0270,owner_phone,disguised_missing,(410) 555-4328,(000) 000-0000
+V0271,state,whitespace_or_case,VA,va
+V0273,owner_phone,format_inconsistency,(410) 555-9793,410-555-9793
+V0274,weight_kg,disguised_missing,2.3,0
+V0275,age_years,imprecise_value,9,9?
+V0276,fee_usd,outlier,339.94,339940.0
+V0279,owner_phone,disguised_missing,(410) 555-6821,000-000-0000
+V0282,species,synonym_variant,Dog,Doggo
+V0283,visit_date,disguised_missing,2024-09-26,0000-00-00
+V0285,pet_name,multiple_values,Nala,"Nala, Penny"
+V0287,clinic,whitespace_or_case,Virginia Beach Vet Clinic,virginia beach vet clinic
+V0288,age_years,disguised_missing,4,999
+V0288,owner_phone,format_inconsistency,(757) 555-1446,757-555-1446
+V0290,clinic,synonym_variant,Norfolk Animal Hospital,Norfolk Animal Hosp.
+V0291,age_years,outlier,0,150
+V0294,breed,disguised_missing,Siamese,Unknown
+V0296,age_years,outlier,4,1000
+V0298,breed,whitespace_or_case,Beagle,beagle
+V0298,visit_date,missing_value,2024-02-03,
+V0298,fee_usd,missing_value,79.85,
+V0300,owner_phone,disguised_missing,(919) 555-7811,000-000-0000
+V0301,*,duplicate_record,,duplicate of V0258
+V0302,clinic,disguised_missing,Virginia Beach Vet Clinic,-
+V0302,discharge_date,cross_field_violation,2024-12-22,2024-11-12
+V0302,*,duplicate_record,,duplicate of V0089
+V0303,breed,synonym_variant,Persian,Persian longhair
+V0303,visit_date,missing_value,2024-12-13,
+V0303,*,duplicate_record,,duplicate of V0137

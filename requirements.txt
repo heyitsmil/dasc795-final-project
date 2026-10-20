@@ -1,0 +1,9 @@
+pandas>=3.0
+beautifulsoup4>=4.15
+jsonschema>=4.26
+python-dotenv>=1.2
+anthropic>=1.15
+openai>=3.35
+google-genai>=2.31
+streamlit
+pytest>=9.1

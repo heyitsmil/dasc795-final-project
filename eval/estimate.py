@@ -16,8 +16,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from eval.datasets import ROOT, load_knowledge
-from eval.grouping import INJECTED_FIELDS, evaluate_grouping
+from eval.datasets import ROOT, SPECS, load_knowledge
+from eval.grouping import GROUPING_FIELDS, evaluate_grouping
 from fmclean.detect import detect
 from fmclean.fm.client import ModelSpec
 from fmclean.fm.fake import FakeClient
@@ -51,11 +51,12 @@ def pipeline_calls(name: str, ds, use_knowledge: bool, grouping: bool = True) ->
     client = EstimatingClient()
     client.dataset = ds
     knowledge = load_knowledge(name) if use_knowledge else None
-    detect(ds, client, knowledge=knowledge)
+    if SPECS[name]["gold"] != "grouping":  # grouping-only datasets skip detection
+        detect(ds, client, knowledge=knowledge)
     b = [t for k, t in client.calls if k == "B"]
     if b:  # a real FM usually finds relationships -> one cross-field call (the demo never does)
         client.calls.append(("B:cross", max(b)))
-    if grouping and name in INJECTED_FIELDS:
+    if grouping and name in GROUPING_FIELDS:
         evaluate_grouping(name, ds, client, knowledge)
     return client.calls
 

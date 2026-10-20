@@ -1,4 +1,14 @@
-"""Scoring category grouping on injected data (shared by run_selection and run_standardize).
+"""Scoring category grouping (shared by run_selection and run_standardize).
+
+Two sources of the correct groups:
+  injected data   the injector's log gives the clean value of every altered cell (exact)
+  openFDA         silver standard: FDA's harmonised name for each drug entry (patient.drug[].openfda.
+                  generic_name) says which raw medicinalproduct spellings belong together, e.g. PROLIA and
+                  XGEVA -> DENOSUMAB. Entries with no harmonised name, or several (combination products),
+                  are not scored. Within each generic name the most frequent raw spelling is the reference;
+                  every other spelling is a variant, typed by string similarity: whitespace_or_case (equal
+                  after normalising), typo_variant (one edit apart), otherwise synonym_variant (brand vs
+                  generic name, salt forms, ...).
 
 For each category field we know which clean value every cell belongs to. A grouping is scored by
 whether ALTERED cells (typo, case, synonym, format variant, misplaced value) land in the same category
@@ -16,13 +26,19 @@ import csv
 import statistics
 from collections import Counter, defaultdict
 
+import re
+
 from eval.score import GOLD_FILES
+from fmclean.baseline import _edit1
 from fmclean.fm.client import FMClient, FMResult
 from fmclean.profile import as_text
-from fmclean.standardize import map_all, propose
+from fmclean.standardize import map_all, norm_key, propose
 
 INJECTED_FIELDS = {"injected_csv": ["species", "breed", "clinic", "state"],
                    "injected_json": ["pet.species", "pet.breed", "clinic", "owner.state"]}
+# Silver-standard grouping: field -> path (relative to the field's parent object) of a harmonised name.
+SILVER_FIELDS = {"openfda_grouping": {"patient.drug[].medicinalproduct": "openfda.generic_name"}}
+GROUPING_FIELDS = {**INJECTED_FIELDS, **{n: list(f) for n, f in SILVER_FIELDS.items()}}
 UNRECOVERABLE = {"missing_value", "disguised_missing", "invalid_domain_value"}
 SYNTACTIC_VARIANTS = {"typo_variant", "whitespace_or_case"}
 SEMANTIC_VARIANTS = {"synonym_variant", "format_inconsistency", "misplaced_value"}
@@ -44,6 +60,50 @@ def injected_truth(name: str, ds, f: str) -> tuple[dict[tuple, str | None], dict
         if g and g["issue_type"] not in UNRECOVERABLE:
             altered[key] = g["issue_type"]
     return truth, altered
+
+
+def _resolve(obj, path: str):
+    """Follow a cell path like "patient.drug[3].openfda" into a record; None if absent."""
+    for part in re.findall(r"[^.\[\]]+|\[\d+\]", path):
+        if part.startswith("["):
+            i = int(part[1:-1])
+            obj = obj[i] if isinstance(obj, list) and i < len(obj) else None
+        else:
+            obj = obj.get(part) if isinstance(obj, dict) else None
+        if obj is None:
+            return None
+    return obj
+
+
+def variant_kind(value: str, reference: str) -> str:
+    a, b = norm_key(value), norm_key(reference)
+    if a == b:
+        return "whitespace_or_case"
+    return "typo_variant" if _edit1(a, b) else "synonym_variant"
+
+
+def silver_truth(name: str, ds, f: str) -> tuple[dict[tuple, str], dict[tuple, str]]:
+    """(cell -> harmonised name, cell -> variant kind for cells that aren't their group's reference spelling)."""
+    rel = SILVER_FIELDS[name][f]
+    truth: dict[tuple, str] = {}
+    for key, v in ds.values(f):
+        if not as_text(v).strip():
+            continue
+        names = _resolve(ds.records[key[0]], key[1].rsplit(".", 1)[0] + "." + rel)
+        names = [names] if isinstance(names, str) else names or []
+        if len(names) == 1:
+            truth[key] = names[0]
+    spellings: dict[str, Counter] = defaultdict(Counter)
+    for c, t in truth.items():
+        spellings[t][as_text(ds.cells[c])] += 1
+    reference = {t: min(cnt, key=lambda s: (-cnt[s], s)) for t, cnt in spellings.items()}
+    altered = {c: variant_kind(as_text(ds.cells[c]), reference[t]) for c, t in truth.items()
+               if as_text(ds.cells[c]) != reference[t]}
+    return truth, altered
+
+
+def grouping_truth(name: str, ds, f: str) -> tuple[dict[tuple, str | None], dict[tuple, str]]:
+    return silver_truth(name, ds, f) if name in SILVER_FIELDS else injected_truth(name, ds, f)
 
 
 def recovery_hits(pred: dict, truth: dict, unknown_label: str, altered: dict) -> dict[str, list[int]]:
@@ -92,13 +152,13 @@ def cluster_scores(pred: dict, truth: dict, unknown_label: str, altered: dict | 
 
 def evaluate_grouping(name: str, ds, client: FMClient, knowledge: str | None = None,
                       run: int = 0) -> tuple[dict, list[FMResult]]:
-    """Group every category field of an injected dataset; recovery is pooled over all its fields."""
+    """Group every category field of a dataset with known groups; recovery is pooled over all its fields."""
     pooled: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     unk, unk_total, cluster_f1s, calls = 0, 0, [], []
-    for f in INJECTED_FIELDS[name]:
+    for f in GROUPING_FIELDS[name]:
         plan = map_all(ds, propose(ds, f, client, None, knowledge, run=run), client, knowledge, run=run)
         calls += plan.calls
-        truth, altered = injected_truth(name, ds, f)
+        truth, altered = grouping_truth(name, ds, f)
         pred = {c: plan.mapping.get(as_text(ds.cells[c]), plan.unknown_label) for c in truth}
         for kind, (h, t) in recovery_hits(pred, truth, plan.unknown_label, altered).items():
             pooled[kind][0] += h

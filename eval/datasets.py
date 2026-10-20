@@ -26,7 +26,24 @@ OPENFDA_FIELDS = [
     "patient.reaction[].reactionmeddrapt",
 ]
 
+# Raha benchmark (github.com/BigDaMa/raha, Apache-2.0): dirty/clean pairs, so every error is known.
+# Record ids are row numbers (1-based) in both files; columns are matched by position (headers differ).
+RAHA = DATA / "raw/raha"
+BENCHMARKS = {"hospital": "hospital", "flights": "flights", "beers": "beers", "rayyan": "rayyan",
+              "movies": "movies_1"}
+
 SPECS = {
+    **{name: dict(path=RAHA / d / "dirty.csv", clean=RAHA / d / "clean.csv", kind="tabular", gold="benchmark")
+       for name, d in BENCHMARKS.items()},
+    # Hospital as nested JSON records (scripts/make_benchmark_json.py); same rows, so it shares Hospital's split.
+    "hospital_json": dict(path=DATA / "benchmark/hospital_dirty.json", clean=DATA / "benchmark/hospital_clean.json",
+                          kind="json", gold="benchmark", split_of="hospital", opts=dict(id_key="index")),
+    # openFDA scored for category grouping only (eval/grouping.py: FDA's harmonised generic names), no detection.
+    # Its "dev" also takes openFDA's unused "rest" records (dev alone has too few variant spellings); test
+    # stays untouched.
+    "openfda_grouping": dict(path=DATA / "raw/openfda_events.json", kind="json", gold="grouping",
+                             knowledge="openfda.md", split_of="openfda", dev_splits=("dev", "rest"),
+                             opts=dict(records_key="results", id_key="safetyreportid", keep_fields=OPENFDA_FIELDS)),
     "petnames": dict(path=DATA / "raw/PetNames.tsv", kind="tabular", gold="labels", knowledge="petnames.md"),
     "openfda": dict(path=DATA / "raw/openfda_events.json", kind="json", gold="labels", knowledge="openfda.md",
                     opts=dict(records_key="results", id_key="safetyreportid", keep_fields=OPENFDA_FIELDS)),
@@ -54,15 +71,24 @@ def load_dataset(name: str) -> Dataset:
     return ds
 
 
+def load_clean(name: str) -> Dataset:
+    """The clean version of a benchmark dataset, loaded exactly like the dirty one."""
+    spec = SPECS[name]
+    ds = load(spec["clean"], kind=spec["kind"], **spec.get("opts", {}))
+    ds.name = f"{name}_clean"
+    return ds
+
+
 def split_ids(name: str, split: str) -> list[str]:
     """Record ids of a split ("dev", "test", "rest"). Injected datasets have no splits: all records."""
-    path = DATA / "splits" / f"{name}.csv"
+    path = DATA / "splits" / f"{SPECS[name].get('split_of', name)}.csv"
     if not path.exists():
         if SPECS[name]["gold"] == "injected":
             return load_dataset(name).record_ids
         raise FileNotFoundError(f"{path} missing: run scripts/make_splits.py")
+    wanted = set(SPECS[name].get("dev_splits", ("dev",))) if split == "dev" else {split}
     with path.open() as fh:
-        return [r["record_id"] for r in csv.DictReader(fh) if r["split"] == split]
+        return [r["record_id"] for r in csv.DictReader(fh) if r["split"] in wanted]
 
 
 def load_split(name: str, split: str = "dev") -> Dataset:

@@ -10,11 +10,17 @@ Outputs (eval/results/):
   <tag>_runs.csv          one row per model x knowledge x dataset x run
   <tag>_summary.md        results table + the model the decision rule selects for each format
   selected_models.json    {"tabular": ..., "json": ...}: the app's default model per format (tag "selection" only)
-  runs/<config>/<dataset>/run<k>.json   full detection output (issues, drop reasons, semantic profile)
+  runs/<config>/<dataset>/run<k>.json   full detection output (issues, drop reasons, semantic profile,
+                                        flagged cells; used by eval/check_sheet.py)
 
-Each run measures two abilities: issue DETECTION (all datasets, scored against labels or injected
-ground truth) and category GROUPING (injected datasets only, where the correct group of every value is
-known; see eval/grouping.py). Both count in the decision rule.
+Default datasets (dev splits), all with existing ground truth:
+  tabular  Raha benchmarks (hospital, flights, beers, rayyan, movies; dirty vs clean) + injected CSV
+  json     Hospital as nested JSON (dirty vs clean) + injected JSON + openFDA grouping (FDA harmonised names)
+Pet names and openFDA detection need hand labels; they are case studies (eval/check_sheet.py), not defaults.
+
+Each run measures two abilities: issue DETECTION (scored against benchmark, injected or labelled ground
+truth) and category GROUPING (injected data and openFDA, where the correct group of every value is
+known; see eval/grouping.py). "openfda_grouping" is scored for grouping only. Both count in the decision rule.
 
 Knowledge = the dataset's source documentation (knowledge/*.md): field meanings, survey questions,
 code tables. It never contains labelling decisions. Prompts (PROMPT_VERSION) must be frozen first.
@@ -28,25 +34,25 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from eval.datasets import ROOT, SPECS, load_knowledge, load_split
-from eval.grouping import INJECTED_FIELDS, evaluate_grouping
+from eval.datasets import BENCHMARKS, ROOT, SPECS, load_knowledge, load_split
+from eval.grouping import GROUPING_FIELDS, evaluate_grouping
 from eval.score import NotLabelled, load_gold, score, write_rows
 from fmclean.baseline import detect_rules
 from fmclean.detect import detect, to_json
 from fmclean.fm.client import ModelSpec, has_credentials, load_env, make_client
 from fmclean.fm.prompts import PROMPT_VERSION
+from fmclean.records import cell_id
 
 RESULTS = ROOT / "eval" / "results"
 SELECTED = RESULTS / "selected_models.json"
-DEFAULT_DATASETS = ["petnames", "openfda", "injected_csv", "injected_json"]
-FORMAT = {"petnames": "tabular", "injected_csv": "tabular", "debug": "tabular",
-          "openfda": "json", "injected_json": "json"}
+DEFAULT_DATASETS = [*BENCHMARKS, "injected_csv", "hospital_json", "injected_json", "openfda_grouping"]
+FORMAT = {name: spec["kind"] for name, spec in SPECS.items()}
 
 # Decision rule, fixed before running, applied to each format separately: the cheapest configuration
 # whose detection F1 on that format is within F1_MARGIN of the best AND whose semantic grouping
 # recovery (synonyms, alternative forms, misplaced values; eval/grouping.py) is within GROUPING_MARGIN
 # of the best, with >= MIN_VALID schema-valid responses and median latency <= MAX_LATENCY s.
-# The grouping condition applies only where grouping was measured (formats with an injected dataset).
+# The grouping condition applies only where grouping was measured (formats with a grouping dataset).
 F1_MARGIN = 0.05
 GROUPING_MARGIN = 0.05
 MIN_VALID = 0.95
@@ -80,26 +86,41 @@ def config_name(spec: ModelSpec, use_knowledge: bool) -> str:
     return f"{spec.name}{'' if use_knowledge else ' (no knowledge)'}"
 
 
+def grouping_only(name: str) -> bool:
+    return SPECS[name]["gold"] == "grouping"
+
+
+def run_dir(cfg: str, name: str):
+    return RESULTS / "runs" / cfg.replace(" ", "_").replace("(", "").replace(")", "") / name
+
+
+def write_run(cfg: str, name: str, run: int, res) -> None:
+    """Full detection output plus every flagged cell (for the check sheets of unlabelled data)."""
+    out_dir = run_dir(cfg, name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(to_json(res))
+    data["flagged"] = {cell_id(c): sorted(t) for c, t in res.flagged_cells().items()}
+    (out_dir / f"run{run}.json").write_text(json.dumps(data, indent=1, default=str))
+
+
 def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int, grouping: bool = True) -> dict:
     client = make_client(spec)
     if spec.provider == "fake":
         client.dataset = ds
     knowledge = load_knowledge(name) if use_knowledge else None
-    t0 = time.perf_counter()
-    res = detect(ds, client, run=run, knowledge=knowledge)
-    stats = res.stats()
-    group_metrics, group_calls = ({}, [])
-    if grouping and name in INJECTED_FIELDS:
-        group_metrics, group_calls = evaluate_grouping(name, ds, client, knowledge, run)
-    all_calls = res.calls + group_calls
     cfg = config_name(spec, use_knowledge)
-    out_dir = RESULTS / "runs" / cfg.replace(" ", "_").replace("(", "").replace(")", "") / name
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / f"run{run}.json").write_text(to_json(res))
+    t0 = time.perf_counter()
+    res = None if grouping_only(name) else detect(ds, client, run=run, knowledge=knowledge)
+    group_metrics, group_calls = ({}, [])
+    if grouping and name in GROUPING_FIELDS:
+        group_metrics, group_calls = evaluate_grouping(name, ds, client, knowledge, run)
+    detect_calls = res.calls if res else []
+    all_calls = detect_calls + group_calls
+    if res:
+        write_run(cfg, name, run, res)
     costs = [c.cost(spec) for c in all_calls]
-    detect_costs = [c.cost(spec) for c in res.calls]
+    detect_costs = [c.cost(spec) for c in detect_calls]
     latencies = [c.latency_s for c in all_calls if not c.cached and c.error is None]
-    halluc = sum(1 for i in res.dropped if "evidence" in (i.drop_reason or ""))
     row = {
         "config": cfg, "model": spec.name, "provider": spec.provider, "model_id": spec.model,
         "params": json.dumps(spec.params), "knowledge": "docs" if knowledge else "none",
@@ -107,16 +128,21 @@ def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int,
         "n_records": len(ds.records), "n_calls": len(all_calls),
         "schema_valid_rate": round(sum(c.schema_valid for c in all_calls) / len(all_calls), 4) if all_calls else 0,
         "call_errors": sum(c.error is not None for c in all_calls),
-        "issues": stats["n_issues"], "verified": stats["n_verified"],
-        "dropped": stats["n_dropped"], "dropped_evidence": halluc,
-        "hallucination_rate": round(halluc / stats["n_issues"], 4) if stats["n_issues"] else 0,
+    }
+    if res:
+        stats = res.stats()
+        halluc = sum(1 for i in res.dropped if "evidence" in (i.drop_reason or ""))
+        row.update({"issues": stats["n_issues"], "verified": stats["n_verified"],
+                    "dropped": stats["n_dropped"], "dropped_evidence": halluc,
+                    "hallucination_rate": round(halluc / stats["n_issues"], 4) if stats["n_issues"] else 0})
+    row.update({
         "input_tokens": sum(c.input_tokens for c in all_calls), "output_tokens": sum(c.output_tokens for c in all_calls),
         "cost_usd": round(sum(costs), 4) if all(c is not None for c in costs) else "",
         "detect_cost_usd": round(sum(detect_costs), 4) if all(c is not None for c in detect_costs) else "",
         "median_latency_s": round(statistics.median(latencies), 2) if latencies else "",
         "wall_s": round(time.perf_counter() - t0, 1),
-    }
-    if gold is not None:
+    })
+    if res and gold is not None:
         s = score(res.flagged_cells(), gold)
         row.update({k: s[k] for k in ("precision", "recall", "f1", "tp", "fp", "fn", "type_accuracy",
                                       "recall_syntactic", "recall_semantic")})
@@ -130,15 +156,17 @@ def baseline_rows(datasets: dict, grouping: bool = True) -> list[dict]:
     merges case/spacing variants and one-edit typos)."""
     rows = []
     for name, (ds, gold) in datasets.items():
-        res = detect_rules(ds)
         row = {"config": "rule-baseline", "model": "rule-baseline", "provider": "rules", "knowledge": "none",
-               "dataset": name, "format": FORMAT.get(name, ""), "run": 0, "issues": len(res.issues),
-               "verified": len(res.verified), "cost_usd": 0}
-        if gold is not None:
+               "dataset": name, "format": FORMAT.get(name, ""), "run": 0, "cost_usd": 0}
+        res = None if grouping_only(name) else detect_rules(ds)
+        if res:
+            write_run("rule-baseline", name, 0, res)
+            row.update({"issues": len(res.issues), "verified": len(res.verified)})
+        if res and gold is not None:
             s = score(res.flagged_cells(), gold)
             row.update({k: s[k] for k in ("precision", "recall", "f1", "tp", "fp", "fn", "type_accuracy",
                                           "recall_syntactic", "recall_semantic")})
-        if grouping and name in INJECTED_FIELDS:
+        if grouping and name in GROUPING_FIELDS:
             client = make_client(ModelSpec("string-similarity", "fake", "fake"))
             client.dataset = ds
             row.update(evaluate_grouping(name, ds, client)[0])
@@ -237,7 +265,7 @@ def summarize(rows: list[dict], datasets: list[str]) -> tuple[str, dict]:
     lines += ["## Decision rule", "",
               f"Applied to each format separately: the cheapest configuration whose detection F1 is within "
               f"{F1_MARGIN} of the best on that format and whose semantic grouping recovery (synonyms, "
-              f"alternative forms, misplaced values; injected data) is within {GROUPING_MARGIN} of the best, with "
+              f"alternative forms, misplaced values; injected data and openFDA harmonised names) is within {GROUPING_MARGIN} of the best, with "
               f"schema-valid rate >= {MIN_VALID} and median latency <= {MAX_LATENCY} s. Detection F1 and grouping "
               f"come from different datasets (grouping is only measurable where the correct groups are known). "
               f"Cost includes both detection and grouping calls."]
@@ -264,14 +292,16 @@ def main() -> None:
         if name not in SPECS:
             sys.exit(f"unknown dataset {name}")
         ds = load_split(name, args.split)
-        try:
-            gold = load_gold(name, args.split)
-        except NotLabelled as e:
-            print(f"[{name}] not scored: {e}")
-            gold = None
+        gold = None
+        if not grouping_only(name):
+            try:
+                gold = load_gold(name, args.split)
+            except NotLabelled as e:
+                print(f"[{name}] not scored: {e}")
         datasets[name] = (ds, gold)
-        print(f"[{name}] {len(ds.records)} records, {len(ds.cells)} cells, "
-              f"{'no gold' if gold is None else f'{len(gold)} gold issue cells'}, "
+        what = ("grouping only" if grouping_only(name) else
+                "no gold" if gold is None else f"{len(gold)} gold issue cells")
+        print(f"[{name}] {len(ds.records)} records, {len(ds.cells)} cells, {what}, "
               f"knowledge file: {'yes' if load_knowledge(name) else 'no'}")
 
     settings = {"docs": [True], "none": [False], "both": [True, False]}[args.knowledge]

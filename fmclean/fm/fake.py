@@ -1,0 +1,105 @@
+"""A deterministic stand-in for a real FM, so the whole pipeline can be tested offline for free.
+
+It answers Stage A with a minimal profile, Stage B with the rule baseline's findings for the
+field (plus, with params {"hallucinate": true}, one issue citing an id that does not exist),
+and Stage C with a safe recommendation.
+"""
+from __future__ import annotations
+
+import json
+import re
+
+from fmclean.fm.client import FMClient
+
+
+class FakeClient(FMClient):
+    dataset = None  # set by the caller: the Dataset being analysed
+
+    def _closest(self, user: str, value: str) -> str:
+        """The most frequent value of the field that differs from `value` by case/spacing or one edit."""
+        from collections import Counter
+
+        from fmclean.baseline import _edit1
+        m = re.search(r'"field":\s*"([^"]+)"', user)
+        if self.dataset is None or not m:
+            return value.strip().title()
+        counts = Counter(str(v).strip() for _, v in self.dataset.values(m.group(1)) if str(v).strip())
+        key = value.strip().casefold()
+        for cand, _ in counts.most_common():
+            c = cand.casefold()
+            if cand != value and (c == key or _edit1(c, key)):
+                return cand
+        return value.strip().title()
+
+    def _call(self, system, user, schema, schema_name):
+        from fmclean.baseline import detect_rules
+        if schema_name == "semantic_profile":
+            fields = json.loads(user.split("letters=a):\n", 1)[1])
+            out = {"dataset_description": "test", "relationships": [], "fields": [
+                {"field": f["field"], "meaning": f["label"], "semantic_type": "unknown", "expected_format": None,
+                 "allowed_values": [], "plausible_min": None, "plausible_max": None, "can_be_empty": True,
+                 "notes": None} for f in fields]}
+        elif schema_name == "issues":
+            m = re.search(r'"field":\s*"([^"]+)"', user.split("Evidence:", 1)[1])
+            f = m.group(1) if m else ""
+            res = detect_rules(self.dataset) if self.dataset is not None else None
+            issues = []
+            for i in (res.issues if res else []):
+                if i.field == f and i.status == "verified":
+                    issues.append({"issue_type": i.issue_type, "selector": i.selector, "explanation": i.explanation,
+                                   "evidence_ids": i.evidence_ids, "confidence": 0.8})
+            if self.spec.params.get("hallucinate"):
+                issues.append({"issue_type": "other", "selector": {**(issues[0]["selector"] if issues else {
+                    "kind": "non_numeric", "field": f, "pattern": None, "values": [], "min": None, "max": None,
+                    "other_field": None, "op": None, "key_fields": [], "include_empty": False})},
+                    "explanation": "made up", "evidence_ids": ["no-such-record:" + f], "confidence": 0.5})
+            out = {"issues": issues}
+        elif schema_name == "recommendation":
+            issue_type = re.search(r'"issue_type":\s*"([^"]+)"', user)
+            issue_type = issue_type.group(1) if issue_type else ""
+            values = [v for v in re.findall(r'"value":\s*"((?:[^"\\]|\\.)*)"', user.split("Distinct affected values", 1)[-1])]
+            out = {"op": "flag_only", "mapping": [], "pattern": None, "replacement": None, "case": None,
+                   "explanation": "The correct value can't be inferred, so these values are flagged for review.",
+                   "risk": "None: values are not changed."}
+            if issue_type == "disguised_missing":
+                out.update(op="set_null", explanation="These are placeholders, not real values; make them empty.",
+                           risk="Loses the difference between 'unknown' and 'not entered'.")
+            elif issue_type == "whitespace_or_case" and any(v != v.strip() or "  " in v for v in values):
+                out.update(op="trim_whitespace", explanation="Remove stray spaces.", risk="Very low.")
+            elif issue_type in ("whitespace_or_case", "typo_variant") and values:
+                out.update(op="map_values", mapping=[{"from": v, "to": self._closest(user, v)} for v in values],
+                           explanation="Map each variant to the closest frequent value (offline demo guess).",
+                           risk="The demo can't know the right spelling; check each mapping.")
+        elif schema_name == "category_proposal":
+            from fmclean.baseline import _edit1
+            from fmclean.standardize import norm_key
+            groups = json.loads(user.rsplit("(with their variants):\n", 1)[1])
+            cats: list[str] = []
+            for g in groups:
+                k = norm_key(g["value"])
+                if g["count"] >= 3 and not any(_edit1(norm_key(c), k) or norm_key(c) == k for c in cats):
+                    cats.append(g["value"].strip())
+            cats = cats[:40]
+            out = {"applicable": len(cats) >= 2, "reason": "frequent values used as categories (offline demo)",
+                   "categories": [{"name": c, "description": ""} for c in cats], "attributes": [],
+                   "unknown_label": "Unknown"}
+        elif schema_name == "category_mapping":
+            from fmclean.baseline import _edit1
+            from fmclean.standardize import norm_key
+            cats = [c["name"] for c in json.loads(re.search(r"Categories:\n(\[.*?\])\nUnknown label", user, re.S).group(1))]
+            values = json.loads(user.rsplit("):\n", 1)[1])
+            maps = []
+            for v in values:
+                k = norm_key(v["value"])
+                hit = next((c for c in cats if norm_key(c) == k or _edit1(norm_key(c), k)), None)
+                if hit is None:  # a category name contained as whole words, longest first
+                    hit = next((c for c in sorted(cats, key=len, reverse=True)
+                                if re.search(rf"\b{re.escape(norm_key(c))}\b", k)), "Unknown")
+                maps.append({"value": v["value"], "category": hit, "attributes": [], "confidence": 0.6})
+            out = {"mappings": maps}
+        else:
+            out = {"answer": "Based on the cited evidence (offline demo answer). Your comment is noted and will "
+                             "be used for later suggestions.", "cited_ids": []}
+        text = json.dumps(out)
+        return {"text": text, "input_tokens": len(system + user) // 4, "output_tokens": len(text) // 4,
+                "stop_reason": "end_turn"}

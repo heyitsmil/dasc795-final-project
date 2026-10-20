@@ -1,0 +1,193 @@
+"""Prompt templates for the three FM stages.
+
+A: semantic profiling (once per dataset)   -> what each field means
+B: issue detection (once per field)        -> issues with selectors + evidence
+C: recommendation (once per verified issue)-> one cleaning operation + explanation + risk
+"Why?" reuses the issue and its evidence; it never re-runs detection.
+
+PROMPT_VERSION goes into every result file. Change it whenever a prompt changes, and freeze it
+before the FM comparison.
+"""
+from __future__ import annotations
+
+import json
+
+from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
+from fmclean.selectors import KINDS
+
+PROMPT_VERSION = "v3"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories
+
+
+def _feedback(feedback: str | None) -> str:
+    """What the analyst decided, changed, asked or said earlier in this session."""
+    if not feedback or not feedback.strip():
+        return ""
+    return ("Analyst feedback earlier in this session (follow these preferences and corrections in your "
+            "answer; they override your defaults):\n<feedback>\n" + feedback.strip() + "\n</feedback>\n\n")
+
+
+def _knowledge(knowledge: str | None) -> str:
+    """Documentation supplied by the analyst (data dictionary, survey questions, code tables)."""
+    if not knowledge or not knowledge.strip():
+        return ""
+    return ("Domain knowledge supplied by the analyst (documentation of this data; treat it as authoritative "
+            "for field meanings, codes and valid values):\n<knowledge>\n" + knowledge.strip() + "\n</knowledge>\n\n")
+
+
+def _j(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(", ", ": "), default=str)
+
+
+# ------------------------------------------------------------------ Stage A: semantic profiling
+SYSTEM_A = """You are a data analyst preparing to check a dataset for quality problems.
+From field names, labels, statistics and example values, infer what the dataset is and what
+each field means. Your profile will be used as the expectations against which values are checked.
+
+For every field give: its meaning, a semantic type (e.g. "postal code", "currency amount",
+"product category", "ISO date"), the expected format if one is natural, the allowed values if the
+field is categorical (empty list otherwise), a plausible numeric range if numeric (null otherwise),
+and whether an empty value is legitimate. Labels may be survey questions or coded API names:
+use them. If a field holds codes, say what the codes mean when you know; say "unknown" otherwise.
+List relationships between fields that values should satisfy (e.g. start date <= end date).
+Describe expectations, not the problems you notice; problems are found in a later step.
+If domain knowledge is supplied, base meanings, codes and allowed values on it.
+Use the exact field identifiers given."""
+
+
+def user_a(dataset_name: str, kind: str, n_records: int, fields: list[dict], knowledge: str | None = None) -> str:
+    return (_knowledge(knowledge) + f"Dataset: {dataset_name}\nFormat: {kind}\nRecords: {n_records}\n\n"
+            f"Fields (with counts, most common values, and value shapes where digits=9 and letters=a):\n{_j(fields)}")
+
+
+# ------------------------------------------------------------------ Stage B: issue detection
+SYSTEM_B = f"""You are a data-quality analyst. You receive the semantic profile of one field (what it
+means and what values to expect) and statistical evidence computed over ALL its values: value
+shapes with counts, most common and rare values, placeholder-like values, whitespace/case variants,
+numeric summary, and for JSON the type mix and key presence. Identify the data-quality issues in
+this field.
+
+Rules:
+- Use only these issue types: {", ".join(ISSUE_TYPES)}.
+- Describe WHICH values are affected with a selector; it is run over the full data. Do not list rows.
+  Selector kinds: {", ".join(KINDS)}.
+  * regex_match / regex_not_match: `pattern` is a Python regex used with re.search; anchor with ^...$.
+  * value_in: `values` are exact values copied from the evidence.
+  * range_outside: numeric `min` and/or `max`; non-numeric values are ignored.
+  * non_numeric: values that are not plain numbers.
+  * json_type (JSON): values whose JSON type is in `values` (e.g. ["string"] for numbers stored as text).
+  * null_like: common placeholders (N/A, UNK, unknown, -, ...) plus any extra `values`;
+    set include_empty=true only if an empty value is itself a problem for this field.
+  * missing_key (JSON, non-array fields): records where the key is absent.
+  * compare_fields: flags `field` where `field` OP `other_field` holds (in the same record/array item).
+  * duplicate_records: records identical on `key_fields`.
+  Fill unused selector properties with null, [] or false.
+- One issue per distinct problem. Make each selector precise: it should match the affected values
+  and nothing else. Prefer value_in when the affected values are listed in the evidence.
+- Every issue must cite evidence_ids copied exactly from the evidence (e.g. "12:age"). Never invent ids.
+- Respect the profile and any domain knowledge: an empty value is not an issue if the field may
+  legitimately be empty, and documented codes are valid values, not problems.
+- Confidence is 0-1. Lower it when a value may be legitimate.
+- Returning no issues is a valid answer when the field is clean."""
+
+
+def user_b(field_profile: dict, semantic: dict | None, relationships: list[dict], kind: str,
+           knowledge: str | None = None, feedback: str | None = None) -> str:
+    parts = [_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}"]
+    if semantic:
+        parts.append(f"Semantic profile of this field:\n{_j(semantic)}")
+    if relationships:
+        parts.append(f"Relationships involving this field:\n{_j(relationships)}")
+    parts.append(f"Evidence:\n{_j(field_profile)}")
+    return "\n\n".join(parts)
+
+
+SYSTEM_B_CROSS = SYSTEM_B + """
+
+This call is about RELATIONSHIPS BETWEEN FIELDS and DUPLICATE RECORDS only. Single-field problems
+were already handled; report only cross_field_violation and duplicate_record issues."""
+
+
+def user_b_cross(relationships: list[dict], field_list: list[str], samples: list[dict], kind: str,
+                 knowledge: str | None = None) -> str:
+    return (_knowledge(knowledge) + f"Format: {kind}\nFields: {_j(field_list)}\n\nExpected relationships:\n{_j(relationships)}\n\n"
+            f"Sample records (cell ids are '<record_id>:<path>'):\n{_j(samples)}")
+
+
+# ------------------------------------------------------------------ Stage C: recommendation
+SYSTEM_C = f"""You recommend ONE cleaning operation for a verified data-quality issue. A human analyst
+reviews it before anything changes, and Python carries it out, so it must be precise.
+
+Operations: {", ".join(ACTION_OPS)}.
+* map_values: `mapping` lists each affected value ("from", copied exactly) and its replacement ("to",
+  or null to make it empty). Best when there are few distinct affected values.
+* regex_replace: Python re.sub with `pattern` and `replacement` (use \\1 for groups).
+* trim_whitespace; change_case with `case` = lower|upper|title.
+* set_null: make affected values empty. extract_number: keep only the first number.
+* flag_only: leave values unchanged and flag them for the analyst (use when the correct value
+  cannot be known, e.g. an implausible age).
+* drop_records: remove duplicate records.
+Fill unused properties with [] or null. Never invent information that is not in the data: if the
+true value is unknown, prefer flag_only or set_null over guessing. Explain the change in one or
+two sentences and state its risk (what could be lost or wrongly changed)."""
+
+
+def user_c(issue: dict, semantic: dict | None, affected_values: list[dict], n_cells: int,
+           knowledge: str | None = None, feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Issue:\n{_j(issue)}\n\nField profile:\n{_j(semantic)}\n\n"
+            f"Affected cells: {n_cells}. Distinct affected values with counts:\n{_j(affected_values)}")
+
+
+# ------------------------------------------------------------------ "Why?"
+SYSTEM_WHY = """An analyst asks a question or comments on a cleaning recommendation. Answer in 2-4
+sentences using ONLY the evidence provided, citing cell ids. If the evidence is weak, say so plainly.
+If the analyst states a preference or correction, acknowledge it and say how it changes the
+recommendation (it will be applied to later suggestions)."""
+
+
+def user_why(issue: dict, recommendation: dict, preview: list[dict], question: str,
+             knowledge: str | None = None, feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Issue:\n{_j(issue)}\n\nRecommendation:\n{_j(recommendation)}\n\n"
+            f"Before/after preview:\n{_j(preview)}\n\nAnalyst's question: {question}")
+
+
+# ------------------------------------------------------------------ category standardization
+SYSTEM_S1 = """You design a standard set of categories for ONE free-text field, so that values that mean
+the same thing can be grouped. You receive the field's label and meaning, and its distinct values
+(after merging case/spacing/punctuation variants) with counts.
+
+Use your general knowledge of the domain: recognise abbreviations, nicknames, synonyms, translations,
+brand vs. generic names, and misspellings that refer to the same thing (e.g. "NYC", "New York City" and
+"new york" are one place). Each category is one meaningful entity with its conventional full name,
+not a spelling variant. Keep the list as short as the data allows while not merging different things.
+Add one residual category, `unknown_label` (e.g. "Unknown"), for values that cannot be determined.
+
+Optionally define up to 3 attributes for information that some values carry but the category alone
+would lose (e.g. a qualifier such as "approximate" or a secondary entity mentioned in the value).
+Leave attributes empty if nothing important would be lost.
+
+Set applicable=false (with a reason) if the field is not a categorical field: free-form sentences,
+identifiers, names of individual people or animals, numbers or dates. Do not invent categories that
+no value refers to."""
+
+
+def user_s1(label: str, semantic: dict | None, n_values: int, groups: list[dict], n_groups: int,
+            knowledge: str | None = None, feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback)
+            + f"Field: {label}\nMeaning (from profiling): {_j(semantic) if semantic else 'not profiled'}\n"
+            f"{n_values} values, {n_groups} distinct after merging case/spacing variants. "
+            f"Most frequent {len(groups)} (with their variants):\n{_j(groups)}")
+
+
+SYSTEM_S2 = """Assign each value of a free-text field to exactly ONE category from the given list.
+Use your general knowledge to recognise abbreviations, synonyms, misspellings, brand vs. generic names
+and translations. If a value matches no category, is ambiguous, or is not an answer to the field's
+question, assign the unknown label. Never create new categories; copy category names exactly.
+Return one mapping per input value, copying the value exactly as given. For every defined attribute
+give a value (null if it does not apply). Confidence is 0-1."""
+
+
+def user_s2(label: str, categories: list[dict], attributes: list[dict], unknown_label: str, values: list[dict],
+            knowledge: str | None = None, feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback)
+            + f"Field: {label}\nCategories:\n{_j(categories)}\nUnknown label: {unknown_label}\n"
+            f"Attributes:\n{_j(attributes)}\n\nValues to assign ({len(values)}):\n{_j(values)}")

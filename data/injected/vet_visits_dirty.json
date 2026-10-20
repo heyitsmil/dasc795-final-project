@@ -1,0 +1,6657 @@
+[
+ {
+  "visit_id": "V0001",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Daisy",
+   "age_years": 10,
+   "weight_kg": 12.7
+  },
+  "dates": {
+   "visit": "2024-08-20",
+   "discharge": "2024-08-22"
+  },
+  "owner": {
+   "phone": "(757) 555-6990",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 92.37
+  }
+ },
+ {
+  "visit_id": "V0002",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Bird",
+   "breed": "Budgerigar",
+   "name": "Penny",
+   "age_years": 11,
+   "weight_kg": 0.45
+  },
+  "dates": {
+   "visit": "2024-01-28",
+   "discharge": "2024-01-28"
+  },
+  "owner": {
+   "phone": "(410) 555-6535",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 311.28
+  }
+ },
+ {
+  "visit_id": "V0003",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Penny",
+   "age_years": 11,
+   "weight_kg": 6.5
+  },
+  "dates": {
+   "visit": "2024-08-31",
+   "discharge": "2024-07-29"
+  },
+  "owner": {
+   "phone": "(757) 555-3606",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 187.09
+  }
+ },
+ {
+  "visit_id": "V0004",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Bear",
+   "age_years": 10,
+   "weight_kg": 6.6
+  },
+  "dates": {
+   "visit": "2024-01-24",
+   "discharge": "2024-01-25"
+  },
+  "owner": {
+   "phone": "(804) 555-9535",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 70.64
+  }
+ },
+ {
+  "visit_id": "V0005",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Teddy",
+   "age_years": 15,
+   "weight_kg": 31.9
+  },
+  "dates": {
+   "visit": "2024-09-19",
+   "discharge": "2024-09-22"
+  },
+  "owner": {
+   "phone": "(919) 555-0895",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 279.97
+  }
+ },
+ {
+  "visit_id": "V0006",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Nala",
+   "age_years": 11,
+   "weight_kg": 37.8
+  },
+  "dates": {
+   "visit": "04/16/2024",
+   "discharge": "2024-04-17"
+  },
+  "owner": {
+   "phone": "(804) 555-4434",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 314.68
+  }
+ },
+ {
+  "visit_id": "V0007",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Netherland Dwarf",
+   "name": "Molly",
+   "age_years": 1,
+   "weight_kg": 2.8
+  },
+  "dates": {
+   "visit": "2024-01-05",
+   "discharge": "2024-01-05"
+  },
+  "owner": {
+   "phone": "(919) 555-1152",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 122.29
+  }
+ },
+ {
+  "visit_id": "V0008",
+  "clinic": "VIRGINIA BEACH VET CLINIC",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Gus",
+   "age_years": 6,
+   "weight_kg": 20.9
+  },
+  "dates": {
+   "visit": "2024-03-01"
+  },
+  "owner": {
+   "phone": "(757) 555-5559",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 136.04
+  }
+ },
+ {
+  "visit_id": "V0009",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Milo",
+   "age_years": 5,
+   "weight_kg": 6.9
+  },
+  "dates": {
+   "visit": "2024-01-19",
+   "discharge": "2024-01-19"
+  },
+  "owner": {
+   "phone": "(804) 555-4681",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 162.07
+  }
+ },
+ {
+  "visit_id": "V0010",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Pepper",
+   "age_years": 7,
+   "weight_kg": 6.4
+  },
+  "dates": {
+   "visit": "2024-05-05",
+   "discharge": "2024-05-05"
+  },
+  "owner": {
+   "phone": "(757) 555-9017",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 159.72
+  }
+ },
+ {
+  "visit_id": "V0011",
+  "clinic": "Unknown",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Nala",
+   "age_years": 15,
+   "weight_kg": 16.3
+  },
+  "dates": {
+   "visit": "1900-01-01",
+   "discharge": "2024-09-13"
+  },
+  "owner": {
+   "phone": "(757) 555-2306",
+   "state": "Va."
+  },
+  "billing": {
+   "fee_usd": 96.46
+  }
+ },
+ {
+  "visit_id": "V0012",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Molly",
+   "age_years": 5,
+   "weight_kg": 9.8
+  },
+  "dates": {
+   "visit": "2024-12-28",
+   "discharge": "2024-12-31"
+  },
+  "owner": {
+   "phone": "(804) 555-2072",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "$164.96"
+  }
+ },
+ {
+  "visit_id": "V0013",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Winston",
+   "age_years": 3,
+   "weight_kg": 17.6
+  },
+  "dates": {
+   "visit": "2024-08-09",
+   "discharge": "2024-08-11"
+  },
+  "owner": {
+   "phone": "(757) 555-2212",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 196.89
+  }
+ },
+ {
+  "visit_id": "V0014",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Teddy",
+   "age_years": 4,
+   "weight_kg": 2.3
+  },
+  "dates": {
+   "visit": "2024-06-08",
+   "discharge": "2024-06-08"
+  },
+  "owner": {
+   "phone": "(804) 555-7150",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 104.28
+  }
+ },
+ {
+  "visit_id": "V0015",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Rosie",
+   "age_years": 8,
+   "weight_kg": 4.9
+  },
+  "dates": {
+   "visit": "2024-08-05",
+   "discharge": "2024-08-05"
+  },
+  "owner": {
+   "phone": "(919) 555-3819",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 102.15
+  }
+ },
+ {
+  "visit_id": "V0016",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Ziggy, Milo",
+   "age_years": 16,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-04-18",
+   "discharge": "2024-04-21"
+  },
+  "owner": {
+   "phone": "(757) 555-2152",
+   "state": "XX"
+  },
+  "billing": {
+   "fee_usd": 354.04
+  }
+ },
+ {
+  "visit_id": "V0017",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Molly",
+   "age_years": 5,
+   "weight_kg": 3.3
+  },
+  "dates": {
+   "visit": "2024-05-11",
+   "discharge": "2024-05-11"
+  },
+  "owner": {
+   "phone": "(757) 555-7746",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 131.52
+  }
+ },
+ {
+  "visit_id": "V0018",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Olive",
+   "age_years": 8,
+   "weight_kg": 7.0
+  },
+  "dates": {
+   "visit": "20240409",
+   "discharge": "20240409"
+  },
+  "owner": {
+   "phone": "(757) 555-7648",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 110.86
+  }
+ },
+ {
+  "visit_id": "V0019",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Luna",
+   "age_years": "11",
+   "weight_kg": 3.7
+  },
+  "dates": {
+   "visit": "2024-02-22",
+   "discharge": "2024-02-22"
+  },
+  "owner": {
+   "phone": "(757) 555-3430",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 140.83
+  }
+ },
+ {
+  "visit_id": "V0020",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Oliver",
+   "age_years": 9,
+   "weight_kg": 4.4
+  },
+  "dates": {
+   "visit": "15 Mar 2024",
+   "discharge": "2024-03-15"
+  },
+  "owner": {
+   "phone": "(757) 555-0315",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 277.61
+  }
+ },
+ {
+  "visit_id": "V0021",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Ziggy",
+   "age_years": 5,
+   "weight_kg": 6.0
+  },
+  "dates": {
+   "visit": "2024-02-25",
+   "discharge": "2024-02-25"
+  },
+  "owner": {
+   "phone": "(757) 555-3082",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 304.34
+  }
+ },
+ {
+  "visit_id": "V0022",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "NETHERLAND DWARF",
+   "name": "Pepper, Charlie",
+   "age_years": 8,
+   "weight_kg": 2.8
+  },
+  "dates": {
+   "visit": "2024-04-14",
+   "discharge": "2024-03-06"
+  },
+  "owner": {
+   "phone": "(804) 555-7115",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": "104.37"
+  }
+ },
+ {
+  "visit_id": "V0023",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Netherland Dwarf",
+   "name": "Oliver",
+   "age_years": 10,
+   "weight_kg": 2.9
+  },
+  "dates": {
+   "visit": "2024-08-25",
+   "discharge": "2024-08-25"
+  },
+  "owner": {
+   "phone": "(919) 555-0137",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 82.4
+  }
+ },
+ {
+  "visit_id": "V0024",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Olive",
+   "age_years": 1,
+   "weight_kg": 24.8
+  },
+  "dates": {
+   "visit": "2024-07-14",
+   "discharge": "2024-07-14"
+  },
+  "owner": {
+   "phone": "757.555.6505",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 138.63
+  }
+ },
+ {
+  "visit_id": "V0025",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": " Mixed breed",
+   "name": "Luna",
+   "age_years": 9,
+   "weight_kg": 1.1
+  },
+  "dates": {
+   "visit": "2024-12-19",
+   "discharge": "2024-12-21"
+  },
+  "owner": {
+   "phone": "(410) 555-6935",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 260.29
+  }
+ },
+ {
+  "visit_id": "V0026",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Bear",
+   "age_years": 1,
+   "weight_kg": 27.1
+  },
+  "dates": {
+   "visit": "2024-11-09",
+   "discharge": "2024-11-12"
+  },
+  "owner": {
+   "phone": "(410) 555-8664",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 148.45
+  }
+ },
+ {
+  "visit_id": "V0027",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Lily",
+   "age_years": 16,
+   "weight_kg": 5.8
+  },
+  "dates": {
+   "visit": "2024-11-09",
+   "discharge": "2024-11-09"
+  },
+  "owner": {
+   "phone": "(410) 555-2137",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 386.67
+  }
+ },
+ {
+  "visit_id": "V0028",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Penny",
+   "age_years": 9,
+   "weight_kg": 6.4
+  },
+  "dates": {
+   "visit": "2024-04-13",
+   "discharge": "2024-04-10"
+  },
+  "owner": {
+   "phone": "(757) 555-7989",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 118.24
+  }
+ },
+ {
+  "visit_id": "V0029",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Max",
+   "age_years": 14,
+   "weight_kg": 14.0
+  },
+  "dates": {
+   "visit": "2024-07-10",
+   "discharge": "2024-07-10"
+  },
+  "owner": {
+   "phone": "(757) 555-0618",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 107.1
+  }
+ },
+ {
+  "visit_id": "V0030",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Charlie",
+   "age_years": 2,
+   "weight_kg": 16.2
+  },
+  "dates": {
+   "visit": "2024-09-28",
+   "discharge": "2024-10-01"
+  },
+  "owner": {
+   "phone": "(410) 555-5341",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 142.31
+  }
+ },
+ {
+  "visit_id": "V0031",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Penny",
+   "age_years": 0,
+   "weight_kg": 1.6
+  },
+  "dates": {
+   "visit": "2024-11-29",
+   "discharge": "2024-11-29"
+  },
+  "owner": {
+   "phone": "(410) 555-3404",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 273.77
+  }
+ },
+ {
+  "visit_id": "V0032",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Ziggy",
+   "age_years": 8,
+   "weight_kg": 3.2
+  },
+  "dates": {
+   "visit": "2024-07-11",
+   "discharge": "2024-07-11"
+  },
+  "owner": {
+   "phone": "(804) 555-8754",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 82.06
+  }
+ },
+ {
+  "visit_id": "V0033",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Luna",
+   "age_years": 1000,
+   "weight_kg": 3.8
+  },
+  "dates": {
+   "visit": "2024-09-27",
+   "discharge": "2024-09-27"
+  },
+  "owner": {
+   "phone": "(919) 555-1864",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 230.52
+  }
+ },
+ {
+  "visit_id": "V0034",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Bella",
+   "age_years": 999,
+   "weight_kg": 16.8
+  },
+  "dates": {
+   "visit": "2024-08-23",
+   "discharge": "2024-08-24"
+  },
+  "owner": {
+   "phone": "(804) 555-6507",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 183.4
+  }
+ },
+ {
+  "visit_id": "V0035",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Nala",
+   "age_years": 8,
+   "weight_kg": 4.6
+  },
+  "dates": {
+   "visit": "2024-04-11",
+   "discharge": "2024-04-12"
+  },
+  "owner": {
+   "phone": "(804) 555-7214",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 299.42
+  }
+ },
+ {
+  "visit_id": "V0036",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Olive",
+   "age_years": 2,
+   "weight_kg": 17.4
+  },
+  "dates": {
+   "visit": "2024-06-12",
+   "discharge": "2024-06-13"
+  },
+  "owner": {
+   "phone": "(804) 555-9426",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 229.61
+  }
+ },
+ {
+  "visit_id": "V0037",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Lily",
+   "age_years": 4,
+   "weight_kg": 4.5
+  },
+  "dates": {
+   "visit": "2024-09-13",
+   "discharge": "2024-09-13"
+  },
+  "owner": {
+   "phone": "(804) 555-8972",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 54.2
+  }
+ },
+ {
+  "visit_id": "V0038",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Milo",
+   "age_years": 12,
+   "weight_kg": 11.7
+  },
+  "dates": {
+   "visit": "2024-07-03",
+   "discharge": "2024-07-03"
+  },
+  "owner": {
+   "phone": "(919) 555-4840",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 287.18
+  }
+ },
+ {
+  "visit_id": "V0039",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Bella",
+   "age_years": 0,
+   "weight_kg": 7.8
+  },
+  "dates": {
+   "visit": "2024-12-15",
+   "discharge": "2024-12-15"
+  },
+  "owner": {
+   "phone": "(919) 555-3413",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "147.34"
+  }
+ },
+ {
+  "visit_id": "V0040",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Gus",
+   "age_years": 10,
+   "weight_kg": 7.6
+  },
+  "dates": {
+   "visit": "2024-09-09",
+   "discharge": "2024-09-11"
+  },
+  "owner": {
+   "phone": "(410) 555-4868",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 131.21
+  }
+ },
+ {
+  "visit_id": "V0041",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Sadie",
+   "age_years": 9,
+   "weight_kg": 3.5
+  },
+  "dates": {
+   "visit": "2024-03-13",
+   "discharge": "2024-03-15"
+  },
+  "owner": {
+   "phone": "(757) 555-7244",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 212.23
+  }
+ },
+ {
+  "visit_id": "V0042",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Pepper",
+   "age_years": 11,
+   "weight_kg": 34.4
+  },
+  "dates": {
+   "visit": "2024-12-28",
+   "discharge": "2024-12-28"
+  },
+  "owner": {
+   "phone": "(804) 555-5757",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 64.68
+  }
+ },
+ {
+  "visit_id": "V0043",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Rosie",
+   "age_years": 3,
+   "weight_kg": 4.8
+  },
+  "dates": {
+   "visit": "2024-08-25",
+   "discharge": "2024-08-28"
+  },
+  "owner": {
+   "phone": "(410) 555-5437",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 329.29
+  }
+ },
+ {
+  "visit_id": "V0044",
+  "clinic": "N/A",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Netherland Dwarf",
+   "name": "Molly",
+   "age_years": 6,
+   "weight_kg": 1.8
+  },
+  "dates": {
+   "visit": "2024-04-23",
+   "discharge": "2024-04-23"
+  },
+  "owner": {
+   "phone": "(919) 555-8991",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 278.86
+  }
+ },
+ {
+  "visit_id": "V0045",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Bear",
+   "age_years": 2,
+   "weight_kg": 5.0
+  },
+  "dates": {
+   "visit": "2024-05-18",
+   "discharge": "2024-05-19"
+  },
+  "owner": {
+   "phone": "(757) 555-6963",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0046",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Lily",
+   "age_years": 15,
+   "weight_kg": "11.7 lb"
+  },
+  "dates": {
+   "visit": "2024-12-03",
+   "discharge": "2024-12-03"
+  },
+  "owner": {
+   "phone": "(804) 555-1138",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0047",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Murphy",
+   "age_years": 10,
+   "weight_kg": 5.0
+  },
+  "dates": {
+   "visit": "2024-04-11",
+   "discharge": "20240413"
+  },
+  "owner": {
+   "phone": "(804) 555-3985",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 387.57
+  }
+ },
+ {
+  "visit_id": "V0048",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Cooper",
+   "age_years": 6,
+   "weight_kg": 3.3
+  },
+  "dates": {
+   "visit": "2024-06-20",
+   "discharge": "2024-06-20"
+  },
+  "owner": {
+   "phone": "(804) 555-6181",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 233.57
+  }
+ },
+ {
+  "visit_id": "V0049",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Cooper",
+   "age_years": 18,
+   "weight_kg": 4.2
+  },
+  "dates": {
+   "visit": "2024-03-27",
+   "discharge": "2024-03-27"
+  },
+  "owner": {
+   "phone": "(410) 555-7546",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 139.33
+  }
+ },
+ {
+  "visit_id": "V0050",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Bear",
+   "age_years": 14,
+   "weight_kg": 21.9
+  },
+  "dates": {
+   "visit": "2024-08-15",
+   "discharge": "2024-08-17"
+  },
+  "owner": {
+   "phone": "(804) 555-2586",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 164.27
+  }
+ },
+ {
+  "visit_id": "V0051",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Sadie",
+   "age_years": 14,
+   "weight_kg": 5.9
+  },
+  "dates": {
+   "visit": "2024-06-29",
+   "discharge": "2024-06-29"
+  },
+  "owner": {
+   "phone": "(919) 555-5726",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 325.63
+  }
+ },
+ {
+  "visit_id": "V0052",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Sadie",
+   "age_years": 8,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-04-14",
+   "discharge": "2024-04-15"
+  },
+  "owner": {
+   "phone": "(919) 555-7959",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 122.92
+  }
+ },
+ {
+  "visit_id": "V0053",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Sadie",
+   "age_years": 3,
+   "weight": 22.8
+  },
+  "dates": {
+   "visit": "2024-09-29",
+   "discharge": "2024-09-29"
+  },
+  "owner": {
+   "phone": "(919) 555-6619",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 327.19
+  }
+ },
+ {
+  "visit_id": "V0054",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "breed": "Persian",
+   "name": "Winston",
+   "age_years": 12,
+   "weight_kg": 4.2
+  },
+  "dates": {
+   "visit": "2024-10-03",
+   "discharge": "2024-10-05"
+  },
+  "owner": {
+   "phone": "(757) 555-7251",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 65.45
+  }
+ },
+ {
+  "visit_id": "V0055",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Penny",
+   "age_years": 9,
+   "weight_kg": 22.2
+  },
+  "dates": {
+   "visit": "2024-09-13",
+   "discharge": "2024-09-13"
+  },
+  "owner": {
+   "phone": "(410) 555-4946",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 122.13
+  }
+ },
+ {
+  "visit_id": "V0056",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Bird",
+   "breed": "Cockatiel",
+   "name": "Penny",
+   "age_years": 1,
+   "weight_kg": 0.08
+  },
+  "dates": {
+   "visit": "2024-08-08",
+   "discharge": "2024-08-09"
+  },
+  "owner": {
+   "phone": "(919) 555-3563",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 193.87
+  }
+ },
+ {
+  "visit_id": "V0057",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Max",
+   "age_years": 2
+  },
+  "dates": {
+   "visit": "2024-07-23",
+   "discharge": "23 Jul 2024"
+  },
+  "owner": {
+   "phone": "(757) 555-8667",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 372.25
+  }
+ },
+ {
+  "visit_id": "V0058",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Charlie",
+   "age_years": 0,
+   "weight_kg": 24.8
+  },
+  "dates": {
+   "visit": "2024-02-23",
+   "discharge": "2024-02-24"
+  },
+  "owner": {
+   "phone": "(804) 555-6502",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 153.44
+  }
+ },
+ {
+  "visit_id": "V0059",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Penny",
+   "age_years": 15,
+   "weight_kg": 21.1
+  },
+  "dates": {
+   "visit": "2024-11-04",
+   "discharge": "2024-11-07"
+  },
+  "owner": {
+   "phone": "(757) 555-3542",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 391.56
+  }
+ },
+ {
+  "visit_id": "V0060",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Bella",
+   "age_years": 2,
+   "weight": 21.7
+  },
+  "dates": {
+   "visit": "2024-05-24",
+   "discharge": "2024-05-26"
+  },
+  "owner": {
+   "phone": "(410) 555-2715",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 285.13
+  }
+ },
+ {
+  "visit_id": "V0061",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Charlie",
+   "age_years": 16,
+   "weight_kg": 4.9
+  },
+  "dates": {
+   "visit": "2024-09-14",
+   "discharge": "2024-09-14"
+  },
+  "owner": {
+   "phone": "8045554701",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": "$227.22"
+  }
+ },
+ {
+  "visit_id": "V0062",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Murphy",
+   "age_years": 0,
+   "weight_kg": 13.4
+  },
+  "dates": {
+   "visit": "2024-07-28",
+   "discharge": "2024-07-30"
+  },
+  "owner": {
+   "phone": "(804) 555-5019",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 332.37
+  }
+ },
+ {
+  "visit_id": "V0063",
+  "clinic": "-",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Olive",
+   "age_years": 4,
+   "weight_kg": 6.4
+  },
+  "dates": {
+   "visit": "2024-01-10",
+   "discharge": "2024-01-12"
+  },
+  "owner": {
+   "phone": "(804) 555-3364",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 148.0
+  }
+ },
+ {
+  "visit_id": "V0064",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Molly",
+   "age_years": 1,
+   "weight_kg": 37.7
+  },
+  "dates": {
+   "visit": "2024-03-07",
+   "discharge": "2024-03-10"
+  },
+  "owner": {
+   "phone": "(757) 555-9808",
+   "state": "XX"
+  },
+  "billing": {
+   "fee_usd": 274.06
+  }
+ },
+ {
+  "visit_id": "V0065",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Sadie",
+   "age_years": "13",
+   "weight_kg": 34.5
+  },
+  "dates": {
+   "visit": "2024-07-03",
+   "discharge": "2024-07-06"
+  },
+  "owner": {
+   "phone": "(410) 555-2026",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 371.84
+  }
+ },
+ {
+  "visit_id": "V0066",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Luna",
+   "age_years": 14,
+   "weight_kg": 14.5
+  },
+  "dates": {
+   "visit": "2024-02-24",
+   "discharge": "2024-02-24"
+  },
+  "owner": {
+   "phone": "(757) 555-0073",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 371.52
+  }
+ },
+ {
+  "visit_id": "V0067",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Bear",
+   "age_years": 6,
+   "weight_kg": 18.3
+  },
+  "dates": {
+   "visit": "2024-11-25",
+   "discharge": "2024-11-26"
+  },
+  "owner": {
+   "phone": "757.555.0246",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 162.45
+  }
+ },
+ {
+  "visit_id": "V0068",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Caat",
+   "breed": "Maine Coon",
+   "name": "Rosie",
+   "age_years": 10,
+   "weight_kg": 3.4
+  },
+  "dates": {
+   "visit": "2024-07-28",
+   "discharge": "2024-07-28"
+  },
+  "owner": {
+   "phone": "(410) 555-0487",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 243530.0
+  }
+ },
+ {
+  "visit_id": "V0069",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Bird",
+   "breed": "Budgerigar",
+   "name": "Teddy",
+   "age_years": 5,
+   "weight_kg": "0.9 lb"
+  },
+  "dates": {
+   "visit": "2024-07-03",
+   "discharge": "2024-07-03"
+  },
+  "owner": {
+   "phone": "(000) 000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 186.87
+  }
+ },
+ {
+  "visit_id": "V0070",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "name": "Bella",
+   "age_years": 15,
+   "weight_kg": 4.8
+  },
+  "dates": {
+   "visit": "2024-12-06",
+   "discharge": "2024-12-07"
+  },
+  "owner": {
+   "phone": "(919) 555-9638",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 313.14
+  }
+ },
+ {
+  "visit_id": "V0071",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Ziggy",
+   "age_years": 3,
+   "weight_kg": 6.3
+  },
+  "dates": {
+   "visit": "2024-08-15",
+   "discharge": "2024-08-18"
+  },
+  "owner": {
+   "phone": "(757) 555-4611",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 205000.0
+  }
+ },
+ {
+  "visit_id": "V0072",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Penny",
+   "age_years": "11ish",
+   "weight_kg": 6.3
+  },
+  "dates": {
+   "visit": "2024-08-24",
+   "discharge": "2024-08-24"
+  },
+  "owner": {
+   "phone": "(410) 555-8002",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 392.66
+  }
+ },
+ {
+  "visit_id": "V0073",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Luna",
+   "age_years": 1,
+   "weight_kg": 23.1
+  },
+  "dates": {
+   "visit": "2024-12-12",
+   "discharge": "2024-12-12"
+  },
+  "owner": {
+   "phone": "(757) 555-3013",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 381.09
+  }
+ },
+ {
+  "visit_id": "V0074",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Olive",
+   "age_years": 7,
+   "weight_kg": 22.0
+  },
+  "dates": {
+   "visit": "2024-08-22",
+   "discharge": "2024-08-22"
+  },
+  "owner": {
+   "phone": "(757) 555-0741",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 64.54
+  }
+ },
+ {
+  "visit_id": "V0075",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Winston",
+   "age_years": 10,
+   "weight_kg": 34.7
+  },
+  "dates": {
+   "visit": "2024-10-12"
+  },
+  "owner": {
+   "phone": "(410) 555-8747",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 287.39
+  }
+ },
+ {
+  "visit_id": "V0076",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Penny",
+   "age_years": 12,
+   "weight_kg": 5.8
+  },
+  "dates": {
+   "visit": "2024-10-18",
+   "discharge": "2024-10-20"
+  },
+  "owner": {
+   "phone": "(804) 555-9527",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 233.74
+  }
+ },
+ {
+  "visit_id": "V0077",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Olive",
+   "age_years": 999,
+   "weight_kg": 4.2
+  },
+  "dates": {
+   "visit": "2024-01-30",
+   "discharge": "2024-02-02"
+  },
+  "owner": {
+   "phone": "(804) 555-2217",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 261.93
+  }
+ },
+ {
+  "visit_id": "V0078",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Oliver",
+   "age_years": 8,
+   "weight_kg": 2.5
+  },
+  "dates": {
+   "visit": "2024-05-02",
+   "discharge": "2024-05-05"
+  },
+  "owner": {
+   "phone": "(804) 555-9001",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 234.5
+  }
+ },
+ {
+  "visit_id": "V0079",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Winston",
+   "age_years": 3,
+   "weight_kg": "11.0 lb"
+  },
+  "dates": {
+   "visit": "2024-08-28",
+   "discharge": "2024-08-28"
+  },
+  "owner": {
+   "phone": "(804) 555-8462",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 159.19
+  }
+ },
+ {
+  "visit_id": "V0080",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Nala",
+   "age_years": "8",
+   "weight_kg": 5.3
+  },
+  "dates": {
+   "visit": "2024-01-14",
+   "discharge": "2024-01-14"
+  },
+  "owner": {
+   "phone": "(410) 555-1111",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 50.93
+  }
+ },
+ {
+  "visit_id": "V0081",
+  "clinic": "N/A",
+  "pet": {
+   "species": "Bird",
+   "breed": "Parrot",
+   "name": "Sadie",
+   "age_years": 0,
+   "weight_kg": 0.11
+  },
+  "dates": {
+   "visit": "2024-12-24",
+   "discharge": "2024-12-24"
+  },
+  "owner": {
+   "phone": "(919) 555-2107",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 134.54
+  }
+ },
+ {
+  "visit_id": "V0082",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Gus  ",
+   "age_years": 1,
+   "weight_kg": 1.4
+  },
+  "dates": {
+   "visit": "2024-08-07",
+   "discharge": "2024-08-08"
+  },
+  "owner": {
+   "phone": "(804) 555-3536",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": "237.29"
+  }
+ },
+ {
+  "visit_id": "V0083",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Olive",
+   "age_years": 0,
+   "weight_kg": "5.8"
+  },
+  "dates": {
+   "visit": "2024-01-31",
+   "discharge": "2024-02-03"
+  },
+  "owner": {
+   "phone": "(410) 555-5750",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 198.51
+  }
+ },
+ {
+  "visit_id": "V0084",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Charlie",
+   "age_years": 2,
+   "weight_kg": "light"
+  },
+  "dates": {
+   "visit": "2024-12-05",
+   "discharge": "2024-12-06"
+  },
+  "owner": {
+   "phone": "(804) 555-0440",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 184.69
+  }
+ },
+ {
+  "visit_id": "V0085",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Pepper",
+   "age_years": 1,
+   "weight_kg": 6.7
+  },
+  "dates": {
+   "visit": "2024-12-07",
+   "discharge": "2024-12-07"
+  },
+  "owner": {
+   "phone": "(757) 555-0258",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 309.51
+  }
+ },
+ {
+  "visit_id": "V0086",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Rosie",
+   "age_years": 3,
+   "weight_kg": 24.0
+  },
+  "dates": {
+   "visit": "2024-04-04",
+   "discharge": "2024-04-04"
+  },
+  "owner": {
+   "phone": "(919) 555-4420",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 303.39
+  }
+ },
+ {
+  "visit_id": "V0087",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Lily",
+   "age_years": 13,
+   "weight_kg": 3.3
+  },
+  "dates": {
+   "visit": "2024-12-08",
+   "discharge": "2024-12-08"
+  },
+  "owner": {
+   "phone": "(919) 555-3807",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 114.29
+  }
+ },
+ {
+  "visit_id": "V0088",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Lucy",
+   "age_years": 1,
+   "weight_kg": 18.6
+  },
+  "dates": {
+   "visit": "2024-05-30",
+   "discharge": "2024-06-02"
+  },
+  "owner": {
+   "phone": "(919) 555-5830",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 208.48
+  }
+ },
+ {
+  "visit_id": "V0089",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Pepper",
+   "age_years": 7,
+   "weight_kg": 30.3
+  },
+  "dates": {
+   "visit": "2024-12-19",
+   "discharge": "2024-12-22"
+  },
+  "owner": {
+   "phone": "(410) 555-7707",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 385.92
+  }
+ },
+ {
+  "visit_id": "V0090",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Penny",
+   "age_years": 1,
+   "weight_kg": 3.9
+  },
+  "dates": {
+   "visit": "2024-03-21",
+   "discharge": "2024-03-21"
+  },
+  "owner": {
+   "phone": "(410) 555-3849",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 389.14
+  }
+ },
+ {
+  "visit_id": "V0091",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Lucy",
+   "age_years": 8,
+   "weight_kg": 4.6
+  },
+  "dates": {
+   "visit": "2024-01-07",
+   "discharge": "2024-01-08"
+  },
+  "owner": {
+   "phone": "(919) 555-6851",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 345.54
+  }
+ },
+ {
+  "visit_id": "V0092",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Luna",
+   "age_years": 13,
+   "weight_kg": 22.2
+  },
+  "dates": {
+   "visit": "2024-04-25",
+   "discharge": "2024-04-28"
+  },
+  "owner": {
+   "phone": "(410) 555-9696",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 280230.0
+  }
+ },
+ {
+  "visit_id": "V0093",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Puppy",
+   "breed": "Golden Retriever",
+   "name": "Lily",
+   "age_years": 6,
+   "weight_kg": 9.1
+  },
+  "dates": {
+   "visit": "2024-08-28",
+   "discharge": "2024-08-29"
+  },
+  "owner": {
+   "phone": "(410) 555-2589",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 280.81
+  }
+ },
+ {
+  "visit_id": "V0094",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Daisy",
+   "age_years": 10,
+   "weight_kg": 25.3
+  },
+  "dates": {
+   "visit": "2024-03-07",
+   "discharge": "2024-03-09"
+  },
+  "owner": {
+   "phone": "(804) 555-4771",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 265.21
+  }
+ },
+ {
+  "visit_id": "V0095",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Lucy",
+   "age_years": 15,
+   "weight_kg": 12.0
+  },
+  "dates": {
+   "visit": "2024-03-26",
+   "discharge": "2024-03-26"
+  },
+  "owner": {
+   "phone": "(804) 555-9535",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 236.36
+  }
+ },
+ {
+  "visit_id": "V0096",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "dog",
+   "breed": "German Shepherd",
+   "name": "Molly",
+   "age_years": 2,
+   "weight_kg": 30.4
+  },
+  "dates": {
+   "visit": "2024-10-24",
+   "discharge": "20241027"
+  },
+  "owner": {
+   "phone": "(919) 555-8778",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 250.35
+  }
+ },
+ {
+  "visit_id": "V0097",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Bird",
+   "breed": " Cockatiel",
+   "name": "Molly",
+   "age_years": 12,
+   "weight_kg": 0.07
+  },
+  "dates": {
+   "visit": "2024-05-18",
+   "discharge": "2024-05-18"
+  },
+  "owner": {
+   "phone": "(919) 555-9691",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 318.93
+  }
+ },
+ {
+  "visit_id": "V0098",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Lucy",
+   "age_years": 10,
+   "weight_kg": 11.6
+  },
+  "dates": {
+   "visit": "0000-00-00",
+   "discharge": "2024-10-09"
+  },
+  "owner": {
+   "phone": "(757) 555-3454",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 388.19
+  }
+ },
+ {
+  "visit_id": "V0099",
+  "clinic": "CHESAPEAKE PET CARE",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Charlie",
+   "age_years": 7,
+   "weight_kg": 3.5
+  },
+  "dates": {
+   "visit": "2024-11-03",
+   "discharge": "2024-11-04"
+  },
+  "owner": {
+   "phone": "(410) 555-2208",
+   "state": "N. Carolina"
+  },
+  "billing": {
+   "fee_usd": 136.26
+  }
+ },
+ {
+  "visit_id": "V0100",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Daisy",
+   "age_years": 14,
+   "weight_kg": 4.5
+  },
+  "dates": {
+   "visit": "2024-08-31",
+   "discharge": "2024-08-31"
+  },
+  "owner": {
+   "phone": "(804) 555-2160",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 321.08
+  }
+ },
+ {
+  "visit_id": "V0101",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Bear",
+   "age_years": 2,
+   "weight_kg": 6.3
+  },
+  "dates": {
+   "visit": "2024-10-15",
+   "discharge": "2024-10-16"
+  },
+  "owner": {
+   "phone": "(804) 555-4954",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 375.24
+  }
+ },
+ {
+  "visit_id": "V0102",
+  "clinic": "Chesapeake Pe Care",
+  "pet": {
+   "species": "N/A",
+   "breed": "German Shepherd",
+   "name": "Hazel",
+   "age_years": 15,
+   "weight_kg": 19.6
+  },
+  "dates": {
+   "visit": "2024-08-26",
+   "discharge": "2024-08-26"
+  },
+  "owner": {
+   "phone": "(757) 555-2128",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0103",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "DSH",
+   "name": "Max",
+   "age_years": 4,
+   "weight_kg": 5.8
+  },
+  "dates": {
+   "visit": "2024-10-24",
+   "discharge": "2024-10-25"
+  },
+  "owner": {
+   "phone": "(410) 555-5434",
+   "state": "N.C."
+  },
+  "billing": {
+   "fee_usd": 252.68
+  }
+ },
+ {
+  "visit_id": "V0104",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Netherland Dwarf",
+   "name": "Oliver",
+   "age_years": 2,
+   "weight_kg": 0
+  },
+  "dates": {
+   "visit": "2024-10-12",
+   "discharge": "2024-10-02"
+  },
+  "owner": {
+   "phone": "(757) 555-1130",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 328.9
+  }
+ },
+ {
+  "visit_id": "V0105",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Gus",
+   "age_years": 7,
+   "weight_kg": 4.5
+  },
+  "dates": {
+   "visit": "2024-04-25",
+   "discharge": "2024-04-27"
+  },
+  "owner": {
+   "phone": "(919) 555-4942",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 210.01
+  }
+ },
+ {
+  "visit_id": "V0106",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Pepper  ",
+   "age_years": 11,
+   "weight_kg": 31.8
+  },
+  "dates": {
+   "visit": "2024-07-11",
+   "discharge": "2024-07-14"
+  },
+  "owner": {
+   "phone": "4105552621",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 389.55
+  }
+ },
+ {
+  "visit_id": "V0107",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Sadie",
+   "age_years": 12,
+   "weight_kg": 12.9
+  },
+  "dates": {
+   "visit": "2024-12-28",
+   "discharge": "2024-12-28"
+  },
+  "owner": {
+   "phone": "(757) 555-0185",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 63.02
+  }
+ },
+ {
+  "visit_id": "V0108",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Charlie",
+   "age_years": 17,
+   "weight_kg": 6.9
+  },
+  "dates": {
+   "visit": "2024-09-13",
+   "discharge": "2024-09-13"
+  },
+  "owner": {
+   "phone": "(919) 555-4824",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 338.87
+  }
+ },
+ {
+  "visit_id": "V0109",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Olive",
+   "age_years": 5,
+   "weight_kg": 6.8
+  },
+  "dates": {
+   "visit": "2024-01-15",
+   "discharge": "2024-01-17"
+  },
+  "owner": {
+   "phone": "(757) 555-8728",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 188.59
+  }
+ },
+ {
+  "visit_id": "V0110",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Murphy",
+   "age_years": 17,
+   "weight_kg": 3.2
+  },
+  "dates": {
+   "visit": "20240405",
+   "discharge": "2024-04-08"
+  },
+  "owner": {
+   "phone": "(919) 555-4570",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 288.45
+  }
+ },
+ {
+  "visit_id": "V0111",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Robot",
+   "breed": "Mixed breed",
+   "name": "Gus",
+   "age_years": 8,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-03-24",
+   "discharge": "2024-03-24"
+  },
+  "owner": {
+   "phone": "(410) 555-5812",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 269.59
+  }
+ },
+ {
+  "visit_id": "V0112",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Cooper",
+   "age_years": 10,
+   "weight_kg": "17.9 lb"
+  },
+  "dates": {
+   "visit": "2024-05-22",
+   "discharge": "25 May 2024"
+  },
+  "owner": {
+   "phone": "7575555776",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 236.9
+  }
+ },
+ {
+  "visit_id": "V0113",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "N/A",
+   "age_years": 5,
+   "weight_kg": 4.5
+  },
+  "dates": {
+   "visit": "2024-06-02",
+   "discharge": "2024-06-05"
+  },
+  "owner": {
+   "phone": "(757) 555-5712",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 282.58
+  }
+ },
+ {
+  "visit_id": "V0114",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Cooper",
+   "age_years": 7,
+   "weight_kg": 30.6
+  },
+  "dates": {
+   "visit": "2024-01-31",
+   "discharge": "2024-01-31"
+  },
+  "owner": {
+   "phone": "(919) 555-3670",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 219.58
+  }
+ },
+ {
+  "visit_id": "V0115",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Luna",
+   "age_years": 6,
+   "weight_kg": 28.6
+  },
+  "dates": {
+   "visit": "2024-12-01",
+   "discharge": "2024-12-04"
+  },
+  "owner": {
+   "phone": "(757) 555-6373",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 142.63
+  }
+ },
+ {
+  "visit_id": "V0116",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Olive",
+   "age_years": 6,
+   "weight_kg": "4.2 lb"
+  },
+  "dates": {
+   "visit": "2024-08-31",
+   "discharge": "2024-09-02"
+  },
+  "owner": {
+   "phone": "(410) 555-3523",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 110.83
+  }
+ },
+ {
+  "visit_id": "V0117",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Lily",
+   "age_years": 6,
+   "weight_kg": 16.5
+  },
+  "dates": {
+   "visit": "2024-08-15",
+   "discharge": "2024-08-15"
+  },
+  "owner": {
+   "phone": "(919) 555-9205",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": "$264.03"
+  }
+ },
+ {
+  "visit_id": "V0118",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "N/A",
+   "age_years": 9,
+   "weight_kg": 38.6
+  },
+  "dates": {
+   "visit": "2024-03-30",
+   "discharge": "2024-03-31"
+  },
+  "owner": {
+   "phone": "(804) 555-2016",
+   "state": "North Carolina"
+  },
+  "billing": {
+   "fee_usd": 315.91
+  }
+ },
+ {
+  "visit_id": "V0119",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Murphy",
+   "age_years": 1,
+   "weight_kg": 32.5
+  },
+  "dates": {
+   "visit": "2024-07-22",
+   "discharge": "2024-07-22"
+  },
+  "owner": {
+   "phone": "(410) 555-6938",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 316.16
+  }
+ },
+ {
+  "visit_id": "V0120",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cta",
+   "breed": "Domestic Shorthair",
+   "name": "Winston",
+   "age_years": 7,
+   "weight_kg": 5.3
+  },
+  "dates": {
+   "visit": "1900-01-01",
+   "discharge": "2024-08-11"
+  },
+  "owner": {
+   "phone": "(919) 555-5153",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 175.18
+  }
+ },
+ {
+  "visit_id": "V0121",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Winston",
+   "age_years": 8,
+   "weight_kg": 10.6
+  },
+  "dates": {
+   "visit": "05/29/2024",
+   "discharge": "2024-06-01"
+  },
+  "owner": {
+   "phone": "(757) 555-4789",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 117.29
+  }
+ },
+ {
+  "visit_id": "V0122",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Oliver",
+   "age_years": 5,
+   "weight_kg": 17.7
+  },
+  "dates": {
+   "visit": "2024-11-07",
+   "discharge": "2024-11-08"
+  },
+  "owner": {
+   "phone": "(757) 555-6297",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 222.77
+  }
+ },
+ {
+  "visit_id": "V0123",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Daisy",
+   "age_years": 3,
+   "weight_kg": 4.9
+  },
+  "dates": {
+   "visit": "2024-01-08",
+   "discharge": "2024-01-09"
+  },
+  "owner": {
+   "phone": "(804) 555-5257",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 152.79
+  }
+ },
+ {
+  "visit_id": "V0124",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Max",
+   "age_years": 14,
+   "weight_kg": 32.0
+  },
+  "dates": {
+   "visit": "2024-11-13",
+   "discharge": "2024-11-13"
+  },
+  "owner": {
+   "phone": "(919) 555-8494",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "$254.66"
+  }
+ },
+ {
+  "visit_id": "V0125",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Gus",
+   "age_years": 0,
+   "weight": 1.2
+  },
+  "dates": {
+   "visit": "2024-03-17",
+   "discharge": "2024-03-20"
+  },
+  "owner": {
+   "phone": "(804) 555-1260",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 175.45
+  }
+ },
+ {
+  "visit_id": "V0126",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "N/A",
+   "name": "Olive",
+   "age_years": 10,
+   "weight_kg": 37.5
+  },
+  "dates": {
+   "visit": "2024-02-28",
+   "discharge": "2024-03-02"
+  },
+  "owner": {
+   "phone": "(410) 555-9605",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0127",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Lucy",
+   "age_years": "6",
+   "weight_kg": 12.0
+  },
+  "dates": {
+   "visit": "2024-12-08",
+   "discharge": "2024-12-08"
+  },
+  "owner": {
+   "phone": "(919) 555-4612",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 233.84
+  }
+ },
+ {
+  "visit_id": "V0128",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Winston",
+   "age_years": 9,
+   "weight_kg": 39.7
+  },
+  "dates": {
+   "visit": "2024-10-27",
+   "discharge": "2024-10-27"
+  },
+  "owner": {
+   "phone": "(410) 555-1076",
+   "state": "Virginia"
+  },
+  "billing": {
+   "fee_usd": 63.01
+  }
+ },
+ {
+  "visit_id": "V0129",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Lucy",
+   "age_years": 3,
+   "weight_kg": 5.0
+  },
+  "dates": {
+   "visit": "2024-09-29",
+   "discharge": "2024-09-30"
+  },
+  "owner": {
+   "phone": "(919) 555-4529",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 385.6
+  }
+ },
+ {
+  "visit_id": "V0130",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Feline",
+   "breed": "Siamese",
+   "name": "Murphy",
+   "age_years": 15,
+   "weight_kg": 3.4
+  },
+  "dates": {
+   "visit": "2024-02-09",
+   "discharge": "2024-02-12"
+  },
+  "owner": {
+   "phone": "(757) 555-7720",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "248.04"
+  }
+ },
+ {
+  "visit_id": "V0131",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Rosie",
+   "age_years": 0,
+   "weight_kg": 26.4
+  },
+  "dates": {
+   "visit": "2024-04-10",
+   "discharge": "2024-04-12"
+  },
+  "owner": {
+   "phone": "000-000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "$281.53"
+  }
+ },
+ {
+  "visit_id": "V0132",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Siamese",
+   "breed": "Beagle",
+   "name": "Teddy",
+   "age_years": 3,
+   "weight_kg": 22.9
+  },
+  "dates": {
+   "visit": "2024-03-21",
+   "discharge": "2024-03-21"
+  },
+  "owner": {
+   "phone": "(919) 555-1108",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 181.13
+  }
+ },
+ {
+  "visit_id": "V0133",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Gus",
+   "age_years": 15,
+   "weight_kg": 5.5
+  },
+  "dates": {
+   "visit": "2024-02-20",
+   "discharge": "2024-02-04"
+  },
+  "owner": {
+   "phone": "(410) 555-2397",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 280.78
+  }
+ },
+ {
+  "visit_id": "V0134",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Daisy  ",
+   "age_years": 14,
+   "weight_kg": 33.7
+  },
+  "dates": {
+   "visit": "2024-05-21",
+   "discharge": "2024-05-01"
+  },
+  "owner": {
+   "phone": "(410) 555-5370",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 373.47
+  }
+ },
+ {
+  "visit_id": "V0135",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "ZIGGY",
+   "age_years": 5,
+   "weight_kg": 3.4
+  },
+  "dates": {
+   "visit": "2024-01-24",
+   "discharge": "2024-01-24"
+  },
+  "owner": {
+   "phone": "(757) 555-7343",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 98.03
+  }
+ },
+ {
+  "visit_id": "V0136",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dacshund",
+   "name": "Hazel",
+   "age_years": 15,
+   "weight_kg": "heavy"
+  },
+  "dates": {
+   "visit": "2024-07-06",
+   "discharge": "2024-07-09"
+  },
+  "owner": {
+   "phone": "(410) 555-7275",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 186.96
+  }
+ },
+ {
+  "visit_id": "V0137",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Bear",
+   "age_years": 8,
+   "weight_kg": 6.4
+  },
+  "dates": {
+   "visit": "2024-12-13",
+   "discharge": "2024-12-14"
+  },
+  "owner": {
+   "phone": "(410) 555-8543",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 169.87
+  }
+ },
+ {
+  "visit_id": "V0138",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Luna",
+   "age_years": 13,
+   "weight_kg": 30.2
+  },
+  "dates": {
+   "visit": "2024-11-23",
+   "discharge": "2024-11-23"
+  },
+  "owner": {
+   "phone": "000-000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 241.49
+  }
+ },
+ {
+  "visit_id": "V0139",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Nala",
+   "age_years": 15,
+   "weight_kg": 5.9
+  },
+  "dates": {
+   "visit": "2024-05-30",
+   "discharge": "2024-06-02"
+  },
+  "owner": {
+   "phone": "(410) 555-0778",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 320.83
+  }
+ },
+ {
+  "visit_id": "V0140",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Oliver",
+   "age_years": 2,
+   "weight_kg": 36.2
+  },
+  "dates": {
+   "visit": "2024-01-12",
+   "discharge": "2024-01-12"
+  },
+  "owner": {
+   "phone": "(000) 000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 93.42
+  }
+ },
+ {
+  "visit_id": "V0141",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Bird",
+   "breed": "Cockatiel",
+   "name": "Oliver",
+   "age_years": 9,
+   "weight_kg": 0.17
+  },
+  "dates": {
+   "visit": "2024-03-27",
+   "discharge": "2024-03-30"
+  },
+  "owner": {
+   "phone": "(919) 555-6667",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 212.79
+  }
+ },
+ {
+  "visit_id": "V0142",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Teddy",
+   "age_years": 7,
+   "weight_kg": 36.8
+  },
+  "dates": {
+   "visit": "2024-06-26",
+   "discharge": "2024-06-26"
+  },
+  "owner": {
+   "phone": "(804) 555-7983",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 256.8
+  }
+ },
+ {
+  "visit_id": "V0143",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Daisy",
+   "age_years": 9,
+   "weight_kg": 5.2
+  },
+  "dates": {
+   "visit": "2024-08-27",
+   "discharge": "2024-08-29"
+  },
+  "owner": {
+   "phone": "(919) 555-4251",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "132.81"
+  }
+ },
+ {
+  "visit_id": "V0144",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Penny",
+   "age_years": 2,
+   "weight_kg": 13.6
+  },
+  "dates": {
+   "visit": "2024-11-22",
+   "discharge": "2024-11-25"
+  },
+  "owner": {
+   "phone": "(919) 555-5839",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 208.94
+  }
+ },
+ {
+  "visit_id": "V0145",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Lily",
+   "age_years": 10,
+   "weight_kg": 17.8
+  },
+  "dates": {
+   "visit": "2024-08-07",
+   "discharge": "10 Aug 2024"
+  },
+  "owner": {
+   "phone": "(919) 555-9651",
+   "state": "XX"
+  },
+  "billing": {
+   "fee_usd": 232.09
+  }
+ },
+ {
+  "visit_id": "V0146",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Teddy",
+   "age_years": 0,
+   "weight_kg": 14.7
+  },
+  "dates": {
+   "visit": "2024-01-04",
+   "discharge": "2024-01-04"
+  },
+  "owner": {
+   "phone": "(919) 555-1843",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 98.44
+  }
+ },
+ {
+  "visit_id": "V0147",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Ziggy",
+   "age_years": 11,
+   "weight_kg": 31.9
+  },
+  "dates": {
+   "visit": "20240314",
+   "discharge": "2024-03-14"
+  },
+  "owner": {
+   "phone": "(919) 555-0571",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 324.08
+  }
+ },
+ {
+  "visit_id": "V0148",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Bird",
+   "breed": "Parrot",
+   "name": "Bella, Milo",
+   "age_years": 0,
+   "weight_kg": 0.09
+  },
+  "dates": {
+   "visit": "2024-08-01",
+   "discharge": "2024-08-01"
+  },
+  "owner": {
+   "phone": "(804) 555-9129",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "83.89"
+  }
+ },
+ {
+  "visit_id": "V0149",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "N/A",
+   "age_years": 12,
+   "weight_kg": 3.7
+  },
+  "dates": {
+   "visit": "2024-12-13",
+   "discharge": "2024-12-13"
+  },
+  "owner": {
+   "phone": "(804) 555-2871",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 395.69
+  }
+ },
+ {
+  "visit_id": "V0150",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Beagle",
+   "breed": "Mixed breed",
+   "name": "Bella",
+   "age_years": 2,
+   "weight_kg": 5.5
+  },
+  "dates": {
+   "visit": "2024-07-02",
+   "discharge": "2024-07-02"
+  },
+  "owner": {
+   "phone": "(410) 555-4686",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 66.9
+  }
+ },
+ {
+  "visit_id": "V0151",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Cooper",
+   "age_years": 9,
+   "weight_kg": 4.3
+  },
+  "dates": {
+   "visit": "2024-06-15",
+   "discharge": "2024-06-17"
+  },
+  "owner": {
+   "phone": "(804) 555-6617",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 162.33
+  }
+ },
+ {
+  "visit_id": "V0152",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Bird",
+   "breed": "Parrot",
+   "name": "Milo",
+   "age_years": 7,
+   "weight_kg": 0.29
+  },
+  "dates": {
+   "visit": "2024-06-10",
+   "discharge": "2024-06-10"
+  },
+  "owner": {
+   "phone": "(757) 555-9099",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 178.96
+  }
+ },
+ {
+  "visit_id": "V0153",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Oliver, Pepper",
+   "age_years": 4,
+   "weight_kg": 23.4
+  },
+  "dates": {
+   "visit": "2024-10-03",
+   "discharge": "2024-10-03"
+  },
+  "owner": {
+   "phone": "(410) 555-7874",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 343.18
+  }
+ },
+ {
+  "visit_id": "V0154",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "mixed breed",
+   "name": "Rosie",
+   "age_years": 14,
+   "weight_kg": 4.2
+  },
+  "dates": {
+   "visit": "2024-12-26",
+   "discharge": "2024-12-26"
+  },
+  "owner": {
+   "phone": "(757) 555-5001",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 197.4
+  }
+ },
+ {
+  "visit_id": "V0155",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Luna",
+   "age_years": 7,
+   "weight_kg": 4.1
+  },
+  "dates": {
+   "visit": "2024-02-21",
+   "discharge": "2024-02-23"
+  },
+  "owner": {
+   "phone": "(804) 555-2462",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 90.92
+  }
+ },
+ {
+  "visit_id": "V0156",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Winston",
+   "age_years": 9,
+   "weight_kg": 17.3
+  },
+  "dates": {
+   "visit": "2024-08-12",
+   "discharge": "2024-08-12"
+  },
+  "owner": {
+   "phone": "(919) 555-3225",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 117.03
+  }
+ },
+ {
+  "visit_id": "V0157",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Bear",
+   "age_years": 0,
+   "weight_kg": 3.6
+  },
+  "dates": {
+   "visit": "2024-06-01",
+   "discharge": "2024-06-01"
+  },
+  "owner": {
+   "phone": "(410) 555-9480",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 137.19
+  }
+ },
+ {
+  "visit_id": "V0158",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden",
+   "name": "Cooper",
+   "age_years": 10,
+   "weight_kg": 27.5
+  },
+  "dates": {
+   "visit": "2024-11-02",
+   "discharge": "2024-11-04"
+  },
+  "owner": {
+   "phone": "(757) 555-7061",
+   "state": "North Carolina"
+  },
+  "billing": {
+   "fee_usd": 69.36
+  }
+ },
+ {
+  "visit_id": "V0159",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Olive",
+   "age_years": 5,
+   "weight_kg": 5.6
+  },
+  "dates": {
+   "visit": "2024-09-21",
+   "discharge": "2024-09-21"
+  },
+  "owner": {
+   "phone": "(804) 555-0872",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 81.26
+  }
+ },
+ {
+  "visit_id": "V0160",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Hazel",
+   "age_years": 0,
+   "weight_kg": 38.1
+  },
+  "dates": {
+   "visit": "2024-01-30",
+   "discharge": "2024-01-30"
+  },
+  "owner": {
+   "phone": "(757) 555-1364",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 254.22
+  }
+ },
+ {
+  "visit_id": "V0161",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Olive",
+   "age_years": 3,
+   "weight_kg": 36.3
+  },
+  "dates": {
+   "visit": "06/09/2024",
+   "discharge": "2024-06-12"
+  },
+  "owner": {
+   "phone": "(804) 555-0407",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 61.64
+  }
+ },
+ {
+  "visit_id": "V0162",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Lily",
+   "age_years": 18,
+   "weight_kg": 3.3
+  },
+  "dates": {
+   "visit": "2024-03-04",
+   "discharge": "2024-03-07"
+  },
+  "owner": {
+   "phone": "(804) 555-2721",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 221.14
+  }
+ },
+ {
+  "visit_id": "V0163",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Bear",
+   "age_years": 5,
+   "weight_kg": 4.8
+  },
+  "dates": {
+   "visit": "2024-10-28",
+   "discharge": "2024-10-29"
+  },
+  "owner": {
+   "phone": "(757) 555-7916",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 337.31
+  }
+ },
+ {
+  "visit_id": "V0164",
+  "clinic": "N/A",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Winston",
+   "age_years": 12,
+   "weight_kg": 5.3
+  },
+  "dates": {
+   "visit": "2024-05-01",
+   "discharge": "2024-05-01"
+  },
+  "owner": {
+   "phone": "(804) 555-8595",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 238.1
+  }
+ },
+ {
+  "visit_id": "V0165",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Murphy",
+   "age_years": 2,
+   "weight_kg": 500.0
+  },
+  "dates": {
+   "visit": "2024-01-28",
+   "discharge": "2024-01-28"
+  },
+  "owner": {
+   "phone": "(410) 555-0823",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 394.12
+  }
+ },
+ {
+  "visit_id": "V0166",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Nala",
+   "age_years": 13,
+   "weight_kg": 20.2
+  },
+  "dates": {
+   "visit": "2024-07-02",
+   "discharge": "2024-07-02"
+  },
+  "owner": {
+   "phone": "(757) 555-6858",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 334.07
+  }
+ },
+ {
+  "visit_id": "V0167",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "unknown",
+   "age_years": 6,
+   "weight_kg": 13.4
+  },
+  "dates": {
+   "visit": "2024-10-20",
+   "discharge": "2024-10-20"
+  },
+  "owner": {
+   "phone": "(804) 555-3951",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 188970.0
+  }
+ },
+ {
+  "visit_id": "V0168",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Murphy",
+   "age_years": 15,
+   "weight_kg": 27.6
+  },
+  "dates": {
+   "visit": "2024-08-19",
+   "discharge": "2024-08-20"
+  },
+  "owner": {
+   "phone": "(410) 555-5477",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 112.35
+  }
+ },
+ {
+  "visit_id": "V0169",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "N/A",
+   "age_years": 15,
+   "weight_kg": 35.5
+  },
+  "dates": {
+   "visit": "2024-10-27",
+   "discharge": "2024-10-27"
+  },
+  "owner": {
+   "phone": "(757) 555-6529",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 259230.0
+  }
+ },
+ {
+  "visit_id": "V0170",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Oliver",
+   "age_years": 11,
+   "weight_kg": 4.4
+  },
+  "dates": {
+   "visit": "2024-06-15",
+   "discharge": "2024-06-15"
+  },
+  "owner": {
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 311.84
+  }
+ },
+ {
+  "visit_id": "V0171",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Nala",
+   "age_years": 10,
+   "weight_kg": 10.7
+  },
+  "dates": {
+   "visit": "2024-06-28",
+   "discharge": "29 Jun 2024"
+  },
+  "owner": {
+   "phone": "(000) 000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 107110.0
+  }
+ },
+ {
+  "visit_id": "V0172",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Murphy",
+   "age_years": 0,
+   "weight_kg": 22.8
+  },
+  "dates": {
+   "visit": "2024-01-16",
+   "discharge": "2024-01-17"
+  },
+  "owner": {
+   "phone": "(757) 555-7657",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 307.51
+  }
+ },
+ {
+  "visit_id": "V0173",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Feline",
+   "breed": "Mixed breed",
+   "name": "Lily",
+   "age_years": 18,
+   "weight_kg": 4.1
+  },
+  "dates": {
+   "visit": "2024-12-13",
+   "discharge": "2024-12-15"
+  },
+  "owner": {
+   "phone": "(410) 555-4008",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 353.63
+  }
+ },
+ {
+  "visit_id": "V0174",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Daisy",
+   "age_years": 8,
+   "weight_kg": 3.6
+  },
+  "dates": {
+   "visit": "2024-11-29",
+   "discharge": "2024-12-01"
+  },
+  "owner": {
+   "phone": "(919) 555-6702",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 205.46
+  }
+ },
+ {
+  "visit_id": "V0175",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Caat",
+   "breed": "Siamese",
+   "name": "Max",
+   "age_years": 12,
+   "weight_kg": 4.7
+  },
+  "dates": {
+   "visit": "2024-03-25",
+   "discharge": "2024-03-28"
+  },
+  "owner": {
+   "phone": "(757) 555-8316",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 196380.0
+  }
+ },
+ {
+  "visit_id": "V0176",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Charlie",
+   "age_years": 5,
+   "weight_kg": 18.5
+  },
+  "dates": {
+   "visit": "2024-07-03",
+   "discharge": "2024-07-03"
+  },
+  "owner": {
+   "phone": "(919) 555-2360",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 291.64
+  }
+ },
+ {
+  "visit_id": "V0177",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Sadie",
+   "age_years": 12,
+   "weight_kg": 4.7
+  },
+  "dates": {
+   "visit": "2024-03-04",
+   "discharge": "2024-03-04"
+  },
+  "owner": {
+   "phone": "(804) 555-9807",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 168.96
+  }
+ },
+ {
+  "visit_id": "V0178",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Sadie",
+   "age_years": 3,
+   "weight_kg": 20.4
+  },
+  "dates": {
+   "visit": "2024-12-13",
+   "discharge": "2024-12-13"
+  },
+  "owner": {
+   "phone": "(000) 000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 84.61
+  }
+ },
+ {
+  "visit_id": "V0179",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Winston",
+   "age_years": 1,
+   "weight_kg": 5.8
+  },
+  "dates": {
+   "visit": "2024-06-19",
+   "discharge": "2024-06-22"
+  },
+  "owner": {
+   "phone": "(410) 555-4680",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 143.92
+  }
+ },
+ {
+  "visit_id": "V0180",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Sadie",
+   "age_years": 4,
+   "weight_kg": 4.9
+  },
+  "dates": {
+   "visit": "30 Jul 2024",
+   "discharge": "2024-08-01"
+  },
+  "owner": {
+   "phone": "(804) 555-9633",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 283.62
+  }
+ },
+ {
+  "visit_id": "V0181",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Hazel",
+   "age_years": 5,
+   "weight_kg": 3.7
+  },
+  "dates": {
+   "visit": "2024-10-18",
+   "discharge": "2024-10-18"
+  },
+  "owner": {
+   "phone": "(804) 555-9892",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 210.79
+  }
+ },
+ {
+  "visit_id": "V0182",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Penny",
+   "age_years": 10,
+   "weight_kg": 1.9
+  },
+  "dates": {
+   "visit": "2024-07-27",
+   "discharge": "2024-07-27"
+  },
+  "owner": {
+   "phone": "(410) 555-7739",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 375.84
+  }
+ },
+ {
+  "visit_id": "V0183",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Netherland Dwarf",
+   "name": "Olive",
+   "age_years": 2,
+   "weight_kg": 2.3
+  },
+  "dates": {
+   "visit": "2024-08-20",
+   "discharge": "2024-08-23"
+  },
+  "owner": {
+   "phone": "(919) 555-1543",
+   "state": "North Carolina"
+  },
+  "billing": {
+   "fee_usd": 273.23
+  }
+ },
+ {
+  "visit_id": "V0184",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Teddy",
+   "age_years": 11,
+   "weight_kg": 22.3
+  },
+  "dates": {
+   "visit": "2024-07-12",
+   "discharge": "2024-07-13"
+  },
+  "owner": {
+   "phone": "(919) 555-9949",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": "383.99"
+  }
+ },
+ {
+  "visit_id": "V0185",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Nala",
+   "age_years": 15,
+   "weight_kg": 11.0
+  },
+  "dates": {
+   "visit": "2024-12-05",
+   "discharge": "2024-12-05"
+  },
+  "owner": {
+   "phone": "(757) 555-1104",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 142.39
+  }
+ },
+ {
+  "visit_id": "V0186",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Bird",
+   "breed": "Budgerigar",
+   "name": "Hazel",
+   "age_years": 2,
+   "weight_kg": 0.13
+  },
+  "dates": {
+   "visit": "2024-10-21",
+   "discharge": "2024-10-21"
+  },
+  "owner": {
+   "phone": "(410) 555-2571",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 250.13
+  }
+ },
+ {
+  "visit_id": "V0187",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Max",
+   "age_years": 3,
+   "weight_kg": 3.6
+  },
+  "dates": {
+   "visit": "2024-10-10",
+   "discharge": "2024-10-11"
+  },
+  "owner": {
+   "phone": "(757) 555-9978",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 52.84
+  }
+ },
+ {
+  "visit_id": "V0188",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Nala",
+   "age_years": 11,
+   "weight_kg": 15.2
+  },
+  "dates": {
+   "visit": "2024-07-18",
+   "discharge": "2024-07-18"
+  },
+  "owner": {
+   "phone": "(804) 555-5897",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 157.68
+  }
+ },
+ {
+  "visit_id": "V0189",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Lily",
+   "age_years": 16,
+   "weight_kg": 3.0
+  },
+  "dates": {
+   "visit": "2024-06-11",
+   "discharge": "2024-06-11"
+  },
+  "owner": {
+   "phone": "(757) 555-1182",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 304.05
+  }
+ },
+ {
+  "visit_id": "V0190",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Max",
+   "age_years": 3,
+   "weight_kg": 18.9
+  },
+  "dates": {
+   "visit": "2024-09-29",
+   "discharge": "2024-09-29"
+  },
+  "owner": {
+   "phone": "000-000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 387.06
+  }
+ },
+ {
+  "visit_id": "V0191",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Olive",
+   "age_years": 9,
+   "weight_kg": 2.5
+  },
+  "dates": {
+   "visit": "2024-05-20",
+   "discharge": "2024-05-21"
+  },
+  "owner": {
+   "phone": "(919) 555-1662",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 350.72
+  }
+ },
+ {
+  "visit_id": "V0192",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Teddy",
+   "age_years": 13,
+   "weight_kg": 36.9
+  },
+  "dates": {
+   "visit": "2024-06-21",
+   "discharge": "2024-06-24"
+  },
+  "owner": {
+   "phone": "(410) 555-9101",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 69.9
+  }
+ },
+ {
+  "visit_id": "V0193",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Ziggy",
+   "age_years": "16",
+   "weight_kg": 6.7
+  },
+  "dates": {
+   "visit": "2024-08-23",
+   "discharge": "2024-08-23"
+  },
+  "owner": {
+   "phone": "(919) 555-0066",
+   "state": "va"
+  },
+  "billing": {
+   "fee_usd": 205.01
+  }
+ },
+ {
+  "visit_id": "V0194",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Winston",
+   "age_years": 9,
+   "weight_kg": "21.1"
+  },
+  "dates": {
+   "visit": "2024-04-25",
+   "discharge": "2024-04-28"
+  },
+  "owner": {
+   "phone": "(757) 555-2773",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 209.31
+  }
+ },
+ {
+  "visit_id": "V0195",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Sadie",
+   "age_years": 6,
+   "weight_kg": 6.8
+  },
+  "dates": {
+   "visit": "2024-06-24",
+   "discharge": "2024-06-24"
+  },
+  "owner": {
+   "phone": "(919) 555-2642",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 243.09
+  }
+ },
+ {
+  "visit_id": "V0196",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Sadie",
+   "age_years": 13,
+   "weight_kg": 35.4
+  },
+  "dates": {
+   "visit": "2024-01-09",
+   "discharge": "2024-01-12"
+  },
+  "owner": {
+   "phone": "(410) 555-6977",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 181.65
+  }
+ },
+ {
+  "visit_id": "V0197",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Lucy",
+   "age_years": 13,
+   "weight_kg": 23.9
+  },
+  "dates": {
+   "visit": "2024-03-16",
+   "discharge": "2024-03-16"
+  },
+  "owner": {
+   "phone": "(757) 555-1861",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 322.47
+  }
+ },
+ {
+  "visit_id": "V0198",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Nala",
+   "age_years": 5,
+   "weight_kg": 6.7
+  },
+  "dates": {
+   "visit": "2024-03-08",
+   "discharge": "2024-03-10"
+  },
+  "owner": {
+   "phone": "(919) 555-7390",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 169.96
+  }
+ },
+ {
+  "visit_id": "V0199",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Bird",
+   "breed": "Cockatiel",
+   "name": "Hazel",
+   "age_years": 11,
+   "weight_kg": 0.42
+  },
+  "dates": {
+   "visit": "2024-12-11",
+   "discharge": "2024-12-11"
+  },
+  "owner": {
+   "phone": "(804) 555-6744",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 393.37
+  }
+ },
+ {
+  "visit_id": "V0200",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Siamese",
+   "breed": "Persian",
+   "name": "Murphy",
+   "age_years": 18,
+   "weight_kg": 3.3
+  },
+  "dates": {
+   "visit": "2024-01-26",
+   "discharge": "2024-01-29"
+  },
+  "owner": {
+   "phone": "(804) 555-5010",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 270.28
+  }
+ },
+ {
+  "visit_id": "V0201",
+  "clinic": "Chesapeake PC",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Sadie",
+   "age_years": 8,
+   "weight_kg": 3.5
+  },
+  "dates": {
+   "visit": "2024-01-08",
+   "discharge": "2024-01-08"
+  },
+  "owner": {
+   "phone": "(410) 555-7147",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 322.94
+  }
+ },
+ {
+  "visit_id": "V0202",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Lily",
+   "age_years": 2,
+   "weight_kg": 1.4
+  },
+  "dates": {
+   "visit": "2024-03-05",
+   "discharge": "2024-03-06"
+  },
+  "owner": {
+   "phone": "000-000-0000",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 140.48
+  }
+ },
+ {
+  "visit_id": "V0203",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Oliver",
+   "age_years": 8,
+   "weight_kg": 36.1
+  },
+  "dates": {
+   "visit": "2024-10-28",
+   "discharge": "2024-10-31"
+  },
+  "owner": {
+   "phone": "(410) 555-7921",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 80650.0
+  }
+ },
+ {
+  "visit_id": "V0204",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Daisy",
+   "age_years": 11,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-07-21",
+   "discharge": "2024-07-21"
+  },
+  "owner": {
+   "phone": "(410) 555-4992",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0205",
+  "clinic": "Chesapeake Pet CCare",
+  "pet": {
+   "species": "DOG",
+   "breed": "Beagle",
+   "name": "Penny",
+   "age_years": 1,
+   "weight_kg": 24.3
+  },
+  "dates": {
+   "visit": "2024-08-08",
+   "discharge": "2024-08-08"
+  },
+  "owner": {
+   "phone": "(410) 555-5248",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 150.67
+  }
+ },
+ {
+  "visit_id": "V0206",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Bella",
+   "age_years": 15,
+   "weight_kg": 35.4
+  },
+  "dates": {
+   "visit": "2024-08-26",
+   "discharge": "2024-08-26"
+  },
+  "owner": {
+   "phone": "(804) 555-4167",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 242.07
+  }
+ },
+ {
+  "visit_id": "V0207",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Charlie",
+   "age_years": 3,
+   "weight_kg": 24.9
+  },
+  "dates": {
+   "visit": "2024-04-05",
+   "discharge": "2024-04-06"
+  },
+  "owner": {
+   "phone": "(757) 555-6576",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 208.05
+  }
+ },
+ {
+  "visit_id": "V0208",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Bird",
+   "breed": "Budgerigar",
+   "name": "Oliver",
+   "age_years": 3,
+   "weight_kg": 0.4
+  },
+  "dates": {
+   "visit": "2024-07-01",
+   "discharge": "2024-07-02"
+  },
+  "owner": {
+   "phone": "(757) 555-4004",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 284.58
+  }
+ },
+ {
+  "visit_id": "V0209",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Milo",
+   "age_years": 3,
+   "weight_kg": 22.2
+  },
+  "dates": {
+   "visit": "2024-05-09",
+   "discharge": "2024-05-09"
+  },
+  "owner": {
+   "phone": "(410) 555-3442",
+   "state": "XX"
+  },
+  "billing": {
+   "fee_usd": 251.52
+  }
+ },
+ {
+  "visit_id": "V0210",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Ziggy",
+   "age_years": 12,
+   "weight_kg": 19.5
+  },
+  "dates": {
+   "visit": "2024-10-17",
+   "discharge": "2024-10-20"
+  },
+  "owner": {
+   "phone": "(757) 555-1136",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 170.95
+  }
+ },
+ {
+  "visit_id": "V0211",
+  "clinic": " Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Bear",
+   "age_years": "12 months",
+   "weight_kg": 14.2
+  },
+  "dates": {
+   "visit": "2024-05-03",
+   "discharge": "2024-05-03"
+  },
+  "owner": {
+   "phone": "(757) 555-4976",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 307.99
+  }
+ },
+ {
+  "visit_id": "V0212",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Winston",
+   "age_years": 6,
+   "weight_kg": 29.1
+  },
+  "dates": {
+   "visit": "2024-12-10",
+   "discharge": "2024-12-10"
+  },
+  "owner": {
+   "phone": "4105556237",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 151.34
+  }
+ },
+ {
+  "visit_id": "V0213",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Lucy",
+   "age_years": 2,
+   "weight_kg": 5.0
+  },
+  "dates": {
+   "visit": "2024-01-20",
+   "discharge": "2024-01-20"
+  },
+  "owner": {
+   "phone": "(804) 555-6652",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 256.71
+  }
+ },
+ {
+  "visit_id": "V0214",
+  "clinic": "Virginia Beacch Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "N/A",
+   "age_years": 2,
+   "weight_kg": 3.7
+  },
+  "dates": {
+   "visit": "2024-07-17",
+   "discharge": "2024-07-17"
+  },
+  "owner": {
+   "phone": "(804) 555-4206",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 311.25
+  }
+ },
+ {
+  "visit_id": "V0215",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Murphy",
+   "age_years": 5,
+   "weight_kg": 13.6
+  },
+  "dates": {
+   "visit": "2024-03-20",
+   "discharge": "2024-03-20"
+  },
+  "owner": {
+   "phone": "(410) 555-4869",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 58.16
+  }
+ },
+ {
+  "visit_id": "V0216",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Bear",
+   "age_years": 5,
+   "weight_kg": 2.5
+  },
+  "dates": {
+   "visit": "2024-01-16",
+   "discharge": "2024-01-16"
+  },
+  "owner": {
+   "phone": "(757) 555-1121",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 356.86
+  }
+ },
+ {
+  "visit_id": "V0217",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Max",
+   "age_years": 9,
+   "weight_kg": 32.8
+  },
+  "dates": {
+   "visit": "2024-08-31",
+   "discharge": "2024-08-31"
+  },
+  "owner": {
+   "phone": "(804) 555-1006",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 107.63
+  }
+ },
+ {
+  "visit_id": "V0218",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Luna",
+   "age_years": 11,
+   "weight_kg": 5.2
+  },
+  "dates": {
+   "visit": "2024-04-27",
+   "discharge": "2024-04-27"
+  },
+  "owner": {
+   "phone": "(804) 555-8670",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 356.64
+  }
+ },
+ {
+  "visit_id": "V0219",
+  "clinic": "Virginia Beach Veterinary Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Hazel",
+   "age_years": 8,
+   "weight_kg": 33.8
+  },
+  "dates": {
+   "visit": "2024-09-08",
+   "discharge": "2024-09-08"
+  },
+  "owner": {
+   "phone": "(919) 555-8830",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 123.28
+  }
+ },
+ {
+  "visit_id": "V0220",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Bird",
+   "breed": "Cockatiel",
+   "name": "Rosie",
+   "age_years": 10,
+   "weight_kg": 0.1
+  },
+  "dates": {
+   "visit": "2024-02-28",
+   "discharge": "2024-03-01"
+  },
+  "owner": {
+   "phone": "(757) 555-5049",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 190.32
+  }
+ },
+ {
+  "visit_id": "V0221",
+  "clinic": "-",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Oliver",
+   "age_years": 13,
+   "weight_kg": 36.7
+  },
+  "dates": {
+   "visit": "2024-12-07",
+   "discharge": "2024-12-10"
+  },
+  "owner": {
+   "phone": "(000) 000-0000",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 168.93
+  }
+ },
+ {
+  "visit_id": "V0222",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Pepper",
+   "age_years": 7,
+   "weight_kg": 11.4
+  },
+  "dates": {
+   "visit": "2024-02-10",
+   "discharge": "2024-02-10"
+  },
+  "owner": {
+   "phone": "(919) 555-9894",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 234.19
+  }
+ },
+ {
+  "visit_id": "V0223",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Hazel",
+   "age_years": 17,
+   "weight_kg": 6.0
+  },
+  "dates": {
+   "visit": "2024-07-11",
+   "discharge": "2024-07-13"
+  },
+  "owner": {
+   "phone": "(919) 555-3626",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 47.6
+  }
+ },
+ {
+  "visit_id": "V0224",
+  "clinic": "CHESAPEAKE PET CARE",
+  "pet": {
+   "species": "Car",
+   "breed": "Maine Coon",
+   "name": "Rosie",
+   "age_years": 4,
+   "weight_kg": 5.9
+  },
+  "dates": {
+   "visit": "2024-04-07",
+   "discharge": "2024-04-07"
+  },
+  "owner": {
+   "phone": "(804) 555-9272",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 215.41
+  }
+ },
+ {
+  "visit_id": "V0225",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Rosie",
+   "age_years": "72 months",
+   "weight_kg": 9.6
+  },
+  "dates": {
+   "visit": "2024-11-12",
+   "discharge": "2024-11-12"
+  },
+  "owner": {
+   "phone": "(757) 555-6425",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 171.09
+  }
+ },
+ {
+  "visit_id": "V0226",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Rabbit",
+   "breed": " Holland Lop",
+   "name": "Nala",
+   "age_years": 8,
+   "weight_kg": 1.9
+  },
+  "dates": {
+   "visit": "2024-08-05",
+   "discharge": "2024-08-08"
+  },
+  "owner": {
+   "phone": "(410) 555-4346",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 58.35
+  }
+ },
+ {
+  "visit_id": "V0227",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Max",
+   "age_years": 14,
+   "weight_kg": 8.1
+  },
+  "dates": {
+   "visit": "2024-12-17",
+   "discharge": "2024-12-17"
+  },
+  "owner": {
+   "phone": "(757) 555-9974",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 129.59
+  }
+ },
+ {
+  "visit_id": "V0228",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Bear",
+   "age_years": 2,
+   "weight_kg": 4.7
+  },
+  "dates": {
+   "visit": "2024-12-13",
+   "discharge": "2024-12-15"
+  },
+  "owner": {
+   "phone": "000-000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 289.23
+  }
+ },
+ {
+  "visit_id": "V0229",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Gus",
+   "age_years": 15,
+   "weight_kg": 33.5
+  },
+  "dates": {
+   "visit": "2024-11-25",
+   "discharge": "2024-11-27"
+  },
+  "owner": {
+   "phone": "(804) 555-3855",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 201.84
+  }
+ },
+ {
+  "visit_id": "V0230",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Max",
+   "age_years": 11,
+   "weight_kg": 31.5
+  },
+  "dates": {
+   "visit": "2024-02-20",
+   "discharge": "2024-02-22"
+  },
+  "owner": {
+   "phone": "(410) 555-4278",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 354.2
+  }
+ },
+ {
+  "visit_id": "V0231",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Hazel",
+   "age_years": 0,
+   "weight_kg": 16.1
+  },
+  "dates": {
+   "visit": "2024-02-05",
+   "discharge": "2024-02-08"
+  },
+  "owner": {
+   "phone": "(757) 555-5155",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 320.06
+  }
+ },
+ {
+  "visit_id": "V0232",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Daisy",
+   "age_years": 10,
+   "weight_kg": 32.1
+  },
+  "dates": {
+   "visit": "2024-03-27",
+   "discharge": "2024-03-27"
+  },
+  "owner": {
+   "phone": "(757) 555-9481",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 341.37
+  }
+ },
+ {
+  "visit_id": "V0233",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Robot",
+   "breed": "Parrot",
+   "name": "Teddy",
+   "age_years": 12,
+   "weight_kg": 0.19
+  },
+  "dates": {
+   "visit": "2024-05-03",
+   "discharge": "2024-05-03"
+  },
+  "owner": {
+   "phone": "(804) 555-7540",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 268.63
+  }
+ },
+ {
+  "visit_id": "V0234",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Ziggy",
+   "age_years": 10,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-11-14",
+   "discharge": "2024-11-14"
+  },
+  "owner": {
+   "phone": "(410) 555-2417",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 304.91
+  }
+ },
+ {
+  "visit_id": "V0235",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Bird",
+   "breed": "Cockatiel",
+   "name": "Cooper",
+   "age_years": "9?",
+   "weight_kg": 0.09
+  },
+  "dates": {
+   "visit": "2024-06-27",
+   "discharge": "2024-06-28"
+  },
+  "owner": {
+   "phone": "(919) 555-6817",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 178.67
+  }
+ },
+ {
+  "visit_id": "V0236",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dragon",
+   "name": "Hazel",
+   "age_years": 10,
+   "weight_kg": 4.3
+  },
+  "dates": {
+   "visit": "2024-10-30",
+   "discharge": "2024-10-30"
+  },
+  "owner": {
+   "phone": "410-555-8819",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 205.58
+  }
+ },
+ {
+  "visit_id": "V0237",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Penny",
+   "age_years": 0,
+   "weight_kg": 15.6
+  },
+  "dates": {
+   "visit": "2024-12-12",
+   "discharge": "2024-12-13"
+  },
+  "owner": {
+   "phone": "(919) 555-1781",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 327.16
+  }
+ },
+ {
+  "visit_id": "V0238",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Sadie",
+   "age_years": 7,
+   "weight_kg": 32.4
+  },
+  "dates": {
+   "visit": "2024-02-02",
+   "discharge": "2024-02-02"
+  },
+  "owner": {
+   "phone": "(410) 555-2064",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 262680.0
+  }
+ },
+ {
+  "visit_id": "V0239",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Daisy",
+   "age_years": 10,
+   "weight_kg": 4.2
+  },
+  "dates": {
+   "visit": "2024-09-03",
+   "discharge": "2024-09-03"
+  },
+  "owner": {
+   "phone": "(410) 555-5282",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 53.35
+  }
+ },
+ {
+  "visit_id": "V0240",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Teddy",
+   "age_years": 14,
+   "weight_kg": 3.8
+  },
+  "dates": {
+   "visit": "2024-11-28",
+   "discharge": "2024-11-28"
+  },
+  "owner": {
+   "phone": "(919) 555-7199",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 398.4
+  }
+ },
+ {
+  "visit_id": "V0241",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Penny",
+   "age_years": 3,
+   "weight_kg": 37.8
+  },
+  "dates": {
+   "visit": "2024-09-28",
+   "discharge": "2024-09-28"
+  },
+  "owner": {
+   "phone": "(804) 555-5314",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 48.5
+  }
+ },
+ {
+  "visit_id": "V0242",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Ziggy",
+   "age_years": 9,
+   "weight_kg": 7.0
+  },
+  "dates": {
+   "visit": "2024-08-25",
+   "discharge": "2024-08-27"
+  },
+  "owner": {
+   "phone": "(919) 555-6349",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 256.49
+  }
+ },
+ {
+  "visit_id": "V0243",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Bird",
+   "breed": "Parrot",
+   "name": "Bear",
+   "age_years": 10,
+   "weight_kg": 0.16
+  },
+  "dates": {
+   "visit": "2024-08-20",
+   "discharge": "2024-08-22"
+  },
+  "owner": {
+   "phone": "(919) 555-7422",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 326.12
+  }
+ },
+ {
+  "visit_id": "V0244",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Oliver",
+   "age_years": 150,
+   "weight_kg": 4.4
+  },
+  "dates": {
+   "visit": "2024-01-25",
+   "discharge": "2024-01-25"
+  },
+  "owner": {
+   "phone": "(757) 555-9745",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 261.51
+  }
+ },
+ {
+  "visit_id": "V0245",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Sadie",
+   "age_years": 4,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-04-08",
+   "discharge": "2024-04-09"
+  },
+  "owner": {
+   "phone": "(919) 555-7518",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 305.14
+  }
+ },
+ {
+  "visit_id": "V0246",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Milo",
+   "age_years": 12,
+   "weight_kg": 32.1
+  },
+  "dates": {
+   "visit": "2024-03-22",
+   "discharge": "2024-03-22"
+  },
+  "owner": {
+   "phone": "(410) 555-9901",
+   "state": "Virg."
+  },
+  "billing": {
+   "fee_usd": 101.81
+  }
+ },
+ {
+  "visit_id": "V0247",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Max",
+   "age_years": 8,
+   "weight_kg": 16.9
+  },
+  "dates": {
+   "visit": "2024-09-09",
+   "discharge": "2024-09-10"
+  },
+  "owner": {
+   "phone": "(804) 555-2542",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 171.05
+  }
+ },
+ {
+  "visit_id": "V0248",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Unknown",
+   "breed": "Mixed breed",
+   "name": "Max",
+   "age_years": 16,
+   "weight_kg": 4.3
+  },
+  "dates": {
+   "visit": "2024-06-26",
+   "discharge": "2024-06-26"
+  },
+  "owner": {
+   "phone": "(757) 555-6476",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 387.44
+  }
+ },
+ {
+  "visit_id": "V0249",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Sadie",
+   "age_years": 1,
+   "weight_kg": 6.6
+  },
+  "dates": {
+   "visit": "2024-06-27",
+   "discharge": "2024-06-29"
+  },
+  "owner": {
+   "phone": "(804) 555-0580",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 207.17
+  }
+ },
+ {
+  "visit_id": "V0250",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Lily",
+   "age_years": 4,
+   "weight_kg": 4.0
+  },
+  "dates": {
+   "visit": "2024-01-09",
+   "discharge": "2024-01-09"
+  },
+  "owner": {
+   "phone": "(919) 555-0870",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 235.18
+  }
+ },
+ {
+  "visit_id": "V0251",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Sadie, Teddy",
+   "age_years": 8,
+   "weight_kg": 6.5
+  },
+  "dates": {
+   "visit": "2024-10-03",
+   "discharge": "2024-10-06"
+  },
+  "owner": {
+   "phone": "(919) 555-1812",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 181.73
+  }
+ },
+ {
+  "visit_id": "V0252",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Olive",
+   "age_years": 0,
+   "weight_kg": 4.5
+  },
+  "dates": {
+   "visit": "2024-07-07",
+   "discharge": "2024-07-07"
+  },
+  "owner": {
+   "phone": "(410) 555-5595",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 77.82
+  }
+ },
+ {
+  "visit_id": "V0253",
+  "clinic": "-",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Charlie",
+   "age_years": 0,
+   "weight_kg": 14.8
+  },
+  "dates": {
+   "visit": "2024-12-14",
+   "discharge": "2024-12-15"
+  },
+  "owner": {
+   "phone": "(757) 555-4513",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": "$269.89"
+  }
+ },
+ {
+  "visit_id": "V0254",
+  "clinic": "Virginia Beaach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Sadie",
+   "age_years": 0,
+   "weight_kg": 9.8
+  },
+  "dates": {
+   "visit": "2024-11-30",
+   "discharge": "2024-12-03"
+  },
+  "owner": {
+   "phone": "(919) 555-0601",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 208.99
+  }
+ },
+ {
+  "visit_id": "V0255",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Olive",
+   "age_years": 15,
+   "weight_kg": "4.0"
+  },
+  "dates": {
+   "visit": "2024-07-22",
+   "discharge": "23 Jul 2024"
+  },
+  "owner": {
+   "phone": "(919) 555-5759",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 157.14
+  }
+ },
+ {
+  "visit_id": "V0256",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Labrador Retriever",
+   "name": "Max",
+   "age_years": 5,
+   "weight_kg": 30.9
+  },
+  "dates": {
+   "visit": "2024-02-07",
+   "discharge": "2024-02-10"
+  },
+  "owner": {
+   "phone": "(757) 555-2431",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 312.08
+  }
+ },
+ {
+  "visit_id": "V0257",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Murphy",
+   "age_years": 14,
+   "weight_kg": 35.9
+  },
+  "dates": {
+   "visit": "2024-06-29",
+   "discharge": "2024-06-29"
+  },
+  "owner": {
+   "phone": "(410) 555-1303",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 178.99
+  }
+ },
+ {
+  "visit_id": "V0258",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Luna",
+   "age_years": 8,
+   "weight_kg": 30.0
+  },
+  "dates": {
+   "visit": "2024-06-04",
+   "discharge": "2024-06-04"
+  },
+  "owner": {
+   "phone": "(804) 555-5246",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 274.0
+  }
+ },
+ {
+  "visit_id": "V0259",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Charlie",
+   "age_years": 14,
+   "weight_kg": 15.4
+  },
+  "dates": {
+   "visit": "2024-12-06",
+   "discharge": "2024-12-06"
+  },
+  "owner": {
+   "phone": "(410) 555-4169",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 248.32
+  }
+ },
+ {
+  "visit_id": "V0260",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Mixed breed",
+   "name": "Gus",
+   "age_years": 10,
+   "weight_kg": 5.4
+  },
+  "dates": {
+   "visit": "2024-10-13",
+   "discharge": "2024-10-14"
+  },
+  "owner": {
+   "phone": "(804) 555-7306",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 288.3
+  }
+ },
+ {
+  "visit_id": "V0261",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Cooper",
+   "age_years": 6,
+   "weight_kg": 16.0
+  },
+  "dates": {
+   "visit": "2024-11-20",
+   "discharge": "2024-11-21"
+  },
+  "owner": {
+   "phone": "(804) 555-1358",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 203.03
+  }
+ },
+ {
+  "visit_id": "V0262",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Sadie",
+   "age_years": 14,
+   "weight_kg": 34.8
+  },
+  "dates": {
+   "visit": "2024-06-29",
+   "discharge": "2024-06-29"
+  },
+  "owner": {
+   "phone": "(804) 555-0511"
+  },
+  "billing": {
+   "fee_usd": 252.62
+  }
+ },
+ {
+  "visit_id": "V0263",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Molly",
+   "age_years": 6,
+   "weight_kg": 3.7
+  },
+  "dates": {
+   "visit": "2024-07-30",
+   "discharge": "2024-07-31"
+  },
+  "owner": {
+   "phone": "(757) 555-5739",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 346.62
+  }
+ },
+ {
+  "visit_id": "V0264",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Bella",
+   "age_years": 14,
+   "weight_kg": 6.4
+  },
+  "dates": {
+   "visit": "2024-01-15",
+   "discharge": "2024-01-18"
+  },
+  "owner": {
+   "phone": "(919) 555-0582",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 306.55
+  }
+ },
+ {
+  "visit_id": "V0265",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Olive",
+   "age_years": 16,
+   "weight_kg": 3.9
+  },
+  "dates": {
+   "visit": "2024-11-09",
+   "discharge": "2024-11-09"
+  },
+  "owner": {
+   "phone": "000-000-0000",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 320.9
+  }
+ },
+ {
+  "visit_id": "V0266",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "German Shepherd",
+   "name": "Cooper",
+   "age_years": 2,
+   "weight_kg": 9.3
+  },
+  "dates": {
+   "visit": "2024-12-10",
+   "discharge": "2024-12-10"
+  },
+  "owner": {
+   "phone": "(410) 555-6602",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 112.88
+  }
+ },
+ {
+  "visit_id": "V0267",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Cooper",
+   "age_years": 1,
+   "weight_kg": 22.5
+  },
+  "dates": {
+   "visit": "2024-05-18",
+   "discharge": "2024-04-20"
+  },
+  "owner": {
+   "phone": "(757) 555-0029",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 177.71
+  }
+ },
+ {
+  "visit_id": "V0268",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Rosie",
+   "age_years": 8,
+   "weight_kg": 1.8
+  },
+  "dates": {
+   "visit": "2024-10-29",
+   "discharge": "2024-11-01"
+  },
+  "owner": {
+   "phone": "(410) 555-7668",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 53.88
+  }
+ },
+ {
+  "visit_id": "V0269",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Teddy",
+   "age_years": 13,
+   "weight_kg": 3.9
+  },
+  "dates": {
+   "visit": "2024-11-19",
+   "discharge": "2024-11-20"
+  },
+  "owner": {
+   "phone": "(919) 555-0467",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 343.73
+  }
+ },
+ {
+  "visit_id": "V0270",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Hazel",
+   "age_years": 2,
+   "weight_kg": 34.4
+  },
+  "dates": {
+   "visit": "2024-10-24",
+   "discharge": "2024-10-24"
+  },
+  "owner": {
+   "phone": "(000) 000-0000",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 376.4
+  }
+ },
+ {
+  "visit_id": "V0271",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retrieevr",
+   "name": "Molly",
+   "age_years": 13,
+   "weight_kg": 30.5
+  },
+  "dates": {
+   "visit": "2024-08-28",
+   "discharge": "2024-08-31"
+  },
+  "owner": {
+   "phone": "(757) 555-3601",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 226.97
+  }
+ },
+ {
+  "visit_id": "V0272",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Lily",
+   "age_years": 6,
+   "weight_kg": 2.1
+  },
+  "dates": {
+   "visit": "2024-11-02",
+   "discharge": "2024-11-04"
+  },
+  "owner": {
+   "phone": "(804) 555-2060",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 174.83
+  }
+ },
+ {
+  "visit_id": "V0273",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Max",
+   "age_years": 1,
+   "weight_kg": 15.9
+  },
+  "dates": {
+   "visit": "2024-04-24",
+   "discharge": "2024-03-19"
+  },
+  "owner": {
+   "phone": "(410) 555-9793",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 89.09
+  }
+ },
+ {
+  "visit_id": "V0274",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Bunny",
+   "breed": "Netherland Dwarf",
+   "name": "Olive",
+   "age_years": 7,
+   "weight_kg": 2.3
+  },
+  "dates": {
+   "visit": "2024-08-13",
+   "discharge": "2024-08-14"
+  },
+  "owner": {
+   "phone": "(410) 555-2591",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 332.15
+  }
+ },
+ {
+  "visit_id": "V0275",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Nala",
+   "age_years": 9,
+   "weight_kg": 32.8
+  },
+  "dates": {
+   "visit": "2024-04-06",
+   "discharge": "2024-04-06"
+  },
+  "owner": {
+   "phone": "(757) 555-9416",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 58.19
+  }
+ },
+ {
+  "visit_id": "V0276",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Mixed breed",
+   "name": "Bear",
+   "age_years": 8,
+   "weight_kg": 1.8
+  },
+  "dates": {
+   "visit": "2024-09-05",
+   "discharge": "2024-09-05"
+  },
+  "owner": {
+   "phone": "(757) 555-5732",
+   "state": "Virg."
+  },
+  "billing": {
+   "fee_usd": 339.94
+  }
+ },
+ {
+  "visit_id": "V0277",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Max",
+   "age_years": 10,
+   "weight_kg": 6.0
+  },
+  "dates": {
+   "visit": "2024-01-16",
+   "discharge": "2024-01-18"
+  },
+  "owner": {
+   "phone": "(410) 555-2700",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 215.05
+  }
+ },
+ {
+  "visit_id": "V0278",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Golden Retriever",
+   "name": "Olive",
+   "age_years": 1,
+   "weight_kg": 6.0
+  },
+  "dates": {
+   "visit": "2024-07-01",
+   "discharge": "2024-07-04"
+  },
+  "owner": {
+   "phone": "(804) 555-3082",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 123.61
+  }
+ },
+ {
+  "visit_id": "V0279",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Pepper",
+   "age_years": 7,
+   "weight_kg": 31.7
+  },
+  "dates": {
+   "visit": "2024-04-13",
+   "discharge": "2024-04-15"
+  },
+  "owner": {
+   "phone": "(410) 555-6821",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 216.63
+  }
+ },
+ {
+  "visit_id": "V0280",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Penny",
+   "age_years": 7,
+   "weight_kg": 5.6
+  },
+  "dates": {
+   "visit": "2024-11-02",
+   "discharge": "2024-11-03"
+  },
+  "owner": {
+   "phone": "(757) 555-4864",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 358.59
+  }
+ },
+ {
+  "visit_id": "V0281",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Bella",
+   "age_years": 7,
+   "weight_kg": 5.1
+  },
+  "dates": {
+   "visit": "2024-01-02",
+   "discharge": "2024-01-05"
+  },
+  "owner": {
+   "phone": "(804) 555-4230",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 341.73
+  }
+ },
+ {
+  "visit_id": "V0282",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Molly",
+   "age_years": 13,
+   "weight_kg": 30.9
+  },
+  "dates": {
+   "visit": "2024-12-02",
+   "discharge": "2024-12-03"
+  },
+  "owner": {
+   "phone": "(757) 555-0235",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 362.69
+  }
+ },
+ {
+  "visit_id": "V0283",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Penny",
+   "age_years": 0,
+   "weight_kg": "heavy"
+  },
+  "dates": {
+   "visit": "2024-09-26",
+   "discharge": "2024-09-27"
+  },
+  "owner": {
+   "phone": "(804) 555-4922",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0284",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dragon",
+   "breed": "Netherland Dwarf",
+   "name": "Milo",
+   "age_years": 2,
+   "weight_kg": 2.3
+  },
+  "dates": {
+   "visit": "2024-02-13",
+   "discharge": "2024-02-13"
+  },
+  "owner": {
+   "phone": "(410) 555-4009",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 120.72
+  }
+ },
+ {
+  "visit_id": "V0285",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Nala",
+   "age_years": 6,
+   "weight_kg": 4.5
+  },
+  "dates": {
+   "visit": "2024-03-22",
+   "discharge": "2024-03-24"
+  },
+  "owner": {
+   "phone": "(757) 555-6071",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 98.63
+  }
+ },
+ {
+  "visit_id": "V0286",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Lily",
+   "age_years": 15,
+   "weight_kg": 21.6
+  },
+  "dates": {
+   "visit": "2024-03-16",
+   "discharge": "2024-03-19"
+  },
+  "owner": {
+   "phone": "(410) 555-3580",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 154.39
+  }
+ },
+ {
+  "visit_id": "V0287",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Domestic Shorthair",
+   "name": "Lily",
+   "age_years": 5,
+   "weight_kg": 4.8
+  },
+  "dates": {
+   "visit": "2024-12-05",
+   "discharge": "2024-12-07"
+  },
+  "owner": {
+   "phone": "(919) 555-3467",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 360.9
+  }
+ },
+ {
+  "visit_id": "V0288",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Maine Coon",
+   "name": "Teddy",
+   "age_years": 4,
+   "weight_kg": 3.7
+  },
+  "dates": {
+   "visit": "2024-09-17",
+   "discharge": "2024-09-17"
+  },
+  "owner": {
+   "phone": "(757) 555-1446",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 74.81
+  }
+ },
+ {
+  "visit_id": "V0289",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Max",
+   "age_years": 17,
+   "weight_kg": 4.9
+  },
+  "dates": {
+   "visit": "2024-06-17",
+   "discharge": "2024-06-17"
+  },
+  "owner": {
+   "phone": "(410) 555-8167",
+   "state": "NC"
+  },
+  "billing": {
+   "fee_usd": 300.37
+  }
+ },
+ {
+  "visit_id": "V0290",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "LILY",
+   "age_years": "156 months",
+   "weight_kg": 30.0
+  },
+  "dates": {
+   "visit": "2024-05-29",
+   "discharge": "2024-05-29"
+  },
+  "owner": {
+   "phone": "(757) 555-1205",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 254.84
+  }
+ },
+ {
+  "visit_id": "V0291",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Max",
+   "age_years": 0,
+   "weight_kg": 2.9
+  },
+  "dates": {
+   "visit": "2024-06-02",
+   "discharge": "2024-06-02"
+  },
+  "owner": {
+   "phone": "(804) 555-7438",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 375.46
+  }
+ },
+ {
+  "visit_id": "V0292",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "Holland Lop",
+   "name": "Winston",
+   "age_years": 3,
+   "weight_kg": 1.1
+  },
+  "dates": {
+   "visit": "2024-10-16",
+   "discharge": "2024-10-16"
+  },
+  "owner": {
+   "phone": "(804) 555-5806",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 56.32
+  }
+ },
+ {
+  "visit_id": "V0293",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Lucy",
+   "age_years": 13,
+   "weight_kg": 6.0
+  },
+  "dates": {
+   "visit": "2024-02-22",
+   "discharge": "2024-02-22"
+  },
+  "owner": {
+   "phone": "(757) 555-4235",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 265.11
+  }
+ },
+ {
+  "visit_id": "V0294",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Kitten",
+   "breed": "siamese",
+   "name": "Charlie",
+   "age_years": 11,
+   "weight_kg": 5.9
+  },
+  "dates": {
+   "visit": "2024-08-17",
+   "discharge": "2024-08-17"
+  },
+  "owner": {
+   "phone": "(919) 555-9444",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 305.61
+  }
+ },
+ {
+  "visit_id": "V0295",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Dog",
+   "breed": "Dachshund",
+   "name": "Rosie",
+   "age_years": 4,
+   "weight_kg": 24.7
+  },
+  "dates": {
+   "visit": "2024-12-23",
+   "discharge": "2024-12-26"
+  },
+  "owner": {
+   "phone": "(757) 555-6194",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 349.83
+  }
+ },
+ {
+  "visit_id": "V0296",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Rabbit",
+   "breed": "N/A",
+   "name": "Hazel",
+   "age_years": 4,
+   "weight_kg": 1.1
+  },
+  "dates": {
+   "visit": "2024-02-15",
+   "discharge": "2024-02-18"
+  },
+  "owner": {
+   "phone": "(804) 555-8401",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 268.9
+  }
+ },
+ {
+  "visit_id": "V0297",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Cat",
+   "breed": "Persian",
+   "name": "Daisy",
+   "age_years": 9,
+   "weight_kg": 3.8
+  },
+  "dates": {
+   "visit": "2024-05-22",
+   "discharge": "2024-05-22"
+  },
+  "owner": {
+   "phone": "(919) 555-5094",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 76.43
+  }
+ },
+ {
+  "visit_id": "V0298",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "Beagle",
+   "name": "Max",
+   "age_years": 2,
+   "weight_kg": 39.8
+  },
+  "dates": {
+   "visit": "2024-02-03",
+   "discharge": "2024-02-06"
+  },
+  "owner": {
+   "phone": "(757) 555-1505",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": -1
+  }
+ },
+ {
+  "visit_id": "V0299",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "-",
+   "breed": "Labrador Retriever",
+   "name": "Charlie",
+   "age_years": 14,
+   "weight_kg": 36.9
+  },
+  "dates": {
+   "visit": "2024-06-22",
+   "discharge": "2024-06-22"
+  },
+  "owner": {
+   "phone": "(410) 555-6431",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 259.62
+  }
+ },
+ {
+  "visit_id": "V0300",
+  "clinic": "Norfolk Animal Hospital",
+  "pet": {
+   "species": "Dog",
+   "breed": "MIXED BREED",
+   "name": "Penny",
+   "age_years": 11,
+   "weight_kg": 39.6
+  },
+  "dates": {
+   "visit": "2024-10-04",
+   "discharge": "2024-10-06"
+  },
+  "owner": {
+   "phone": "(919) 555-7811",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 183.49
+  }
+ },
+ {
+  "visit_id": "V0301",
+  "clinic": "Virginia Beach Vet Clinic",
+  "pet": {
+   "species": "Cat",
+   "breed": "Siamese",
+   "name": "Lily",
+   "age_years": 4,
+   "weight_kg": 4.0
+  },
+  "dates": {
+   "visit": "2024-01-09",
+   "discharge": "2024-01-09"
+  },
+  "owner": {
+   "phone": "(919) 555-0870",
+   "state": "VA"
+  },
+  "billing": {
+   "fee_usd": 235.18
+  }
+ },
+ {
+  "visit_id": "V0302",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Charlie",
+   "age_years": 14,
+   "weight_kg": 15.4
+  },
+  "dates": {
+   "visit": "2024-12-06",
+   "discharge": "2024-12-06"
+  },
+  "owner": {
+   "phone": "(410) 555-4169",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 248.32
+  }
+ },
+ {
+  "visit_id": "V0303",
+  "clinic": "Chesapeake Pet Care",
+  "pet": {
+   "species": "Dog",
+   "breed": "Mixed breed",
+   "name": "Charlie",
+   "age_years": 14,
+   "weight_kg": 15.4
+  },
+  "dates": {
+   "visit": "2024-12-06",
+   "discharge": "2024-12-06"
+  },
+  "owner": {
+   "phone": "(410) 555-4169",
+   "state": "MD"
+  },
+  "billing": {
+   "fee_usd": 248.32
+  }
+ }
+]

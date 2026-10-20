@@ -1,0 +1,85 @@
+record_id,path,issue_type,clean,dirty
+V0002,owner_phone,format_inconsistency,(804) 555-0606,804.555.0606
+V0003,breed,synonym_variant,Golden Retriever,Golden
+V0003,visit_date,disguised_missing,2024-04-21,0000-00-00
+V0003,discharge_date,cross_field_violation,2024-04-24,2024-03-15
+V0004,breed,whitespace_or_case,Beagle,Beagle 
+V0004,age_years,disguised_missing,15,-1
+V0004,state,synonym_variant,VA,Va.
+V0005,clinic,disguised_missing,Chesapeake Pet Care,-
+V0005,breed,typo_variant,Beagle,Beage
+V0005,pet_name,disguised_missing,Winston,unknown
+V0005,discharge_date,cross_field_violation,2024-01-17,2024-01-09
+V0005,fee_usd,disguised_missing,232.15,-1
+V0006,age_years,unit_inconsistency,10,120 months
+V0007,weight_kg,unit_inconsistency,34.6,76.3 lb
+V0007,discharge_date,cross_field_violation,2024-06-12,2024-06-02
+V0007,state,format_inconsistency,NC,North Carolina
+V0007,fee_usd,missing_value,147.29,
+V0008,species,synonym_variant,Dog,Doggo
+V0008,owner_phone,format_inconsistency,(919) 555-0198,9195550198
+V0009,clinic,synonym_variant,Chesapeake Pet Care,Ches. Pet Care
+V0010,age_years,unit_inconsistency,5,60 months
+V0010,visit_date,disguised_missing,2024-06-28,1900-01-01
+V0010,discharge_date,format_inconsistency,2024-06-29,29 Jun 2024
+V0012,state,invalid_domain_value,VA,ZZ
+V0013,owner_phone,disguised_missing,(410) 555-5193,(000) 000-0000
+V0014,species,invalid_domain_value,Bird,Dragon
+V0015,breed,typo_variant,Beagle,Bealge
+V0016,visit_date,format_inconsistency,2024-12-05,12/05/2024
+V0017,breed,whitespace_or_case,Dachshund,dachshund
+V0017,weight_kg,outlier,24.7,2470.0
+V0017,discharge_date,missing_value,2024-10-28,
+V0018,pet_name,multiple_values,Milo,"Milo, Luna"
+V0019,discharge_date,cross_field_violation,2024-11-26,2024-10-26
+V0021,species,whitespace_or_case,Dog,Dog 
+V0021,weight_kg,type_mismatch,7.4,normal
+V0023,discharge_date,cross_field_violation,2024-12-29,2024-12-25
+V0023,state,invalid_domain_value,VA,ZZ
+V0024,species,invalid_domain_value,Dog,Car
+V0024,fee_usd,disguised_missing,253.19,-1
+V0025,weight_kg,outlier,23.9,2390.0
+V0025,visit_date,format_inconsistency,2024-01-27,20240127
+V0025,owner_phone,format_inconsistency,(757) 555-5919,7575555919
+V0026,age_years,imprecise_value,0,0ish
+V0026,owner_phone,format_inconsistency,(804) 555-0406,804.555.0406
+V0026,state,format_inconsistency,NC,North Carolina
+V0026,fee_usd,outlier,340.05,340050.0
+V0027,species,disguised_missing,Dog,-
+V0027,breed,typo_variant,Beagle,Baegle
+V0027,pet_name,multiple_values,Cooper,"Cooper, Penny"
+V0028,weight_kg,unit_inconsistency,37.7,83.1 lb
+V0028,state,format_inconsistency,VA,Virginia
+V0029,owner_phone,format_inconsistency,(410) 555-4581,410-555-4581
+V0030,visit_date,disguised_missing,2024-01-11,1900-01-01
+V0030,discharge_date,format_inconsistency,2024-01-12,12 Jan 2024
+V0031,clinic,missing_value,Norfolk Animal Hospital,
+V0031,species,misplaced_value,Dog,Holland Lop
+V0032,species,whitespace_or_case,Rabbit,Rabbit 
+V0032,pet_name,multiple_values,Murphy,"Murphy, Daisy"
+V0033,fee_usd,format_inconsistency,344.1,$344.10
+V0034,species,misplaced_value,Cat,Beagle
+V0034,state,format_inconsistency,VA,Virginia
+V0036,breed,whitespace_or_case,Persian, Persian
+V0036,discharge_date,cross_field_violation,2024-05-26,2024-05-07
+V0036,fee_usd,missing_value,182.35,
+V0037,breed,disguised_missing,Persian,Unknown
+V0038,clinic,disguised_missing,Virginia Beach Vet Clinic,Unknown
+V0038,visit_date,missing_value,2024-08-09,
+V0039,weight_kg,type_mismatch,6.5,heavy
+V0040,visit_date,disguised_missing,2024-08-15,1900-01-01
+V0040,fee_usd,disguised_missing,332.3,-1
+V0041,state,invalid_domain_value,VA,XX
+V0043,age_years,imprecise_value,2,about 2
+V0044,weight_kg,unit_inconsistency,3.6,7.9 lb
+V0044,state,format_inconsistency,NC,North Carolina
+V0045,discharge_date,missing_value,2024-11-27,
+V0046,breed,missing_value,Domestic Shorthair,
+V0046,fee_usd,outlier,340.31,340310.0
+V0047,weight_kg,type_mismatch,32.5,normal
+V0047,discharge_date,missing_value,2024-07-05,
+V0048,breed,disguised_missing,German Shepherd,-
+V0048,age_years,imprecise_value,8,8ish
+V0048,discharge_date,cross_field_violation,2024-12-16,2024-11-09
+V0051,*,duplicate_record,,duplicate of V0050
+V0052,*,duplicate_record,,duplicate of V0049

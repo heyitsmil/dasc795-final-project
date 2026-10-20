@@ -1,0 +1,103 @@
+# FM-assisted data cleaning (DASC/CS 795, Fall 2026)
+
+A tool that uses a foundation model (FM) to find data-quality issues and recommend fixes across data
+formats (tabular, JSON, HTML, plain text), with the analyst approving every change.
+
+```
+upload -> load to common records -> profile (Python) -> A: semantic profile (FM)
+       -> B: issue detection (FM) -> verify on full data (Python) -> C: recommend action (FM)
+       -> analyst review -> apply approved changes (Python)
+```
+
+The FM only interprets; Python computes every count, runs every selector over the full data, checks
+that cited evidence exists, and carries out the cleaning operations.
+
+## Layout
+
+```
+fmclean/            the tool
+  records.py        common representation: records -> fields -> values (cell ids "<record>:<path>")
+  loaders/          tabular (CSV/TSV/Excel), JSON, HTML, plain text
+  profile.py        targeted evidence per field (shapes, rare values, placeholders, numeric summary, JSON types)
+  selectors.py      how an issue says which cells it affects; run over the full data
+  fm/client.py      one interface + adapters: Anthropic, OpenAI, Gemini, Ollama; disk cache; call log
+  fm/prompts.py     Stage A/B/C prompts (PROMPT_VERSION)       fm/schemas.py  output JSON schemas
+  detect.py         Stages A + B + verification               recommend.py   Stage C + "Why?"
+  actions.py        cleaning operations: preview, apply, export baseline.py    rule-based detector (no FM)
+  standardize.py    group values that mean the same thing into categories (FM knowledge)
+  feedback.py       session feedback (decisions, reasons, questions, comments) fed into later prompts
+app.py              Streamlit analyst interface
+eval/
+  datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
+  score.py          cell-level precision / recall / F1        run_selection.py  FM comparison + decision rule
+  run_standardize.py  category grouping: recovery of typo / synonym / format variants vs string similarity
+  models.json       candidate models and prices
+scripts/            fetch_openfda, make_injected, make_splits, make_label_sheets
+knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
+data/               raw/ (+ raw/docs: openFDA field reference), injected/, splits/, labels/
+docs/               labelling_guide.md, data_sources.md
+tests/              offline tests (no API keys needed)
+```
+
+## Setup
+
+The virtual environment lives **outside** this folder (`~/.venvs/cs795`), because Documents is synced
+and Python imports from inside it were extremely slow.
+
+```bash
+python3 -m venv ~/.venvs/cs795
+~/.venvs/cs795/bin/pip install -r requirements.txt
+cp .env.example .env   # then add your API keys to .env (never commit it)
+~/.venvs/cs795/bin/python -m pytest
+```
+
+## Run the app
+
+```bash
+~/.venvs/cs795/bin/streamlit run app.py
+```
+
+Pick a sample or upload a file, click **Find issues**, then Accept / Modify / Reject / Why? each issue
+and **Apply** the approved ones (Undo restores the previous version; the cleaned file and a change log can
+be downloaded). Without API keys the app uses the **Offline demo** model, a rule-based stand-in for trying
+the interface. With keys in `.env`, the models from `eval/models.json` appear under *Advanced settings*.
+Every decision is appended to `logs/decisions.jsonl` (acceptance / modification / rejection rates).
+
+## What the FM is for
+
+Generic rules already catch missing values, stray spaces and typos (the `rule-baseline` rows). The FM's
+contribution is **meaning**, from its pre-training: grouping `Lab`, `Labrador` and `Labrador Retriever`
+into one category, seeing that `Pit bull` answers the breed question rather than the pet-type question,
+reading `about 10 months` as a vague age. Results are therefore reported separately for **syntactic**
+and **semantic** issue types (`eval/score.py`), and category grouping is evaluated on its own
+(`eval/run_standardize.py`): the string-similarity baseline recovers all typo/case variants but only
+10–18% of synonyms and none of the `Virginia`/`VA` style variants on the injected data.
+
+In the app, **Group categories** proposes a category list for a field (you edit it), maps every distinct
+value to one category (you correct any mapping), and writes a new `<field>_standardized` column.
+**Analyst feedback** (accept/reject with a reason, modifications, questions, comments) is passed to the
+model with its next suggestions in the same session; *Update suggestions* refreshes the ones not yet
+reviewed. Feedback is not carried to other datasets (that would leak information between dev and test).
+
+## Knowledge for the FM
+
+The FM is not trained; it is given the data's **source documentation** in every stage: survey questions
+(pet names), the official field definitions and code tables (openFDA: `801` = years, sex `1`/`2`), or a
+data dictionary (vet visits). Files live in `knowledge/`; in the app the text is pre-filled for samples and
+editable under *Knowledge for the model* (or add a .md/.txt file). Rule: knowledge describes the data; it
+never contains labelling decisions or the errors to find, otherwise the evaluation would be inflated.
+
+## FM selection
+
+1. Label the dev splits (`data/labels/*_dev.csv`) following `docs/labelling_guide.md`.
+2. Fill model ids and prices in `eval/models.json` (from each provider's official pages; record the date).
+3. Develop prompts on the debug set only, then freeze `PROMPT_VERSION`:
+   `python -m eval.run_selection --models <one model per provider> --datasets debug --runs 1 --tag debug`
+4. Run the comparison (3 runs per model and dataset, with knowledge; `--knowledge both` adds the
+   no-knowledge ablation):
+   `python -m eval.run_selection --knowledge both`
+5. Read `eval/results/selection_summary.md`. The decision rule is applied **per format**, so tabular and
+   JSON data can each get their own FM; the winners are written to `eval/results/selected_models.json`,
+   which the app uses as its default model for each format. Responses are cached, so re-running is free.
+
+The rule baseline (`rule-baseline` row) is included automatically for comparison.

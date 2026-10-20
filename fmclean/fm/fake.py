@@ -33,6 +33,10 @@ class FakeClient(FMClient):
 
     def _call(self, system, user, schema, schema_name):
         from fmclean.baseline import detect_rules
+        if schema_name == "ping":
+            out = {"ok": True, "echo": "pong"}
+            text = json.dumps(out)
+            return {"text": text, "input_tokens": 30, "output_tokens": 10, "stop_reason": "end_turn"}
         if schema_name == "semantic_profile":
             fields = json.loads(user.split("letters=a):\n", 1)[1])
             out = {"dataset_description": "test", "relationships": [], "fields": [

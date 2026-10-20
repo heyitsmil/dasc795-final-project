@@ -193,7 +193,7 @@ def test_standardize_with_fake(tmp_path):
 
 
 def test_standardize_recovery_metric():
-    from eval.run_standardize import cluster_scores
+    from eval.grouping import cluster_scores
     truth = {("1", "b"): "Dog", ("2", "b"): "Dog", ("3", "b"): "Dog", ("4", "b"): "Cat", ("5", "b"): None}
     altered = {("2", "b"): "typo_variant", ("3", "b"): "synonym_variant"}
     pred = {("1", "b"): "Dog", ("2", "b"): "Dog", ("3", "b"): "Unknown", ("4", "b"): "Cat", ("5", "b"): "Unknown"}

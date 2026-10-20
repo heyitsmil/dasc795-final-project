@@ -22,7 +22,6 @@ only, with no knowledge of meaning.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import random
 import statistics
@@ -32,62 +31,14 @@ from collections import Counter, defaultdict
 
 from eval.datasets import DATA, ROOT, SPECS, load_knowledge, load_split
 from eval.run_selection import load_models, usable
-from eval.score import GOLD_FILES, write_rows
+from eval.grouping import INJECTED_FIELDS, cluster_scores, injected_truth
+from eval.score import write_rows
 from fmclean.fm.client import load_env, make_client
 from fmclean.fm.prompts import PROMPT_VERSION
 from fmclean.profile import as_text
 from fmclean.standardize import candidate_fields, map_all, propose
 
 RESULTS = ROOT / "eval" / "results"
-INJECTED_FIELDS = {"injected_csv": ["species", "breed", "clinic", "state"],
-                   "injected_json": ["pet.species", "pet.breed", "clinic", "owner.state"]}
-UNRECOVERABLE = {"missing_value", "disguised_missing", "invalid_domain_value"}
-
-
-def injected_truth(name: str, ds, f: str) -> tuple[dict[tuple, str | None], dict[tuple, str]]:
-    """(cell -> clean value it should be grouped with (None = can't be known: should go to unknown),
-        cell -> injected error type for altered but recoverable cells)."""
-    gold = {}
-    with GOLD_FILES[name].open() as fh:
-        for r in csv.DictReader(fh):
-            gold[(r["record_id"], r["path"])] = r
-    truth, altered = {}, {}
-    for key, v in ds.values(f):
-        if not as_text(v).strip():
-            continue
-        g = gold.get(key)
-        truth[key] = None if g and g["issue_type"] in UNRECOVERABLE else (g["clean"] if g else as_text(v))
-        if g and g["issue_type"] not in UNRECOVERABLE:
-            altered[key] = g["issue_type"]
-    return truth, altered
-
-
-def cluster_scores(pred: dict, truth: dict, unknown_label: str, altered: dict | None = None) -> dict:
-    known = {c: t for c, t in truth.items() if t is not None}
-    n = len(known)
-    by_pred: dict[str, Counter] = defaultdict(Counter)
-    by_true: dict[str, Counter] = defaultdict(Counter)
-    for c, t in known.items():
-        by_pred[pred[c]][t] += 1
-        by_true[t][pred[c]] += 1
-    purity = sum(cnt.most_common(1)[0][1] for cat, cnt in by_pred.items() if cat != unknown_label) / n if n else 0
-    completeness = sum(cnt.most_common(1)[0][1] for cnt in by_true.values()) / n if n else 0
-    f1 = 2 * purity * completeness / (purity + completeness) if purity + completeness else 0
-    unrec = [c for c, t in truth.items() if t is None]
-    # home category of each clean value = where its unaltered cells went
-    home = {t: Counter(pred[c] for c, tt in known.items() if tt == t and c not in (altered or {})).most_common(1)
-            for t in by_true}
-    home = {t: h[0][0] for t, h in home.items() if h}
-    rec_by: dict[str, list[bool]] = defaultdict(list)
-    for c, kind in (altered or {}).items():
-        rec_by[kind].append(home.get(truth[c]) is not None and pred[c] == home.get(truth[c])
-                            and pred[c] != unknown_label)
-    all_rec = [x for xs in rec_by.values() for x in xs]
-    return {
-            "recovery": round(sum(all_rec) / len(all_rec), 4) if all_rec else None,
-            **{f"recovery_{k}": round(sum(v) / len(v), 3) for k, v in sorted(rec_by.items())},"purity": round(purity, 4), "completeness": round(completeness, 4), "cluster_f1": round(f1, 4),
-            "unknown_rate": round(sum(pred[c] == unknown_label for c in unrec) / len(unrec), 4) if unrec else None,
-            "n_cells": n, "n_true_values": len(by_true), "n_categories": len(by_pred)}
 
 
 def review_sheet(path, ds, f, plan, n_sample: int = 100, seed: int = 795) -> None:

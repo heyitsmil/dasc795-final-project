@@ -15,7 +15,8 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v3"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories
+PROMPT_VERSION = "v4"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+#                        v4: domain-neutral wording in the category prompt
 
 
 def _feedback(feedback: str | None) -> str:
@@ -166,8 +167,8 @@ would lose (e.g. a qualifier such as "approximate" or a secondary entity mention
 Leave attributes empty if nothing important would be lost.
 
 Set applicable=false (with a reason) if the field is not a categorical field: free-form sentences,
-identifiers, names of individual people or animals, numbers or dates. Do not invent categories that
-no value refers to."""
+identifiers, names of individual people, products or other entities, numbers or dates. Do not invent
+categories that no value refers to."""
 
 
 def user_s1(label: str, semantic: dict | None, n_values: int, groups: list[dict], n_groups: int,

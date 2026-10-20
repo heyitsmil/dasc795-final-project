@@ -30,7 +30,8 @@ app.py              Streamlit analyst interface
 eval/
   datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
   score.py          cell-level precision / recall / F1        run_selection.py  FM comparison + decision rule
-  run_standardize.py  category grouping: recovery of typo / synonym / format variants vs string similarity
+  grouping.py       scoring of category grouping on injected data (recovery by variant type)
+  run_standardize.py  category grouping report + review sheets for real data
   models.json       candidate models and prices
 scripts/            fetch_openfda, make_injected, make_splits, make_label_sheets
 knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
@@ -96,8 +97,12 @@ never contains labelling decisions or the errors to find, otherwise the evaluati
 4. Run the comparison (3 runs per model and dataset, with knowledge; `--knowledge both` adds the
    no-knowledge ablation):
    `python -m eval.run_selection --knowledge both`
-5. Read `eval/results/selection_summary.md`. The decision rule is applied **per format**, so tabular and
-   JSON data can each get their own FM; the winners are written to `eval/results/selected_models.json`,
-   which the app uses as its default model for each format. Responses are cached, so re-running is free.
+5. Read `eval/results/selection_summary.md`. Each run measures **detection** (all datasets) and
+   **category grouping** (injected datasets, where the correct group of every value is known). The
+   decision rule is applied **per format**: the cheapest configuration whose detection F1 *and* semantic
+   grouping recovery (synonyms, alternative forms, misplaced values) are both within 0.05 of the best,
+   with ≥ 95% schema-valid responses and median latency ≤ 10 s. Tabular and JSON data can each get their
+   own FM; the winners are written to `eval/results/selected_models.json`, which the app uses as its
+   default model for each format. Responses are cached, so re-running is free.
 
 The rule baseline (`rule-baseline` row) is included automatically for comparison.

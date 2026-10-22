@@ -76,10 +76,11 @@ def _parse_json(text: str) -> Any:
 class FMClient:
     """Base class: caching, logging, schema validation. Adapters implement _call()."""
 
-    def __init__(self, spec: ModelSpec, cache_dir: str | Path = ".cache/fm", log_path: str | Path = "logs/fm_calls.jsonl",
+    def __init__(self, spec: ModelSpec, cache_dir: str | Path | None = None, log_path: str | Path = "logs/fm_calls.jsonl",
                  use_cache: bool = True):
         self.spec = spec
-        self.cache_dir = Path(cache_dir)
+        # Default cache outside the project: a synced folder (e.g. iCloud Documents) can offload or slow it.
+        self.cache_dir = Path(cache_dir or os.environ.get("FMCLEAN_CACHE_DIR") or Path.home() / ".cache" / "cs795" / "fm")
         self.log_path = Path(log_path)
         self.use_cache = use_cache
 

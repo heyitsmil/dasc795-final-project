@@ -30,6 +30,12 @@ def _nullable(t: str) -> dict:
     return {"type": [t, "null"]}
 
 
+def _nullable_enum(values: list[str]) -> dict:
+    """One of `values`, or null. Written as anyOf: Claude's structured outputs reject an enum combined
+    with a type list (["string", "null"]); anyOf is accepted by Claude, OpenAI strict mode and Gemini."""
+    return {"anyOf": [{"type": "string", "enum": list(values)}, {"type": "null"}]}
+
+
 SEMANTIC_PROFILE = {
     "type": "object",
     "additionalProperties": False,
@@ -82,7 +88,7 @@ SELECTOR = {
         "min": _nullable("number"),
         "max": _nullable("number"),
         "other_field": _nullable("string"),
-        "op": {"type": ["string", "null"], "enum": [*OPS, None]},
+        "op": _nullable_enum(list(OPS)),
         "key_fields": {"type": "array", "items": {"type": "string"}},
         "include_empty": {"type": "boolean"},
     },
@@ -127,7 +133,7 @@ RECOMMENDATION = {
         },
         "pattern": _nullable("string"),
         "replacement": _nullable("string"),
-        "case": {"type": ["string", "null"], "enum": ["lower", "upper", "title", None]},
+        "case": _nullable_enum(["lower", "upper", "title"]),
         "explanation": {"type": "string"},
         "risk": {"type": "string"},
     },

@@ -1,6 +1,7 @@
 """Evaluate category standardization (grouping values that mean the same thing).
 
-Injected data (exact ground truth): for every cell of a category field we know the clean value it should
+Injected data (exact ground truth) and openFDA (silver standard: FDA's harmonised generic names group the
+raw drug names; see eval/grouping.py): for every cell of a category field we know the clean value it should
 belong to. A method's grouping is scored as a clustering against those clean values:
   purity        share of cells whose category's majority clean value is their own clean value
                 (low = different things merged)
@@ -31,7 +32,7 @@ from collections import Counter, defaultdict
 
 from eval.datasets import DATA, ROOT, SPECS, load_knowledge, load_split
 from eval.run_selection import load_models, usable
-from eval.grouping import INJECTED_FIELDS, cluster_scores, injected_truth
+from eval.grouping import GROUPING_FIELDS, cluster_scores, grouping_truth
 from eval.score import write_rows
 from fmclean.fm.client import load_env, make_client
 from fmclean.fm.prompts import PROMPT_VERSION
@@ -54,7 +55,7 @@ def main() -> None:
     load_env()
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="*")
-    ap.add_argument("--datasets", nargs="*", default=["injected_csv", "injected_json", "petnames", "openfda"])
+    ap.add_argument("--datasets", nargs="*", default=["injected_csv", "injected_json", "openfda_grouping", "petnames"])
     ap.add_argument("--split", default="dev")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--knowledge", choices=["docs", "none", "both"], default="docs")
@@ -70,7 +71,7 @@ def main() -> None:
         if name not in SPECS:
             sys.exit(f"unknown dataset {name}")
         ds = load_split(name, args.split)
-        fields = INJECTED_FIELDS.get(name) or [c["field"] for c in candidate_fields(ds)][:3]
+        fields = GROUPING_FIELDS.get(name) or [c["field"] for c in candidate_fields(ds)][:3]
         for spec in specs:
             for use_k in settings:
                 knowledge = load_knowledge(name) if use_k else None
@@ -91,8 +92,8 @@ def main() -> None:
                                "schema_valid_rate": round(statistics.mean(c.schema_valid for c in plan.calls), 4),
                                "cost_usd": round(sum(costs), 4) if all(c is not None for c in costs) else "",
                                "wall_s": round(time.perf_counter() - t0, 1)}
-                        if name in INJECTED_FIELDS:
-                            truth, altered = injected_truth(name, ds, f)
+                        if name in GROUPING_FIELDS:
+                            truth, altered = grouping_truth(name, ds, f)
                             pred = {c: plan.mapping.get(as_text(ds.cells[c]), plan.unknown_label) for c in truth}
                             row.update(cluster_scores(pred, truth, plan.unknown_label, altered))
                         else:

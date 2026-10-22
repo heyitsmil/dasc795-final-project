@@ -16,8 +16,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from eval.datasets import ROOT, load_knowledge
-from eval.grouping import INJECTED_FIELDS, evaluate_grouping
+from eval.datasets import ROOT, SPECS, load_knowledge
+from eval.grouping import GROUPING_FIELDS, evaluate_grouping
 from fmclean.detect import detect
 from fmclean.fm.client import ModelSpec
 from fmclean.fm.fake import FakeClient
@@ -51,11 +51,12 @@ def pipeline_calls(name: str, ds, use_knowledge: bool, grouping: bool = True) ->
     client = EstimatingClient()
     client.dataset = ds
     knowledge = load_knowledge(name) if use_knowledge else None
-    detect(ds, client, knowledge=knowledge)
+    if SPECS[name]["gold"] != "grouping":  # grouping-only datasets skip detection
+        detect(ds, client, knowledge=knowledge)
     b = [t for k, t in client.calls if k == "B"]
     if b:  # a real FM usually finds relationships -> one cross-field call (the demo never does)
         client.calls.append(("B:cross", max(b)))
-    if grouping and name in INJECTED_FIELDS:
+    if grouping and name in GROUPING_FIELDS:
         evaluate_grouping(name, ds, client, knowledge)
     return client.calls
 
@@ -75,34 +76,39 @@ def calibration(model_name: str, log_path: Path = LOG) -> tuple[dict[str, float]
     return {k: sum(v) / len(v) for k, v in seen.items()}, sum(len(v) for v in seen.values())
 
 
-def estimate(specs: list[ModelSpec], calls_by_setting: dict[bool, list[tuple[str, int]]], runs: int,
+def estimate(specs: list[ModelSpec], calls: dict[tuple[str, bool], list[tuple[str, int]]], plans: dict,
              log_path: Path = LOG) -> list[dict]:
-    """calls_by_setting: knowledge on/off -> all calls for one run over every dataset."""
+    """calls: (dataset, knowledge on/off) -> the calls of one run. plans: model name -> Plan (runs,
+    knowledge settings, formats), as in eval/run_selection.py."""
     rows = []
     for spec in specs:
+        plan = plans[spec.name]
         cal, n_cal = calibration(spec.name, log_path)
         n_calls = in_tok = out_tok = 0
-        for calls in calls_by_setting.values():
-            for kind, t in calls:
-                n_calls += runs
-                in_tok += t * runs
-                out_tok += cal.get(kind, DEFAULT_OUTPUT.get(kind, 1500)) * runs
+        for (dataset, use_k), dataset_calls in calls.items():
+            if use_k not in plan.knowledge or not plan.covers(dataset):
+                continue
+            for kind, t in dataset_calls:
+                n_calls += plan.runs
+                in_tok += t * plan.runs
+                out_tok += cal.get(kind, DEFAULT_OUTPUT.get(kind, 1500)) * plan.runs
         cost = None
         if spec.price_in is not None and spec.price_out is not None:
             cost = (in_tok * spec.price_in + out_tok * spec.price_out) / 1e6
-        rows.append({"model": spec.name, "model_id": spec.model, "calls": n_calls, "input_tokens": round(in_tok),
+        rows.append({"model": spec.name, "model_id": spec.model, "plan": plan.describe(), "calls": n_calls,
+                     "input_tokens": round(in_tok),
                      "output_tokens": round(out_tok), "cost_usd": None if cost is None else round(cost, 4),
                      "output_basis": f"calibrated from {n_cal} calls" if n_cal else "defaults (no earlier calls)"})
     return rows
 
 
 def report(rows: list[dict], header: str) -> str:
-    lines = [header, "", f"{'model':<22} {'calls':>6} {'input tok':>11} {'output tok':>11} {'est. cost':>11}  output basis"]
+    lines = [header, "", f"{'model':<20} {'plan':<38} {'calls':>6} {'output tok':>11} {'est. cost':>11}  output basis"]
     for r in rows:
         cost = "price not set" if r["cost_usd"] is None else f"${r['cost_usd']:.2f}"
         if r["model_id"] == "TODO":
             cost = "id not set"
-        lines.append(f"{r['model']:<22} {r['calls']:>6} {r['input_tokens']:>11,} {r['output_tokens']:>11,} "
+        lines.append(f"{r['model']:<20} {r.get('plan', ''):<38} {r['calls']:>6} {r['output_tokens']:>11,} "
                      f"{cost:>11}  {r['output_basis']}")
     known = [r["cost_usd"] for r in rows if r["cost_usd"] is not None and r["model_id"] != "TODO"]
     if known:

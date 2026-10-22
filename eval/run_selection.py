@@ -33,6 +33,7 @@ import statistics
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 
 from eval.datasets import BENCHMARKS, ROOT, SPECS, load_knowledge, load_split
 from eval.grouping import GROUPING_FIELDS, evaluate_grouping
@@ -57,6 +58,36 @@ F1_MARGIN = 0.05
 GROUPING_MARGIN = 0.05
 MIN_VALID = 0.95
 MAX_LATENCY = 10.0
+
+
+KNOWLEDGE_SETTINGS = {"docs": [True], "none": [False], "both": [True, False]}
+
+
+@dataclass
+class Plan:
+    """How much of the selection a model runs (from its "plan" in eval/models.json)."""
+    runs: int = 3
+    knowledge: list = field(default_factory=lambda: [True])  # True = with documentation
+    formats: list | None = None  # None = every format
+
+    def covers(self, dataset: str) -> bool:
+        return self.formats is None or FORMAT.get(dataset) in self.formats
+
+    def describe(self) -> str:
+        k = {(True,): "docs", (False,): "none"}.get(tuple(self.knowledge), "both")
+        return f"{self.runs} run(s), knowledge {k}" + (f", {'/'.join(self.formats)} only" if self.formats else "")
+
+
+def load_plans(runs: int | None = None, knowledge: str | None = None) -> dict[str, Plan]:
+    """Per-model plans; a command-line --runs or --knowledge overrides every model's plan."""
+    cfg = json.loads((ROOT / "eval" / "models.json").read_text())
+    plans = {}
+    for m in [*cfg["models"], {"name": "fake"}]:
+        p = m.get("plan") or {}
+        plans[m["name"]] = Plan(runs=runs if runs is not None else int(p.get("runs", 3)),
+                                knowledge=KNOWLEDGE_SETTINGS[knowledge or p.get("knowledge", "docs")],
+                                formats=p.get("formats"))
+    return plans
 
 
 def load_models(names: list[str] | None) -> list[ModelSpec]:
@@ -278,9 +309,10 @@ def main() -> None:
     ap.add_argument("--models", nargs="*")
     ap.add_argument("--datasets", nargs="*", default=DEFAULT_DATASETS)
     ap.add_argument("--split", default="dev")
-    ap.add_argument("--runs", type=int, default=3)
-    ap.add_argument("--knowledge", choices=["docs", "none", "both"], default="docs",
-                    help="give the FM the dataset's documentation (docs), not (none), or run both (ablation)")
+    ap.add_argument("--runs", type=int, default=None,
+                    help="runs per dataset for every model (default: each model's plan in eval/models.json)")
+    ap.add_argument("--knowledge", choices=["docs", "none", "both"], default=None,
+                    help="documentation (docs), none, or both (ablation) for every model (default: each model's plan)")
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--no-grouping", action="store_true", help="skip category grouping (detection only)")
     ap.add_argument("--estimate", action="store_true", help="estimate tokens and cost without calling any model")
@@ -304,15 +336,17 @@ def main() -> None:
         print(f"[{name}] {len(ds.records)} records, {len(ds.cells)} cells, {what}, "
               f"knowledge file: {'yes' if load_knowledge(name) else 'no'}")
 
-    settings = {"docs": [True], "none": [False], "both": [True, False]}[args.knowledge]
+    plans = load_plans(args.runs, args.knowledge)
     if args.estimate:
         from eval.estimate import estimate, pipeline_calls, report
-        calls_by_setting = {k: [c for name, (ds, _) in datasets.items()
-                                for c in pipeline_calls(name, ds, k, not args.no_grouping)] for k in settings}
-        rows = estimate(load_models(args.models), calls_by_setting, args.runs)
-        print("\n" + report(rows, f"Estimate for {args.runs} run(s) x {len(datasets)} dataset(s) x "
-                                  f"{len(settings)} knowledge setting(s); prompt version {PROMPT_VERSION}. "
-                                  "No model was called."))
+        models = load_models(args.models)
+        needed = {k for s in models for k in plans[s.name].knowledge}
+        calls = {(name, k): pipeline_calls(name, ds, k, not args.no_grouping)
+                 for name, (ds, _) in datasets.items() for k in needed}
+        rows = estimate(models, calls, plans)
+        print("\n" + report(rows, f"Estimate over {len(datasets)} dataset(s), each model's plan "
+                                  f"({'overridden on the command line' if args.runs or args.knowledge else 'eval/models.json'}); "
+                                  f"prompt version {PROMPT_VERSION}. No model was called."))
         return
 
     specs = []
@@ -324,10 +358,14 @@ def main() -> None:
 
     def job(spec: ModelSpec) -> list[dict]:
         out = []
-        for use_k in settings:
+        plan = plans.get(spec.name, Plan())
+        for use_k in plan.knowledge:
             for name, (ds, gold) in datasets.items():
-                for run in range(args.runs):
+                if not plan.covers(name):
+                    continue
+                for run in range(plan.runs):
                     row = run_one(spec, use_k, name, ds, gold, run, grouping=not args.no_grouping)
+                    row["plan"] = plan.describe()
                     print(f"  {row['config']:>32} {name:<14} run {run}: F1={row.get('f1', '–')} "
                           f"grouping={row.get('grouping_semantic', '–')} "
                           f"valid={row['schema_valid_rate']} cost={row['cost_usd']} errors={row['call_errors']}")

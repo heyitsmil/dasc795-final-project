@@ -15,9 +15,11 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v5"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v6"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
+#                        v6: category prompt no longer excludes product names (v4 wording made every model
+#                            decline to group drug names); only the grouping prompt changed
 
 
 def _feedback(feedback: str | None) -> str:
@@ -167,8 +169,10 @@ Optionally define up to 3 attributes for information that some values carry but 
 would lose (e.g. a qualifier such as "approximate" or a secondary entity mentioned in the value).
 Leave attributes empty if nothing important would be lost.
 
-Set applicable=false (with a reason) if the field is not a categorical field: free-form sentences,
-identifiers, names of individual people, products or other entities, numbers or dates. Do not invent
+Set applicable=false (with a reason) only if the values cannot be grouped: free-form sentences, unique
+identifiers or codes, personal names of individual people, numbers or dates. Names of products,
+organisations, places or other things that can be written in different ways (brand vs. generic names,
+abbreviations, misspellings) ARE suitable: their categories are the standard names. Do not invent
 categories that no value refers to."""
 
 

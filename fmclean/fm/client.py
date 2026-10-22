@@ -76,10 +76,11 @@ def _parse_json(text: str) -> Any:
 class FMClient:
     """Base class: caching, logging, schema validation. Adapters implement _call()."""
 
-    def __init__(self, spec: ModelSpec, cache_dir: str | Path = ".cache/fm", log_path: str | Path = "logs/fm_calls.jsonl",
+    def __init__(self, spec: ModelSpec, cache_dir: str | Path | None = None, log_path: str | Path = "logs/fm_calls.jsonl",
                  use_cache: bool = True):
         self.spec = spec
-        self.cache_dir = Path(cache_dir)
+        # Default cache outside the project: a synced folder (e.g. iCloud Documents) can offload or slow it.
+        self.cache_dir = Path(cache_dir or os.environ.get("FMCLEAN_CACHE_DIR") or Path.home() / ".cache" / "cs795" / "fm")
         self.log_path = Path(log_path)
         self.use_cache = use_cache
 
@@ -267,7 +268,8 @@ def list_models(provider: str, host: str = "http://localhost:11434") -> list[str
         return sorted(m.id for m in openai.OpenAI().models.list())
     if provider == "gemini":
         from google import genai
-        return sorted(m.name.removeprefix("models/") for m in genai.Client().models.list()
+        client = genai.Client()  # keep a reference: the list is paged lazily and needs an open client
+        return sorted(m.name.removeprefix("models/") for m in client.models.list()
                       if "generateContent" in (m.supported_actions or []))
     if provider == "ollama":
         import urllib.request

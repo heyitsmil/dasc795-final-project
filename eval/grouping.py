@@ -122,6 +122,23 @@ def recovery_hits(pred: dict, truth: dict, unknown_label: str, altered: dict) ->
     return dict(hits)
 
 
+def grouping_correct(pred: dict, truth: dict, unknown_label: str) -> tuple[int, int]:
+    """(correct, total) over cells with a known group. A cell is correct when its category is the one
+    most of its group went to, that category's majority is its own group (no merging of different
+    things), and it isn't the unknown label."""
+    known = {c: t for c, t in truth.items() if t is not None}
+    by_group: dict[str, Counter] = defaultdict(Counter)
+    by_cat: dict[str, Counter] = defaultdict(Counter)
+    for c, t in known.items():
+        by_group[t][pred[c]] += 1
+        by_cat[pred[c]][t] += 1
+    home = {t: cnt.most_common(1)[0][0] for t, cnt in by_group.items()}
+    major = {cat: cnt.most_common(1)[0][0] for cat, cnt in by_cat.items()}
+    ok = sum(1 for c, t in known.items()
+             if pred[c] == home[t] and major.get(pred[c]) == t and pred[c] != unknown_label)
+    return ok, len(known)
+
+
 def _rate(hits: dict[str, list[int]], kinds: set[str] | None = None) -> float | None:
     sel = [v for k, v in hits.items() if kinds is None or k in kinds]
     total = sum(t for _, t in sel)
@@ -155,6 +172,7 @@ def evaluate_grouping(name: str, ds, client: FMClient, knowledge: str | None = N
     """Group every category field of a dataset with known groups; recovery is pooled over all its fields."""
     pooled: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     unk, unk_total, cluster_f1s, calls = 0, 0, [], []
+    correct = total = 0
     for f in GROUPING_FIELDS[name]:
         plan = map_all(ds, propose(ds, f, client, None, knowledge, run=run), client, knowledge, run=run)
         calls += plan.calls
@@ -167,7 +185,11 @@ def evaluate_grouping(name: str, ds, client: FMClient, knowledge: str | None = N
         unk += sum(pred[c] == plan.unknown_label for c in unrec)
         unk_total += len(unrec)
         cluster_f1s.append(cluster_scores(pred, truth, plan.unknown_label, altered)["cluster_f1"])
+        ok, n = grouping_correct(pred, truth, plan.unknown_label)
+        correct += ok
+        total += n
     metrics = {
+        "grouping_accuracy": round(correct / total, 4) if total else None,
         "grouping_semantic": _rate(pooled, SEMANTIC_VARIANTS),
         "grouping_synonym": _rate(pooled, {"synonym_variant"}),
         "grouping_syntactic": _rate(pooled, SYNTACTIC_VARIANTS),

@@ -200,3 +200,19 @@ def test_standardize_recovery_metric():
     s = cluster_scores(pred, truth, "Unknown", altered)
     assert s["recovery_typo_variant"] == 1.0 and s["recovery_synonym_variant"] == 0.0 and s["recovery"] == 0.5
     assert s["unknown_rate"] == 1.0
+
+
+def test_accuracy_counts_true_negatives():
+    gold = {("1", "a"): {"x"}, ("2", "a"): {"x"}}
+    s = score({("1", "a"): {"x"}, ("3", "a"): {"x"}}, gold, n_cells=10)
+    assert s["accuracy"] == 0.8  # 10 values: 1 false alarm, 1 miss
+    assert score({}, gold, n_cells=100)["accuracy"] == 0.98 and score({}, gold)["accuracy"] is None
+
+
+def test_grouping_correct_penalises_merging_and_unknown():
+    from eval.grouping import grouping_correct
+    truth = {("1", "d"): "A", ("2", "d"): "A", ("3", "d"): "B", ("4", "d"): "B"}
+    assert grouping_correct({("1", "d"): "a", ("2", "d"): "a", ("3", "d"): "b", ("4", "d"): "b"}, truth, "U") == (4, 4)
+    merged = {c: "a" for c in truth}  # different drugs in one category: only the majority group counts
+    assert grouping_correct(merged, truth, "U")[0] == 2
+    assert grouping_correct({c: "U" for c in truth}, truth, "U")[0] == 0

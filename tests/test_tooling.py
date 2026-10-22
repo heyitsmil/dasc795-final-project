@@ -77,7 +77,14 @@ def test_estimate_follows_each_models_plan():
 
 def test_plans_come_from_models_json_and_cli_overrides_them():
     plans = load_plans()
-    assert plans["claude-opus-5-5"].formats == ["tabular"] and not plans["claude-opus-5-5"].covers("injected_json")
     assert plans["claude-haiku-5-5"].knowledge == [True, False] and plans["gemini-3.8-flash"].runs == 2
+    assert Plan(formats=["tabular"]).covers("hospital") and not Plan(formats=["tabular"]).covers("hospital_json")
     forced = load_plans(runs=1, knowledge="none")
     assert all(p.runs == 1 and p.knowledge == [False] for p in forced.values())
+
+
+def test_skipped_models_are_listed_but_not_run_by_default():
+    from eval.run_selection import load_models
+    names = {m.name for m in load_models(None)}
+    assert "claude-opus-5-5" not in names and {"claude-haiku-5-5", "claude-sonnet-5-5"} <= names
+    assert [m.name for m in load_models(["claude-opus-5-5"])] == ["claude-opus-5-5"]  # still runnable by name

@@ -93,14 +93,15 @@ def load_plans(runs: int | None = None, knowledge: str | None = None) -> dict[st
 def load_models(names: list[str] | None) -> list[ModelSpec]:
     cfg = json.loads((ROOT / "eval" / "models.json").read_text())
     specs = [ModelSpec.from_dict(m) for m in cfg["models"]]
+    skipped = {m["name"] for m in cfg["models"] if m.get("skip")}
     specs.append(ModelSpec("fake", "fake", "fake"))
-    if names:
+    if names:  # explicitly named models run even if marked "skip"
         chosen = [s for s in specs if s.name in names]
         missing = set(names) - {s.name for s in chosen}
         if missing:
             sys.exit(f"unknown model(s): {sorted(missing)}")
         return chosen
-    return [s for s in specs if s.provider != "fake"]
+    return [s for s in specs if s.provider != "fake" and s.name not in skipped]
 
 
 def usable(spec: ModelSpec) -> str | None:

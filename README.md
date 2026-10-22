@@ -116,6 +116,12 @@ cells any configuration flagged to `data/labels/petnames_dev_check.csv` (blind: 
 
 ## FM selection
 
+Selection uses only data whose ground truth is provided: the Raha benchmark tables (Hospital, Beers,
+Rayyan, Flights, Movies), Hospital-JSON and openFDA drug names. Results are reported per dataset, per format
+(tabular vs JSON) and combined (formats weighted equally), with accuracy, precision, recall and F1. After a
+run, `python -m eval.extract_cases --model <name>` pulls the three slide cases (Beers, Hospital, openFDA)
+from the run: real errors, what the FM found and recommended, and whether the result matches.
+
 1. The default datasets (dev splits) are tabular = the five benchmarks + `injected_csv`, JSON =
    `hospital_json` + `injected_json` + `openfda_grouping`. Nothing to label.
 2. Fill model ids and prices in `eval/models.json` (from each provider's official pages; record the date).

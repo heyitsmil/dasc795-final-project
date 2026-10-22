@@ -103,7 +103,9 @@ def load_gold(name: str, split: str = "dev") -> dict[CellKey, set[str]]:
     return dict(gold)
 
 
-def score(pred: dict[CellKey, set[str]], gold: dict[CellKey, set[str]]) -> dict:
+def score(pred: dict[CellKey, set[str]], gold: dict[CellKey, set[str]], n_cells: int | None = None) -> dict:
+    """Cell-level scores. n_cells (all values judged) is needed for accuracy = (TP + TN) / n_cells; accuracy
+    is reported but inflated when most values are correct, so F1 ranks the models."""
     p, g = set(pred), set(gold)
     tp = p & g
     precision = len(tp) / len(p) if p else 0.0
@@ -120,8 +122,12 @@ def score(pred: dict[CellKey, set[str]], gold: dict[CellKey, set[str]]) -> dict:
         cells = [c for c, types in gold.items() if types & group]
         return round(sum(c in p for c in cells) / len(cells), 4) if cells else None
 
+    accuracy = None
+    if n_cells:
+        n = max(n_cells, len(p | g))
+        accuracy = round((n - len(p - g) - len(g - p)) / n, 4)
     return {
-        "precision": round(precision, 4), "recall": round(recall, 4), "f1": round(f1, 4),
+        "accuracy": accuracy, "precision": round(precision, 4), "recall": round(recall, 4), "f1": round(f1, 4),
         "recall_syntactic": group_recall(SYNTACTIC), "recall_semantic": group_recall(SEMANTIC),
         "tp": len(tp), "fp": len(p - g), "fn": len(g - p),
         "type_accuracy": round(type_ok / len(typed), 4) if typed else None,

@@ -18,9 +18,10 @@ Default datasets (dev splits), all with existing ground truth:
   json     Hospital as nested JSON (dirty vs clean) + injected JSON + openFDA grouping (FDA harmonised names)
 Pet names and openFDA detection need hand labels; they are case studies (eval/check_sheet.py), not defaults.
 
-Each run measures two abilities: issue DETECTION (scored against benchmark, injected or labelled ground
-truth) and category GROUPING (injected data and openFDA, where the correct group of every value is
-known; see eval/grouping.py). "openfda_grouping" is scored for grouping only. Both count in the decision rule.
+Each run measures issue DETECTION (benchmark tables and Hospital-JSON, against their clean versions) and
+category GROUPING (openFDA drug names, against FDA's harmonised names; eval/grouping.py). Results are
+reported per dataset, per format (tabular vs JSON) and combined; the decision rule uses the combined score.
+"openfda_grouping" is scored for grouping only. Synthetic (injected) datasets are no longer in the defaults.
 
 Knowledge = the dataset's source documentation (knowledge/*.md): field meanings, survey questions,
 code tables. It never contains labelling decisions. Prompts (PROMPT_VERSION) must be frozen first.
@@ -46,16 +47,15 @@ from fmclean.records import cell_id
 
 RESULTS = ROOT / "eval" / "results"
 SELECTED = RESULTS / "selected_models.json"
-DEFAULT_DATASETS = [*BENCHMARKS, "injected_csv", "hospital_json", "injected_json", "openfda_grouping"]
+# Only data whose ground truth is provided (no synthetic data, no manual labels).
+DEFAULT_DATASETS = [*BENCHMARKS, "hospital_json", "openfda_grouping"]
+NEEDS_OUTSIDE_SOURCES = {"flights", "movies"}  # many errors can't be verified from the data alone
 FORMAT = {name: spec["kind"] for name, spec in SPECS.items()}
 
-# Decision rule, fixed before running, applied to each format separately: the cheapest configuration
-# whose detection F1 on that format is within F1_MARGIN of the best AND whose semantic grouping
-# recovery (synonyms, alternative forms, misplaced values; eval/grouping.py) is within GROUPING_MARGIN
-# of the best, with >= MIN_VALID schema-valid responses and median latency <= MAX_LATENCY s.
-# The grouping condition applies only where grouping was measured (formats with a grouping dataset).
-F1_MARGIN = 0.05
-GROUPING_MARGIN = 0.05
+# Decision rule, fixed before running: the selected FM is the cheapest configuration whose COMBINED score
+# (tabular and JSON format scores weighted equally; see aggregate()) is within MARGIN of the best, with
+# >= MIN_VALID valid-JSON responses and median latency <= MAX_LATENCY s. The best per format is reported too.
+MARGIN = 0.05
 MIN_VALID = 0.95
 MAX_LATENCY = 10.0
 
@@ -174,8 +174,8 @@ def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int,
         "wall_s": round(time.perf_counter() - t0, 1),
     })
     if res and gold is not None:
-        s = score(res.flagged_cells(), gold)
-        row.update({k: s[k] for k in ("precision", "recall", "f1", "tp", "fp", "fn", "type_accuracy",
+        s = score(res.flagged_cells(), gold, n_cells=len(ds.cells))
+        row.update({k: s[k] for k in ("accuracy", "precision", "recall", "f1", "tp", "fp", "fn", "type_accuracy",
                                       "recall_syntactic", "recall_semantic")})
         row["recall_by_type"] = json.dumps(s["recall_by_type"])
     row.update(group_metrics)
@@ -194,8 +194,8 @@ def baseline_rows(datasets: dict, grouping: bool = True) -> list[dict]:
             write_run("rule-baseline", name, 0, res)
             row.update({"issues": len(res.issues), "verified": len(res.verified)})
         if res and gold is not None:
-            s = score(res.flagged_cells(), gold)
-            row.update({k: s[k] for k in ("precision", "recall", "f1", "tp", "fp", "fn", "type_accuracy",
+            s = score(res.flagged_cells(), gold, n_cells=len(ds.cells))
+            row.update({k: s[k] for k in ("accuracy", "precision", "recall", "f1", "tp", "fp", "fn", "type_accuracy",
                                           "recall_syntactic", "recall_semantic")})
         if grouping and name in GROUPING_FIELDS:
             client = make_client(ModelSpec("string-similarity", "fake", "fake"))
@@ -221,50 +221,53 @@ def _mean_sd(xs: list[float]) -> str:
 
 
 def aggregate(rows: list[dict], formats: list[str]) -> dict[str, dict]:
+    """Per configuration: per-format means, a format score, and the combined score.
+
+    Format score: tabular = mean detection F1 over its datasets; JSON = mean of detection F1
+    (Hospital-JSON) and grouping accuracy (openFDA), whichever were measured. Combined = mean of the
+    format scores, tabular and JSON weighted equally (only when every format was run)."""
     agg: dict[str, dict] = {}
     for cfg in dict.fromkeys(r["config"] for r in rows):
         cr = [r for r in rows if r["config"] == cfg]
-        a: dict = {"model": cr[0]["model"], "knowledge": cr[0].get("knowledge")}
+        a: dict = {"model": cr[0]["model"], "knowledge": cr[0].get("knowledge"), "plan": cr[0].get("plan", "")}
         for f in formats:
             fr = [r for r in cr if r.get("format") == f]
-            a[f] = {"f1": _mean(_vals(fr, "f1")), "f1_txt": _mean_sd(_vals(fr, "f1")),
-                    "precision": _mean(_vals(fr, "precision")), "recall": _mean(_vals(fr, "recall")),
-                    "rec_syn": _mean(_vals(fr, "recall_syntactic")), "rec_sem": _mean(_vals(fr, "recall_semantic")),
-                    "grp_sem": _mean(_vals(fr, "grouping_semantic")), "grp_syn": _mean(_vals(fr, "grouping_synonym")),
-                    "grp_sem_txt": _mean_sd(_vals(fr, "grouping_semantic")),
-                    "valid": _mean(_vals(fr, "schema_valid_rate")),
-                    "latency": statistics.median(_vals(fr, "median_latency_s")) if _vals(fr, "median_latency_s") else None,
-                    "cost": _mean(_vals(fr, "cost_usd")), "halluc": _mean(_vals(fr, "hallucination_rate"))}
+            m = {"accuracy": _mean(_vals(fr, "accuracy")), "f1": _mean(_vals(fr, "f1")), "f1_txt": _mean_sd(_vals(fr, "f1")),
+                 "precision": _mean(_vals(fr, "precision")), "recall": _mean(_vals(fr, "recall")),
+                 "grp_acc": _mean(_vals(fr, "grouping_accuracy")),
+                 "valid": _mean(_vals(fr, "schema_valid_rate")),
+                 "latency": statistics.median(_vals(fr, "median_latency_s")) if _vals(fr, "median_latency_s") else None,
+                 "cost": _mean(_vals(fr, "cost_usd")), "halluc": _mean(_vals(fr, "hallucination_rate"))}
+            parts = [x for x in (m["f1"], m["grp_acc"]) if x is not None]
+            m["score"] = statistics.mean(parts) if parts else None
+            a[f] = m
+        scores = [a[f]["score"] for f in formats]
+        a["combined"] = {
+            "score": statistics.mean(scores) if scores and all(x is not None for x in scores) else None,
+            "valid": _mean(_vals(cr, "schema_valid_rate")),
+            "latency": statistics.median(_vals(cr, "median_latency_s")) if _vals(cr, "median_latency_s") else None,
+            "cost": _mean(_vals(cr, "cost_usd")),
+        }
         agg[cfg] = a
     return agg
 
 
-def select(agg: dict[str, dict], f: str) -> tuple[str | None, list[str], str]:
-    """Apply the decision rule to one format. Returns (selected config, eligible configs, note)."""
-    cands = {c: a[f] for c, a in agg.items() if c != "rule-baseline" and a[f]["f1"] is not None}
+def select(agg: dict[str, dict], key: str) -> tuple[str | None, list[str], str]:
+    """Apply the decision rule to one format ("tabular", "json") or to the combined score ("combined"):
+    the cheapest configuration whose score is within MARGIN of the best, with valid-JSON rate >= MIN_VALID
+    and median latency <= MAX_LATENCY. Returns (selected config, eligible configs, note)."""
+    cands = {c: a[key] for c, a in agg.items() if c != "rule-baseline" and a.get(key, {}).get("score") is not None}
     if not cands:
         return None, [], "no scored runs"
-    best = max(m["f1"] for m in cands.values())
-    grouped = [m["grp_sem"] for m in cands.values() if m.get("grp_sem") is not None]
-    best_grp = max(grouped) if grouped else None  # None: grouping not measured for this format
-
-    def eligible_cfg(m: dict) -> bool:
-        if m["f1"] < best - F1_MARGIN:
-            return False
-        if best_grp is not None and (m.get("grp_sem") is None or m["grp_sem"] < best_grp - GROUPING_MARGIN):
-            return False
-        return (m["valid"] or 0) >= MIN_VALID and (m["latency"] is None or m["latency"] <= MAX_LATENCY)
-
-    eligible = [c for c, m in cands.items() if eligible_cfg(m)]
+    best = max(m["score"] for m in cands.values())
+    eligible = [c for c, m in cands.items()
+                if m["score"] >= best - MARGIN and (m["valid"] or 0) >= MIN_VALID
+                and (m["latency"] is None or m["latency"] <= MAX_LATENCY)]
     if eligible:
         pick = min(eligible, key=lambda c: cands[c]["cost"] if cands[c]["cost"] is not None else float("inf"))
         return pick, eligible, "cheapest eligible"
-    if best_grp is not None:  # trade-off: best mean of detection F1 and semantic grouping recovery
-        pick = max(cands, key=lambda c: (cands[c]["f1"] + (cands[c].get("grp_sem") or 0)) / 2)
-        return pick, [], ("no configuration met every condition; best mean of detection F1 and semantic "
-                          "grouping chosen (report the trade-off)")
-    pick = max(cands, key=lambda c: cands[c]["f1"])
-    return pick, [], "no configuration met every condition; highest F1 chosen (report the trade-off)"
+    pick = max(cands, key=lambda c: cands[c]["score"])
+    return pick, [], "no configuration met every condition; highest score chosen (report the trade-off)"
 
 
 def summarize(rows: list[dict], datasets: list[str]) -> tuple[str, dict]:
@@ -274,32 +277,61 @@ def summarize(rows: list[dict], datasets: list[str]) -> tuple[str, dict]:
     lines = ["# FM selection results\n",
              f"Prompt version `{PROMPT_VERSION}` · datasets: {', '.join(datasets)} · generated {time.strftime('%Y-%m-%d %H:%M')}\n"]
     selected: dict = {}
+
+    # level 1: per dataset
+    ds_cols = [d for d in datasets if any(r.get("dataset") == d for r in rows)]
+    lines += ["## Per dataset (detection F1; grouping accuracy for openFDA)\n",
+              "| Configuration | " + " | ".join(d + ("*" if d in NEEDS_OUTSIDE_SOURCES else "") for d in ds_cols) + " |",
+              "|---|" + "---|" * len(ds_cols)]
+    for cfg in agg:
+        cells = []
+        for d in ds_cols:
+            dr = [r for r in rows if r["config"] == cfg and r.get("dataset") == d]
+            v = _mean(_vals(dr, "grouping_accuracy")) if grouping_only(d) else _mean(_vals(dr, "f1"))
+            cells.append(fmt(v))
+        lines.append(f"| {cfg} | " + " | ".join(cells) + " |")
+    if NEEDS_OUTSIDE_SOURCES & set(ds_cols):
+        lines.append("\n\\* Many errors in these datasets come from conflicting sources and can't be verified from "
+                     "the data alone; they lower every model's scores.\n")
+
+    # level 2: per format
     for f in formats:
         lines += [f"## {f.capitalize()} data\n",
-                  "| Configuration | F1 | Precision | Recall | Recall (syntactic) | Recall (semantic) | "
-                  "Grouping: semantic | Grouping: synonyms | Schema-valid | Hallucinated | Cost / dataset (USD) | "
-                  "Median latency (s) |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+                  "| Configuration | Accuracy | Precision | Recall | F1 | Grouping accuracy | Format score | "
+                  "Valid JSON | Hallucinated | Cost / dataset (USD) | Median latency (s) |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
         for cfg, a in agg.items():
             m = a[f]
-            lines.append(f"| {cfg} | {m['f1_txt']} | {fmt(m['precision'])} | {fmt(m['recall'])} | "
-                         f"{fmt(m['rec_syn'])} | {fmt(m['rec_sem'])} | {m['grp_sem_txt']} | {fmt(m['grp_syn'])} | "
-                         f"{fmt(m['valid'])} | "
-                         f"{fmt(m['halluc'])} | {fmt(m['cost'], 4)} | {fmt(m['latency'], 1)} |")
+            lines.append(f"| {cfg} | {fmt(m['accuracy'])} | {fmt(m['precision'])} | {fmt(m['recall'])} | {m['f1_txt']} | "
+                         f"{fmt(m['grp_acc'])} | {fmt(m['score'])} | {fmt(m['valid'])} | {fmt(m['halluc'])} | "
+                         f"{fmt(m['cost'], 4)} | {fmt(m['latency'], 1)} |")
         pick, eligible, note = select(agg, f)
-        lines += ["", f"Eligible: {', '.join(eligible) or 'none'}  ", f"**Selected for {f}: {pick or '–'}** ({note})", ""]
+        lines += ["", f"Best for {f} data: **{pick or '–'}** ({note}; eligible: {', '.join(eligible) or 'none'})", ""]
         if pick:
-            g = agg[pick][f].get("grp_sem")
             selected[f] = {"model": agg[pick]["model"], "knowledge": agg[pick]["knowledge"] == "docs",
-                           "f1": round(agg[pick][f]["f1"], 4),
-                           "grouping_semantic": round(g, 4) if g is not None else None, "config": pick}
+                           "score": round(agg[pick][f]["score"], 4), "config": pick}
+
+    # level 3: combined
+    lines += ["## Combined (tabular and JSON weighted equally)\n",
+              "| Configuration | " + " | ".join(f"{f.capitalize()} score" for f in formats) +
+              " | Combined | Valid JSON | Cost / dataset (USD) | Median latency (s) |",
+              "|---|" + "---|" * (len(formats) + 4)]
+    for cfg, a in agg.items():
+        c = a["combined"]
+        lines.append(f"| {cfg} | " + " | ".join(fmt(a[f]["score"]) for f in formats) +
+                     f" | {fmt(c['score'])} | {fmt(c['valid'])} | {fmt(c['cost'], 4)} | {fmt(c['latency'], 1)} |")
+    pick, eligible, note = select(agg, "combined")
+    lines += ["", f"Eligible: {', '.join(eligible) or 'none'}  ", f"**Selected FM: {pick or '–'}** ({note})", ""]
+    if pick:
+        selected["overall"] = {"model": agg[pick]["model"], "knowledge": agg[pick]["knowledge"] == "docs",
+                               "combined": round(agg[pick]["combined"]["score"], 4), "config": pick}
     lines += ["## Decision rule", "",
-              f"Applied to each format separately: the cheapest configuration whose detection F1 is within "
-              f"{F1_MARGIN} of the best on that format and whose semantic grouping recovery (synonyms, "
-              f"alternative forms, misplaced values; injected data and openFDA harmonised names) is within {GROUPING_MARGIN} of the best, with "
-              f"schema-valid rate >= {MIN_VALID} and median latency <= {MAX_LATENCY} s. Detection F1 and grouping "
-              f"come from different datasets (grouping is only measurable where the correct groups are known). "
-              f"Cost includes both detection and grouping calls."]
+              f"Fixed before running. Format score: tabular = mean detection F1; JSON = mean of detection F1 "
+              f"(Hospital-JSON) and grouping accuracy (openFDA). Combined = mean of the format scores. The selected "
+              f"FM is the cheapest configuration whose combined score is within {MARGIN} of the best, with valid-JSON "
+              f"rate >= {MIN_VALID} and median latency <= {MAX_LATENCY} s. Configurations that didn't run every "
+              f"format have no combined score. The best configuration per format is reported as well. Cost includes "
+              f"detection and grouping calls."]
     return "\n".join(lines) + "\n", selected
 
 

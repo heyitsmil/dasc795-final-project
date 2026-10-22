@@ -267,7 +267,8 @@ def list_models(provider: str, host: str = "http://localhost:11434") -> list[str
         return sorted(m.id for m in openai.OpenAI().models.list())
     if provider == "gemini":
         from google import genai
-        return sorted(m.name.removeprefix("models/") for m in genai.Client().models.list()
+        client = genai.Client()  # keep a reference: the list is paged lazily and needs an open client
+        return sorted(m.name.removeprefix("models/") for m in client.models.list()
                       if "generateContent" in (m.supported_actions or []))
     if provider == "ollama":
         import urllib.request

@@ -19,6 +19,8 @@ fmclean/            the tool
   records.py        common representation: records -> fields -> values (cell ids "<record>:<path>")
   loaders/          tabular (CSV/TSV/Excel), JSON, HTML, plain text
   profile.py        targeted evidence per field (shapes, rare values, placeholders, numeric summary, JSON types)
+  structure.py      structural statistics after Cocoon: types and units, patterns, typo variants, disguised
+                    missing values, dependencies within a record or JSON array element, duplicates (not yet sent to the FM)
   selectors.py      how an issue says which cells it affects; run over the full data
   fm/client.py      one interface + adapters: Anthropic, OpenAI, Gemini, Ollama; disk cache; call log
   fm/prompts.py     Stage A/B/C prompts (PROMPT_VERSION)       fm/schemas.py  output JSON schemas

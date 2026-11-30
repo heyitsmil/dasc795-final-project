@@ -15,13 +15,15 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v7"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v8"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
 #                            decline to group drug names); only the grouping prompt changed
 #                        v7: Stage B judges candidates found by structural statistics (after Cocoon) and may
 #                            add issues they missed; a dataset-level call judges dependencies and duplicates
+#                        v8: Stage B states the target, analysis-ready values (as Cocoon's type and
+#                            missing-value steps assume): numbers without units, missing values empty
 
 
 def _feedback(feedback: str | None) -> str:
@@ -96,6 +98,11 @@ Rules:
 - Every issue must cite evidence_ids copied exactly from the evidence (e.g. "12:age"). Never invent ids.
 - Respect the profile and any domain knowledge: an empty value is not an issue if the field may
   legitimately be empty, and documented codes are valid values, not problems.
+- The target is analysis-ready data: each value in the field's type, ready to compute with. Numbers carry
+  no unit or symbol inside the value (the unit belongs to the field's meaning: "12.0 oz" is 12 for a field of
+  ounces, "5%" is 0.05 for a field of fractions), and a missing value is empty, not a placeholder word
+  ("N/A", "unknown", "none", "-"). Values that deviate from this target are issues, unless domain knowledge
+  documents the unit, symbol or placeholder as the intended form.
 - Confidence is 0-1. Lower it when a value may be legitimate.
 - Returning no issues is a valid answer when the field is clean."""
 

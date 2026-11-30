@@ -23,6 +23,7 @@ PING_USER = 'Return {"ok": true, "echo": "pong"}.'
 PING_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["ok", "echo"],
                "properties": {"ok": {"type": "boolean"}, "echo": {"type": "string"}}}
 STAGE_SCHEMAS = {"semantic_profile": schemas.SEMANTIC_PROFILE, "issues": schemas.ISSUES,
+                 "issue_judgements": schemas.JUDGED_ISSUES,
                  "recommendation": schemas.RECOMMENDATION, "category_proposal": schemas.CATEGORY_PROPOSAL,
                  "category_mapping": schemas.CATEGORY_MAPPING, "explanation": schemas.EXPLANATION}
 

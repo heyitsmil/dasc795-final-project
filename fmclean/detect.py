@@ -1,8 +1,11 @@
 """Stages A and B plus verification: dataset in, verified issues out.
 
-  profile (Python) -> A: semantic profile (FM) -> B: issues per field (FM)
+  profile + structural statistics (Python) -> A: semantic profile (FM)
+  -> B: per field, the FM judges the candidates the statistics found and may add issues they missed
+  -> B-deps: the FM judges dependencies between fields and duplicate records (if the statistics found any)
   -> B-cross: relationships/duplicates (FM, only if A found relationships)
   -> verify (Python): selector runs on the full data, evidence ids must exist and match.
+Accepted candidates get their selector from Python (fmclean/candidates.py), not from the FM.
 """
 from __future__ import annotations
 
@@ -12,10 +15,12 @@ from typing import Any
 
 from fmclean.fm import prompts
 from fmclean.fm.client import FMClient, FMResult
-from fmclean.fm.schemas import ISSUES, SEMANTIC_PROFILE
+from fmclean.candidates import Candidate, dataset_candidates, field_candidates
+from fmclean.fm.schemas import ISSUES, JUDGED_ISSUES, SEMANTIC_PROFILE
 from fmclean.profile import as_text, overview, profile_field
 from fmclean.records import CellKey, Dataset, cell_id, parse_cell_id
 from fmclean.selectors import SelectorError, describe, run_selector
+from fmclean.structure import structural_profile
 
 BROAD_SHARE = 0.5  # selectors matching more than this share of a field are flagged for the analyst
 
@@ -137,6 +142,22 @@ def _issues_from(res: FMResult, source: str, prefix: str, default_field: str | N
     return out
 
 
+def _judged(res: FMResult, candidates: list[Candidate]) -> list[Issue]:
+    """Accepted candidates as issues, with the selector and evidence Python built for them."""
+    if not isinstance(res.data, dict):
+        return []
+    by_id = {c.id: c for c in candidates}
+    out = []
+    for j in res.data.get("judgements") or []:
+        c = by_id.get(str(j.get("candidate")))
+        if c is None or not j.get("is_issue"):
+            continue
+        out.append(Issue(id=c.id, issue_type=str(j.get("issue_type") or c.suggested_type), selector=dict(c.selector),
+                         explanation=str(j.get("explanation", "")), evidence_ids=list(c.evidence_ids),
+                         confidence=float(j.get("confidence") or 0), source="fm"))
+    return out
+
+
 def _sample_records(ds: Dataset, n: int = 15) -> list[dict]:
     out = []
     for rid in list(ds.records)[:n]:
@@ -169,16 +190,29 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
             relationships = [r for r in a.data.get("relationships", []) if isinstance(r, dict)]
 
     issues: list[Issue] = []
+    structure = structural_profile(ds)
     targets = fields or list(ds.fields)
     for n, f in enumerate(targets):
         if progress:
             progress(n, len(targets), f)
         rels = [r for r in relationships if f in (r.get("fields") or [])]
-        res = client.complete_json(prompts.SYSTEM_B, prompts.user_b(profile_field(ds, f), by_field.get(f), rels, ds.kind, knowledge,
-                                                                  feedback),
-                                   ISSUES, schema_name="issues", stage=f"B:{f}", run=run)
+        cands = field_candidates(ds, f, structure["fields"][f], f"B{n + 1}")
+        res = client.complete_json(prompts.SYSTEM_B,
+                                   prompts.user_b(profile_field(ds, f), by_field.get(f), rels, ds.kind, knowledge,
+                                                  feedback, [c.view() for c in cands]),
+                                   JUDGED_ISSUES, schema_name="issue_judgements", stage=f"B:{f}", run=run)
         calls.append(res)
-        issues += _issues_from(res, "fm", f"B{n + 1}", f)
+        issues += _judged(res, cands) + _issues_from(res, "fm", f"B{n + 1}", f)
+
+    deps = [] if fields else dataset_candidates(ds, structure)
+    if deps:
+        res = client.complete_json(prompts.SYSTEM_DEPENDENCIES,
+                                   prompts.user_dependencies([c.view() for c in deps],
+                                                             (semantic or {}).get("fields", []), ds.kind, knowledge,
+                                                             feedback),
+                                   JUDGED_ISSUES, schema_name="issue_judgements", stage="B:deps", run=run)
+        calls.append(res)
+        issues += _judged(res, deps)
 
     if relationships:
         res = client.complete_json(

@@ -190,6 +190,16 @@ def _edits(a: str, b: str) -> int:
     return prev[-1]
 
 
+def _different_quantity(a: str, b: str) -> bool:
+    """True when two values differ only in their numbers ('16.0 oz' vs '12.0 oz': a different value, not a
+    typo) or only in their unit ('12.0 oz.' vs '12.0 oz': reported as unit forms). A digit replaced by a letter
+    ('1xx35' vs '10035') still counts as a possible typo."""
+    if re.sub(r"\d", "", a) == re.sub(r"\d", "", b) and re.sub(r"\D", "", a) != re.sub(r"\D", "", b):
+        return True
+    ma, mb = _WITH_UNIT.match(a.strip()), _WITH_UNIT.match(b.strip())
+    return bool(unit_of(a) and unit_of(b) and ma.group(2) == mb.group(2))
+
+
 def variant_profile(ds: Dataset, f: str, min_ratio: float = 0.8, rare_max: int = 2, common_factor: int = 3,
                     max_common: int = 60, max_rare: int = 600, max_len: int = 80, n_results: int = 30) -> dict:
     """Rare values that are written almost like a common value (typos, one-letter changes, spelling variants),
@@ -207,6 +217,8 @@ def variant_profile(ds: Dataset, f: str, min_ratio: float = 0.8, rare_max: int =
         best, best_ratio = None, 0.0
         for c in common:
             if counts[c] < common_factor * counts[r] or abs(len(c) - len(r)) > max(2, len(c) // 4):
+                continue
+            if _different_quantity(r, c):
                 continue
             if len(c) <= 8:  # short values: one changed character, as similarity ratios are too coarse here
                 ratio = 1 - _edits(r, c) / len(c) if _edits(r, c) == 1 else 0.0
@@ -300,6 +312,31 @@ def _units(ds: Dataset, f: str) -> dict[tuple, tuple[CellKey, str]]:
     return out
 
 
+def dependency_groups(ds: Dataset, a: str, b: str, units: dict | None = None) -> dict[str, list[tuple[CellKey, str]]]:
+    """Value of A -> the (cell, value) of B in every record or array element that has both."""
+    units = units or {}
+    a_units = units.get(a) or _units(ds, a)
+    b_units = units.get(b) or _units(ds, b)
+    groups: dict[str, list[tuple[CellKey, str]]] = defaultdict(list)
+    for u, (_, av) in a_units.items():
+        if av and u in b_units and b_units[u][1]:
+            groups[av].append(b_units[u])
+    return groups
+
+
+def dependency_violations(ds: Dataset, a: str, b: str) -> list[CellKey]:
+    """Cells of B whose value differs from the majority value of B among units sharing their value of A."""
+    out = []
+    for g in dependency_groups(ds, a, b).values():
+        if len(g) < 2:
+            continue
+        counts = Counter(v for _, v in g)
+        majority, m = counts.most_common(1)[0]
+        if m < len(g) and m > len(g) / 2:  # no clear majority: nothing to call a violation
+            out += [k for k, v in g if v != majority]
+    return out
+
+
 def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int = 3, max_constant_share: float = 0.95,
                  n_violations: int = 10, n_results: int = 20) -> list[dict]:
     """Single-field dependencies 'A determines B' that almost hold, with the values that break them.
@@ -312,22 +349,16 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
     units = {f: _units(ds, f) for f in fields}
     results = []
     for a in fields:
-        a_units = units[a]
-        a_values = Counter(v for _, v in a_units.values() if v)
-        if not a_values or len(a_values) == len(a_units):
+        a_values = Counter(v for _, v in units[a].values() if v)
+        if not a_values or len(a_values) == len(units[a]):
             continue  # a field with no values or no repeated values determines nothing
         for b in fields:
             if b == a or scope_of(a) != scope_of(b):
                 continue
-            b_units = units[b]
-            b_values = Counter(v for _, v in b_units.values() if v)
+            b_values = Counter(v for _, v in units[b].values() if v)
             if not b_values or b_values.most_common(1)[0][1] / sum(b_values.values()) > max_constant_share:
                 continue  # B (almost) constant: trivially determined
-            groups: dict[str, list[tuple[CellKey, str]]] = defaultdict(list)
-            for u, (_, av) in a_units.items():
-                if av and u in b_units and b_units[u][1]:
-                    groups[av].append(b_units[u])
-            multi = {av: g for av, g in groups.items() if len(g) >= 2}
+            multi = {av: g for av, g in dependency_groups(ds, a, b, units).items() if len(g) >= 2}
             if len(multi) < min_groups:
                 continue
             support = sum(len(g) for g in multi.values())

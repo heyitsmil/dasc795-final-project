@@ -15,11 +15,13 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v6"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v7"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
 #                            decline to group drug names); only the grouping prompt changed
+#                        v7: Stage B judges candidates found by structural statistics (after Cocoon) and may
+#                            add issues they missed; a dataset-level call judges dependencies and duplicates
 
 
 def _feedback(feedback: str | None) -> str:
@@ -64,7 +66,7 @@ def user_a(dataset_name: str, kind: str, n_records: int, fields: list[dict], kno
 
 
 # ------------------------------------------------------------------ Stage B: issue detection
-SYSTEM_B = f"""You are a data-quality analyst. You receive the semantic profile of one field (what it
+SYSTEM_B_RULES = f"""You are a data-quality analyst. You receive the semantic profile of one field (what it
 means and what values to expect) and statistical evidence computed over ALL its values: value
 shapes with counts, most common and rare values, placeholder-like values, whitespace/case variants,
 numeric summary, and for JSON the type mix and key presence. Identify the data-quality issues in
@@ -84,6 +86,10 @@ Rules:
   * missing_key (JSON, non-array fields): records where the key is absent.
   * compare_fields: flags `field` where `field` OP `other_field` holds (in the same record/array item).
   * duplicate_records: records identical on `key_fields`.
+  * pattern_in: values written in one of the patterns in `values` (digits=9, upper-case=A, lower-case=a,
+    capitalised word=Aa, e.g. "9.9 A.").
+  * dependency_violation: values of `field` that differ from the usual value among records (or array items)
+    that share the same value of `other_field`.
   Fill unused selector properties with null, [] or false.
 - One issue per distinct problem. Make each selector precise: it should match the affected values
   and nothing else. Prefer value_in when the affected values are listed in the evidence.
@@ -93,19 +99,50 @@ Rules:
 - Confidence is 0-1. Lower it when a value may be legitimate.
 - Returning no issues is a valid answer when the field is clean."""
 
+SYSTEM_B = SYSTEM_B_RULES + """
+
+Candidates: statistics computed over ALL values single out groups of values (values that don't fit the
+field's type, each way of writing a unit, rare spellings close to a common value, possible placeholders for
+missing values, rare patterns, repeats in an identifier). Judge EVERY candidate, in a judgement with its id:
+- is_issue: true only if the candidate's values are a data-quality problem for this field, given its
+  meaning, its expected format and any domain knowledge. Statistics only say the values are unusual: a rare
+  value can be correct, and one unit or pattern can be the expected one while the others are not.
+- issue_type: the type that fits (null when is_issue is false); explanation: one or two sentences.
+The selector of an accepted candidate is built for you from its values. In `issues`, report only problems
+that no candidate covers, with selectors and evidence as described above; leave it empty otherwise."""
+
+SYSTEM_DEPENDENCIES = f"""You are a data-quality analyst. Statistics computed over ALL records found candidate
+problems that involve whole records or several fields: dependencies ("A determines B": records that share a
+value of A almost always share one value of B) with the values that break them, and groups of identical
+records. Judge EVERY candidate, in a judgement with its id:
+- is_issue: true only if the candidate is a real data-quality problem. For a dependency, that means A really
+  determines B given what the fields mean (e.g. a postal code determines its city), so the values that break
+  it are errors; false if the dependency is a coincidence of this data (e.g. two unrelated fields).
+  For identical records, true only if they are duplicates of one entity rather than legitimate repeats.
+- issue_type: one of {", ".join(ISSUE_TYPES)} (null when is_issue is false); explanation: one or two sentences.
+Respect any domain knowledge. Leave `issues` empty."""
+
+
+def user_dependencies(candidates: list[dict], semantic_fields: list[dict], kind: str, knowledge: str | None = None,
+                      feedback: str | None = None) -> str:
+    fields = [{k: f.get(k) for k in ("field", "meaning", "semantic_type")} for f in semantic_fields]
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}\n\nWhat the fields mean:\n{_j(fields)}\n\n"
+            f"Candidates found by statistics:\n{_j(candidates)}")
+
 
 def user_b(field_profile: dict, semantic: dict | None, relationships: list[dict], kind: str,
-           knowledge: str | None = None, feedback: str | None = None) -> str:
+           knowledge: str | None = None, feedback: str | None = None, candidates: list[dict] | None = None) -> str:
     parts = [_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}"]
     if semantic:
         parts.append(f"Semantic profile of this field:\n{_j(semantic)}")
     if relationships:
         parts.append(f"Relationships involving this field:\n{_j(relationships)}")
     parts.append(f"Evidence:\n{_j(field_profile)}")
+    parts.append(f"Candidates found by statistics (judge every one):\n{_j(candidates or [])}")
     return "\n\n".join(parts)
 
 
-SYSTEM_B_CROSS = SYSTEM_B + """
+SYSTEM_B_CROSS = SYSTEM_B_RULES + """
 
 This call is about RELATIONSHIPS BETWEEN FIELDS and DUPLICATE RECORDS only. Single-field problems
 were already handled; report only cross_field_violation and duplicate_record issues."""

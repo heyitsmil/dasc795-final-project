@@ -324,17 +324,22 @@ def dependency_groups(ds: Dataset, a: str, b: str, units: dict | None = None) ->
     return groups
 
 
-def dependency_violations(ds: Dataset, a: str, b: str) -> list[CellKey]:
-    """Cells of B whose value differs from the majority value of B among units sharing their value of A."""
-    out = []
+def dependency_majorities(ds: Dataset, a: str, b: str) -> dict[CellKey, str]:
+    """Each cell of B that breaks 'A determines B' -> the value of B that most units sharing its value of A
+    have. Only groups with a clear majority (more than half) count: without one, nothing is a violation."""
+    out = {}
     for g in dependency_groups(ds, a, b).values():
         if len(g) < 2:
             continue
-        counts = Counter(v for _, v in g)
-        majority, m = counts.most_common(1)[0]
-        if m < len(g) and m > len(g) / 2:  # no clear majority: nothing to call a violation
-            out += [k for k, v in g if v != majority]
+        majority, m = Counter(v for _, v in g).most_common(1)[0]
+        if len(g) / 2 < m < len(g):
+            out.update({k: majority for k, v in g if v != majority})
     return out
+
+
+def dependency_violations(ds: Dataset, a: str, b: str) -> list[CellKey]:
+    """Cells of B whose value differs from the majority value of B among units sharing their value of A."""
+    return list(dependency_majorities(ds, a, b))
 
 
 def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int = 3, max_constant_share: float = 0.95,

@@ -100,3 +100,16 @@ def test_judged_schema_is_strict():
                 strict(v)
     strict(JUDGED_ISSUES)
     json.dumps(JUDGED_ISSUES)
+
+
+def test_majority_fix_for_dependency_violations(beers):
+    from fmclean.detect import Issue
+    from fmclean.recommend import recommend
+    sel = {"kind": "dependency_violation", "field": "city", "other_field": "brewery_id", "pattern": None, "values": [],
+           "min": None, "max": None, "op": None, "key_fields": [], "include_empty": False}
+    issue = Issue("D1", "cross_field_violation", sel, "", ["6:city"], 0.9, "fm")
+    verify(beers, issue)
+    rec = recommend(beers, issue, client=None)  # no model needed
+    assert rec.call is None and rec.action.op == "map_values"
+    assert rec.action.mapping == [{"from": "Gary IN", "to": "Gary"}]
+    assert rec.preview == [{"id": "6:city", "before": "Gary IN", "after": "Gary", "changed": True}]

@@ -24,13 +24,15 @@ from fmclean.fm.fake import FakeClient
 
 CHARS_PER_TOKEN = 3.5  # compact JSON is token-dense; errs on the high side
 # Output tokens per call by stage, including reasoning tokens. Deliberately generous.
-DEFAULT_OUTPUT = {"A": 3000, "B": 1500, "B:cross": 1500, "S1": 2500, "S2": 4000}
+DEFAULT_OUTPUT = {"A": 3000, "B": 1500, "B:cross": 1500, "B:deps": 1500, "S1": 2500, "S2": 4000}
 LOG = ROOT / "logs" / "fm_calls.jsonl"
 
 
 def stage_kind(stage: str) -> str:
     if stage.startswith("B:cross"):
         return "B:cross"
+    if stage.startswith("B:deps"):
+        return "B:deps"
     return re.split(r"[:]", stage, maxsplit=1)[0] or "?"
 
 

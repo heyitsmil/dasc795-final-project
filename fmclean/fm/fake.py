@@ -1,8 +1,9 @@
 """A deterministic stand-in for a real FM, so the whole pipeline can be tested offline for free.
 
-It answers Stage A with a minimal profile, Stage B with the rule baseline's findings for the
-field (plus, with params {"hallucinate": true}, one issue citing an id that does not exist),
-and Stage C with a safe recommendation.
+It answers Stage A with a minimal profile, Stage B by accepting the statistical candidates of the usual kinds
+(not rare patterns, and not the most common way of writing a unit) plus the rule baseline's findings that no
+accepted candidate covers (and, with params {"hallucinate": true}, one issue citing an id that does not exist),
+the dependency call by accepting every candidate, and Stage C with a safe recommendation.
 """
 from __future__ import annotations
 
@@ -31,6 +32,36 @@ class FakeClient(FMClient):
                 return cand
         return value.strip().title()
 
+    def _judge(self, user: str) -> dict:
+        from fmclean.baseline import detect_rules
+        marker = "Candidates found by statistics (judge every one):\n" if "Evidence:" in user else "Candidates found by statistics:\n"
+        cands = json.loads(user.rsplit(marker, 1)[1]) if marker in user else []
+        units = [c for c in cands if c["kind"] == "unit"]
+        main_unit = max(units, key=lambda c: c["n_values_affected"])["candidate"] if units else None
+        judgements, accepted = [], set()
+        for c in cands:
+            ok = c["kind"] not in ("pattern",) and c["candidate"] != main_unit
+            judgements.append({"candidate": c["candidate"], "is_issue": ok, "issue_type": None,
+                               "explanation": "Offline demo judgement by candidate kind.", "confidence": 0.7 if ok else 0.3})
+            if ok:
+                accepted.update(v for v in c.get("values", []) if not v.startswith("... "))
+        issues = []
+        if "Evidence:" in user:
+            m = re.search(r'"field":\s*"([^"]+)"', user.split("Evidence:", 1)[1])
+            f = m.group(1) if m else ""
+            res = detect_rules(self.dataset) if self.dataset is not None else None
+            for i in (res.issues if res else []):
+                covered = i.selector.get("kind") == "value_in" and set(i.selector.get("values") or []) <= accepted
+                if i.field == f and i.status == "verified" and not covered:
+                    issues.append({"issue_type": i.issue_type, "selector": i.selector, "explanation": i.explanation,
+                                   "evidence_ids": i.evidence_ids, "confidence": 0.8})
+            if self.spec.params.get("hallucinate"):
+                issues.append({"issue_type": "other", "selector": {**(issues[0]["selector"] if issues else {
+                    "kind": "non_numeric", "field": f, "pattern": None, "values": [], "min": None, "max": None,
+                    "other_field": None, "op": None, "key_fields": [], "include_empty": False})},
+                    "explanation": "made up", "evidence_ids": ["no-such-record:" + f], "confidence": 0.5})
+        return {"judgements": judgements, "issues": issues}
+
     def _call(self, system, user, schema, schema_name):
         from fmclean.baseline import detect_rules
         if schema_name == "ping":
@@ -43,6 +74,8 @@ class FakeClient(FMClient):
                 {"field": f["field"], "meaning": f["label"], "semantic_type": "unknown", "expected_format": None,
                  "allowed_values": [], "plausible_min": None, "plausible_max": None, "can_be_empty": True,
                  "notes": None} for f in fields]}
+        elif schema_name == "issue_judgements":
+            out = self._judge(user)
         elif schema_name == "issues":
             m = re.search(r'"field":\s*"([^"]+)"', user.split("Evidence:", 1)[1])
             f = m.group(1) if m else ""

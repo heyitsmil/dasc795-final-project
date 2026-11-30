@@ -135,7 +135,10 @@ def test_fake_pipeline_end_to_end(pets, tmp_path):
     assert res.verified and any("hallucinated" in (i.drop_reason or "") for i in res.dropped)
     assert (tmp_path / "log.jsonl").read_text().count("\n") == len(res.calls)
     rules = detect_rules(pets)
-    assert set(res.flagged_cells()) == set(rules.flagged_cells())
+    # v7: everything the rules find, plus what the structural candidates add ("5ish" is not a number; row 5
+    # repeats row 1)
+    assert set(rules.flagged_cells()) <= set(res.flagged_cells())
+    assert set(res.flagged_cells()) - set(rules.flagged_cells()) == {("2", "age"), ("5", "*")}
 
 
 def test_knowledge_reaches_every_stage():

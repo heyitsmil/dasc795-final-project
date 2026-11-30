@@ -117,6 +117,31 @@ ISSUES = {
     },
 }
 
+# v7: Stage B judges the candidates Python found (fmclean/candidates.py) and may add issues they missed.
+JUDGED_ISSUES = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["judgements", "issues"],
+    "properties": {
+        "judgements": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["candidate", "is_issue", "issue_type", "explanation", "confidence"],
+                "properties": {
+                    "candidate": {"type": "string"},
+                    "is_issue": {"type": "boolean"},
+                    "issue_type": _nullable_enum(ISSUE_TYPES),
+                    "explanation": {"type": "string"},
+                    "confidence": {"type": "number"},
+                },
+            },
+        },
+        "issues": ISSUES["properties"]["issues"],
+    },
+}
+
 ACTION_OPS = ["map_values", "regex_replace", "trim_whitespace", "change_case", "set_null", "extract_number",
               "flag_only", "drop_records"]
 

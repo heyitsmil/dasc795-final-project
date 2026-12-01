@@ -170,3 +170,10 @@ from the run: real errors, what the FM found and recommended, and whether the re
    default model for each format. Responses are cached, so re-running is free.
 
 The rule baseline (`rule-baseline` row) is included automatically for comparison.
+
+## Licence
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `LICENSE`): code, prompts, evaluation
+scripts, results, documentation and the synthetic data. Third-party data keep their own terms: the Raha
+benchmark (Apache-2.0), openFDA reports (open.fda.gov/license) and the pet names dataset (its README);
+see `docs/data_sources.md` for citations.

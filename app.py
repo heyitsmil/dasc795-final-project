@@ -322,7 +322,7 @@ ds = ss.ds
 if "result" not in ss:
     st.subheader(ds.name)
     st.dataframe(data_table(ds, 200), width="stretch", height=320, hide_index=True)
-    if st.button("Find issues", type="primary"):
+    if st.button("Find issues", type="primary") or ss.pop("auto_analyse", False):
         client = make_client(ss.spec)
         if ss.spec.provider == "fake":
             client.dataset = ds
@@ -348,7 +348,7 @@ if "result" not in ss:
             status.update(label="Done", state="complete", expanded=False)
         ss.result, ss.recs, ss.decisions, ss.why, ss.editing = res, recs, {}, {}, set()
         ss.result_knowledge = knowledge
-        ss.recs_feedback_n = len(ss.feedback)
+        ss.recs_feedback_n = ss.result_feedback_n = len(ss.feedback)
         st.rerun()
     st.stop()
 
@@ -360,6 +360,20 @@ if (ss.get("knowledge_text") or None) != ss.get("result_knowledge"):
     if kc2.button("Analyse again"):
         reset_review(); st.rerun()
 reviewed = sum(1 for i in issues if i.id in ss.decisions)
+since_analysis = [e for e in ss.feedback.entries[ss.get("result_feedback_n", 0):] if e.kind != "accepted"]
+if since_analysis:
+    rc1, rc2 = st.columns([4, 1])
+    unapplied = sum(1 for i in issues if i.id in ss.decisions and i.id not in ss.get("applied", set()))
+    rc1.caption(f"{len(since_analysis)} comment(s), correction(s) or rejection(s) since this analysis. Analyse again "
+                "so the field profile and issue detection use them too. Your feedback and applied changes are kept"
+                + (f"; your {unapplied} decision(s) not yet applied are cleared (apply them first to keep them)."
+                   if unapplied else "."))
+    if rc2.button("Analyse again with my feedback", key="reanalyse"):
+        log_event({"decision": "reanalysed", "feedback_items": len(ss.feedback),
+                   "new_feedback_items": len(since_analysis)})
+        reset_review()
+        ss.auto_analyse = True
+        st.rerun()
 
 # ---------------------------------------------------------------------------------- summary
 c1, c2, c3, c4 = st.columns(4)

@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v13"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v14"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -39,6 +39,8 @@ PROMPT_VERSION = "v13"  # v2: domain knowledge in every stage; v3: neutral examp
 #                            examples the B and C prompts are identical to v12); new prompts for format
 #                            standardisers (F, after CleanAgent) and one-shot JSON structure repair (R, after
 #                            Mondal et al.)
+#                        v14: the analyst's feedback also goes to Stage A (semantic profile) and B:cross; without
+#                            feedback every prompt is identical to v13
 
 
 def _feedback(feedback: str | None) -> str:
@@ -93,8 +95,9 @@ If domain knowledge is supplied, base meanings, codes and allowed values on it.
 Use the exact field identifiers given."""
 
 
-def user_a(dataset_name: str, kind: str, n_records: int, fields: list[dict], knowledge: str | None = None) -> str:
-    return (_knowledge(knowledge) + f"Dataset: {dataset_name}\nFormat: {kind}\nRecords: {n_records}\n\n"
+def user_a(dataset_name: str, kind: str, n_records: int, fields: list[dict], knowledge: str | None = None,
+           feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Dataset: {dataset_name}\nFormat: {kind}\nRecords: {n_records}\n\n"
             f"Fields (with counts, most common values, and value shapes where digits=9 and letters=a):\n{_j(fields)}")
 
 
@@ -198,8 +201,8 @@ were already handled; report only cross_field_violation and duplicate_record iss
 
 
 def user_b_cross(relationships: list[dict], field_list: list[str], samples: list[dict], kind: str,
-                 knowledge: str | None = None) -> str:
-    return (_knowledge(knowledge) + f"Format: {kind}\nFields: {_j(field_list)}\n\nExpected relationships:\n{_j(relationships)}\n\n"
+                 knowledge: str | None = None, feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}\nFields: {_j(field_list)}\n\nExpected relationships:\n{_j(relationships)}\n\n"
             f"Sample records (cell ids are '<record_id>:<path>'):\n{_j(samples)}")
 
 

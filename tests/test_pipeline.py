@@ -219,3 +219,40 @@ def test_grouping_correct_penalises_merging_and_unknown():
     merged = {c: "a" for c in truth}  # different drugs in one category: only the majority group counts
     assert grouping_correct(merged, truth, "U")[0] == 2
     assert grouping_correct({c: "U" for c in truth}, truth, "U")[0] == 0
+
+
+def test_a_fix_that_empties_real_values_is_not_offered():
+    from fmclean.actions import Action, preview
+    from fmclean.recommend import emptied_values
+    from fmclean.records import Dataset
+    ds = Dataset(name="d", kind="tabular", records={"1": {}, "2": {}, "3": {}},
+                 cells={("1", "n"): "296,307", ("2", "n"): "N/A", ("3", "n"): "4,425"})
+    cells = list(ds.cells)
+    broken = Action(op="regex_replace", pattern=r"^.*$", replacement="")  # matches the whole value
+    assert emptied_values(preview(ds, cells, broken), broken) == ["296,307", "4,425"]
+    good = Action(op="regex_replace", pattern=",", replacement="")
+    assert emptied_values(preview(ds, cells, good), good) == []
+    assert emptied_values(preview(ds, cells, Action(op="set_null")), Action(op="set_null")) == []
+    meant = Action(op="map_values", mapping=[{"from": "296,307", "to": None}])
+    assert emptied_values(preview(ds, cells, meant), meant) == []  # an explicit mapping to empty is intended
+    placeholder = Action(op="extract_number")  # 'N/A' has no number: emptying a placeholder is fine
+    assert emptied_values(preview(ds, [("2", "n")], placeholder), placeholder) == []
+
+
+def test_recommend_drops_a_fix_that_empties_values(tmp_path):
+    import json
+    from fmclean.detect import Issue
+    from fmclean.fm.client import FMClient, ModelSpec
+    from fmclean.recommend import recommend
+    from fmclean.records import Dataset
+
+    class Broken(FMClient):
+        def _call(self, system, user, schema, schema_name):
+            return {"text": json.dumps({"op": "regex_replace", "mapping": [], "pattern": "^[0-9,]+$", "replacement": "",
+                                        "case": None, "explanation": "remove separators", "risk": "low"})}
+
+    ds = Dataset(name="d", kind="tabular", records={"1": {}}, cells={("1", "n"): "296,307"})
+    issue = Issue("B1-C1", "format_inconsistency", {"kind": "value_in", "field": "n", "values": ["296,307"]}, "",
+                  ["1:n"], 0.9, "fm", status="verified", cells=[("1", "n")])
+    rec = recommend(ds, issue, Broken(ModelSpec("b", "anthropic", "b"), cache_dir=tmp_path, log_path=tmp_path / "l"))
+    assert rec.action is None and "would empty 1 value" in rec.error and "296,307" in rec.error

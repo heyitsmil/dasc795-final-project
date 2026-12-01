@@ -49,13 +49,16 @@ def majority_fix(ds: Dataset, issue: Issue) -> Recommendation:
 
 def recommend(ds: Dataset, issue: Issue, client: FMClient, semantic_field: dict | None = None,
               run: int = 0, max_values: int = 60, knowledge: str | None = None,
-              feedback: str | None = None) -> Recommendation:
+              feedback: str | None = None, examples=None, k_examples: int = 8) -> Recommendation:
+    """examples: optional few-shot demonstrations (fmclean.examples.Examples) for the issue's field."""
     if issue.selector.get("kind") == "dependency_violation":
         return majority_fix(ds, issue)
     counts = Counter(as_text(ds.cells.get(k)) if k[1] != RECORD_PATH else f"record {k[0]}" for k in issue.cells)
     affected = [{"value": v, "count": c} for v, c in counts.most_common(max_values)]
     res = client.complete_json(prompts.SYSTEM_C, prompts.user_c(_issue_view(issue), semantic_field, affected,
-                                                                len(issue.cells), knowledge, feedback),
+                                                                len(issue.cells), knowledge, feedback,
+                                                                examples.for_field(issue.field, k_examples)
+                                                                if examples and issue.field else None),
                                RECOMMENDATION, schema_name="recommendation", stage=f"C:{issue.id}", run=run)
     if not isinstance(res.data, dict) or "op" not in res.data:
         return Recommendation(issue.id, None, "", "", [], res, error=res.error or "no valid recommendation")

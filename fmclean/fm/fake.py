@@ -3,7 +3,9 @@
 It answers Stage A with a minimal profile, Stage B by accepting the statistical candidates of the usual kinds
 (not rare patterns, and not the most common way of writing a unit) plus the rule baseline's findings that no
 accepted candidate covers (and, with params {"hallucinate": true}, one issue citing an id that does not exist),
-the dependency call by accepting every candidate, and Stage C with a safe recommendation.
+the dependency call by accepting every candidate, and Stage C with a safe recommendation. Format standardisers:
+the first standardiser that reads most example values of a field. JSON repair: a few regex fixes (quotes,
+literals, trailing and missing commas, unclosed brackets), so the offline demo can repair simple files.
 """
 from __future__ import annotations
 
@@ -62,6 +64,66 @@ class FakeClient(FMClient):
                     "explanation": "made up", "evidence_ids": ["no-such-record:" + f], "confidence": 0.5})
         return {"judgements": judgements, "issues": issues}
 
+    @staticmethod
+    def _format_plan(user: str) -> dict:
+        from fmclean.formats import STANDARDIZERS, convert, infer_date_order
+        views = json.loads(user.rsplit("then rare ones):\n", 1)[1])
+        out = []
+        for v in views:
+            ex = [e for e in v["examples"] if e]
+            pick = None
+            for kind in ("boolean", "date", "time", "email", "url", "number", "phone"):
+                if kind == "boolean" and not any(re.search("[a-z]", e, re.I) for e in ex):
+                    continue
+                target = STANDARDIZERS[kind]["targets"][0]
+                opts = {"date_order": v.get("date_order_shown_by_values") or "MDY", "decimal_mark": "."}
+                conv = [convert(e, kind, target, opts) for e in ex]
+                if ex and sum(c is not None for c in conv) >= 0.8 * len(ex) and any(c not in (None, e) for c, e in zip(conv, ex)):
+                    pick = (kind, target, opts)
+                    break
+            kind, target, opts = pick or (None, None, {})
+            out.append({"field": v["field"], "standardizer": kind, "target": target,
+                        "date_order": (opts.get("date_order") or infer_date_order(ex) or "MDY") if kind == "date" else None,
+                        "country_code": None, "decimal_mark": "." if kind == "number" else None,
+                        "reason": "offline demo: most example values can be read by this standardiser" if kind
+                        else "offline demo: no standardiser reads these values"})
+        return {"fields": out}
+
+    @staticmethod
+    def _repair(user: str) -> dict:
+        part = user.split("<part>\n", 1)[1].rsplit("\n</part>", 1)[0]
+        fixed, changes = part, []
+
+        def sub(pattern, repl, what, flags=0):
+            nonlocal fixed
+            new = re.sub(pattern, repl, fixed, flags=flags)
+            if new != fixed:
+                changes.append(what)
+                fixed = new
+
+        sub(r"\b(True|False|None|undefined|NaN)\b(?=\s*[,}\]\n])",
+            lambda m: {"True": "true", "False": "false"}.get(m.group(1), "null"), "literals to JSON")
+        sub(r"'([^'\\\n]*)'", r'"\1"', "single quotes to double quotes")
+        sub(r'([{,]\s*)([A-Za-z_][\w\-]*)\s*:', r'\1"\2":', "quoted keys")
+        sub(r",(\s*[}\]])", r"\1", "removed trailing commas")
+        sub(r'("|\d|true|false|null|[}\]])(\s*\n\s*)(["{\[])', r"\1,\2\3", "added missing commas")
+        stack = []
+        in_str = esc = False
+        for ch in fixed:
+            if in_str:
+                esc, in_str = (False, in_str) if esc else (ch == "\\", ch != '"')
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch in "{[":
+                stack.append("}" if ch == "{" else "]")
+            elif ch in "}]" and stack:
+                stack.pop()
+        if stack and "whole file" in user:
+            fixed = fixed.rstrip() + "".join(reversed(stack)) + ("\n" if part.endswith("\n") else "")
+            changes.append("closed unclosed brackets")
+        return {"repaired": fixed, "changes": changes or ["no change found (offline demo)"]}
+
     def _call(self, system, user, schema, schema_name):
         from fmclean.baseline import detect_rules
         if schema_name == "ping":
@@ -74,6 +136,10 @@ class FakeClient(FMClient):
                 {"field": f["field"], "meaning": f["label"], "semantic_type": "unknown", "expected_format": None,
                  "allowed_values": [], "plausible_min": None, "plausible_max": None, "can_be_empty": True,
                  "notes": None} for f in fields]}
+        elif schema_name == "format_plan":
+            out = self._format_plan(user)
+        elif schema_name == "json_repair":
+            out = self._repair(user)
         elif schema_name == "issue_judgements":
             out = self._judge(user)
         elif schema_name == "issues":

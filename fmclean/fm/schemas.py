@@ -219,3 +219,39 @@ CATEGORY_MAPPING = {
         }
     },
 }
+
+# ------------------------------------------------------------------ format standardisers (after CleanAgent)
+STANDARDIZER_NAMES = ["date", "time", "phone", "email", "url", "number", "boolean"]
+
+FORMAT_PLAN = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["fields"],
+    "properties": {
+        "fields": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["field", "standardizer", "target", "date_order", "country_code", "decimal_mark", "reason"],
+                "properties": {
+                    "field": {"type": "string"},
+                    "standardizer": _nullable_enum(STANDARDIZER_NAMES),
+                    "target": _nullable("string"),
+                    "date_order": _nullable_enum(["MDY", "DMY", "YMD"]),
+                    "country_code": _nullable("string"),
+                    "decimal_mark": _nullable_enum([".", ","]),
+                    "reason": {"type": "string"},
+                },
+            },
+        }
+    },
+}
+
+# ------------------------------------------------------------------ JSON structure repair (after Mondal et al.)
+JSON_REPAIR = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["repaired", "changes"],
+    "properties": {"repaired": {"type": "string"}, "changes": {"type": "array", "items": {"type": "string"}}},
+}

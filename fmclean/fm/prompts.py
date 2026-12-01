@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v9"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v10"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -26,6 +26,9 @@ PROMPT_VERSION = "v9"  # v2: domain knowledge in every stage; v3: neutral exampl
 #                            missing-value steps assume): numbers without units, missing values empty
 #                        v9: Stage A's expected format is that target too, not the forms it sees; Stage B
 #                            also gets dependency candidates for empty values the other records can fill
+#                        v10: the target is the field's own consistent convention (v9's analysis-ready target
+#                            flagged conventions that benchmarks keep, e.g. "98%", "empty", lower-case codes);
+#                            analysis-ready form only where a field mixes forms
 
 
 def _feedback(feedback: str | None) -> str:
@@ -54,9 +57,10 @@ From field names, labels, statistics and example values, infer what the dataset 
 each field means. Your profile will be used as the expectations against which values are checked.
 
 For every field give: its meaning, a semantic type (e.g. "postal code", "currency amount",
-"product category", "ISO date"), the expected format of a clean, analysis-ready value (not every form
-you see: a plain number when the unit is part of the field's meaning, e.g. 12 for a field of ounces, and
-an empty value rather than a placeholder for missing), the allowed values if the
+"product category", "ISO date"), the expected format of a clean value: the convention most of the
+field's values follow (its usual unit, symbol, case, abbreviation or word for missing); where the field
+mixes several forms of the same thing, the analysis-ready form instead (a plain number when the unit is
+part of the field's meaning, e.g. 12 for a field of ounces; an empty value for missing), the allowed values if the
 field is categorical (empty list otherwise), a plausible numeric range if numeric (null otherwise),
 and whether an empty value is legitimate. Labels may be survey questions or coded API names:
 use them. If a field holds codes, say what the codes mean when you know; say "unknown" otherwise.
@@ -102,11 +106,16 @@ Rules:
 - Every issue must cite evidence_ids copied exactly from the evidence (e.g. "12:age"). Never invent ids.
 - Respect the profile and any domain knowledge: an empty value is not an issue if the field may
   legitimately be empty, and documented codes are valid values, not problems.
-- The target is analysis-ready data: each value in the field's type, ready to compute with. Numbers carry
-  no unit or symbol inside the value (the unit belongs to the field's meaning: "12.0 oz" is 12 for a field of
-  ounces, "5%" is 0.05 for a field of fractions), and a missing value is empty, not a placeholder word
-  ("N/A", "unknown", "none", "-"). Values that deviate from this target are issues, unless domain knowledge
-  documents the unit, symbol or placeholder as the intended form.
+- The target is consistency with the field's own convention. A form that most values of the field use
+  consistently is the convention, not an issue (e.g. every score written "98%", every missing address
+  written "empty", every state code in lower case). Flag the values that break it.
+- Where a field mixes several forms of the same quantity (different units or spellings of a unit, numbers
+  with and without units or symbols), the target is the analysis-ready form: a plain number in the field's
+  unit ("12.0 oz", "12 ounce" and "12" are all 12 for a field of ounces), so every value with a unit or
+  symbol is an issue.
+- A placeholder for missing ("N/A", "unknown", "-") is an issue when it is mixed into a field of numbers or
+  dates, or when several placeholders, or placeholders and empty values, stand for the same thing; the
+  target is then an empty value. Domain knowledge overrides all of this when it documents the intended form.
 - Confidence is 0-1. Lower it when a value may be legitimate.
 - Returning no issues is a valid answer when the field is clean."""
 

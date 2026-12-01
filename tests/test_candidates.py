@@ -31,7 +31,7 @@ def kinds(cands):
 
 
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v9"
+    assert PROMPT_VERSION == "v10"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 

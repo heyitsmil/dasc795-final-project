@@ -99,3 +99,18 @@ def test_decisions_become_few_shot_examples(at):
     rec = at.session_state["recs"][acc[0][len("acc-"):]]
     if rec.action and rec.action.op not in ("flag_only", "drop_records"):
         assert len(at.session_state["examples"]) > 0
+
+
+def test_comment_then_analyse_again_with_feedback(at, tmp_path):
+    _button(at, "Find issues").click().run()
+    assert not at.exception and at.session_state["result_feedback_n"] == 0
+    assert not any(b.key == "reanalyse" for b in at.button)  # nothing new to use yet
+    form_text = next(t for t in at.text_area if t.label == "Tell the model something")
+    form_text.input("Weight is always in kilograms")
+    next(b for b in at.button if b.label == "Add").click().run()
+    assert len(at.session_state["feedback"]) == 1
+    at.button(key="reanalyse").click().run()
+    assert not at.exception and "result" in at.session_state  # detection ran again by itself
+    assert at.session_state["result_feedback_n"] == 1 and len(at.session_state["feedback"]) == 1
+    log = [json.loads(line) for line in (tmp_path / "decisions.jsonl").read_text().splitlines()]
+    assert [e["decision"] for e in log][-1] == "reanalysed"

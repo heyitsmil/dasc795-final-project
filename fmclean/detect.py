@@ -181,9 +181,10 @@ def _sample_records(ds: Dataset, n: int = 15) -> list[dict]:
     return out
 
 
-def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str | None = None) -> FMResult:
+def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str | None = None,
+                     feedback: str | None = None) -> FMResult:
     return client.complete_json(prompts.SYSTEM_A,
-                                prompts.user_a(ds.name, ds.kind, len(ds.records), overview(ds), knowledge),
+                                prompts.user_a(ds.name, ds.kind, len(ds.records), overview(ds), knowledge, feedback),
                                 SEMANTIC_PROFILE, schema_name="semantic_profile", stage="A", run=run)
 
 
@@ -201,7 +202,7 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
     relationships: list[dict] = []
     by_field: dict[str, dict] = {}
     if use_semantic:
-        a = semantic_profile(ds, client, run, knowledge)
+        a = semantic_profile(ds, client, run, knowledge, feedback)
         calls.append(a)
         if isinstance(a.data, dict):
             semantic = a.data
@@ -237,7 +238,7 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
     if relationships:
         res = client.complete_json(
             prompts.SYSTEM_B_CROSS,
-            prompts.user_b_cross(relationships, list(ds.fields), _sample_records(ds), ds.kind, knowledge),
+            prompts.user_b_cross(relationships, list(ds.fields), _sample_records(ds), ds.kind, knowledge, feedback),
             ISSUES, schema_name="issues", stage="B:cross", run=run)
         calls.append(res)
         issues += [i for i in _issues_from(res, "fm", "X", None)

@@ -37,6 +37,7 @@ eval/
   datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
   score.py          gold (labels / injected / benchmark dirty-vs-clean) + cell-level precision / recall / F1
   run_selection.py  FM comparison + decision rule             check_sheet.py 'check what is flagged' sheets (precision)
+  decisions.py      recommendation usefulness from logs/decisions.jsonl (accept/modify/reject, before vs after feedback)
   check_models.py   one tiny request per candidate model      estimate.py       pre-run token/cost estimate
   few_shot.py       demonstrations for --few-shot K: benchmark records outside dev and test ("rest" split)
   grouping.py       scoring of category grouping (injected data; openFDA harmonised names) by variant type

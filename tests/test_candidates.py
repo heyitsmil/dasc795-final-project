@@ -31,7 +31,7 @@ def kinds(cands):
 
 
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v11"
+    assert PROMPT_VERSION == "v12"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 
@@ -142,3 +142,54 @@ def test_form_check_counts_forms():
     assert form_check(beers)[0] and form_check(abv)[0]
     assert not form_check(movies)[0] and "convention is 'min'" in form_check(movies)[1]
     assert form_check({}) == (False, "")
+
+
+def _csv(tmp_path, name, header, rows):
+    p = tmp_path / name
+    p.write_text("\n".join([header] + rows) + "\n", encoding="utf-8")
+    return load(p, id_column="id")
+
+
+def test_thousands_separators_are_one_form_and_a_candidate(tmp_path):
+    counts = ["66,807", "10,446", "310", "1,605", "254,756", "21", "92,919", "1,828", "442", "100,280"]
+    ds = _csv(tmp_path, "m.csv", "id,rating_count", [f"{i},\"{c}\"" for i, c in enumerate(counts, start=1)])
+    prof = structural_profile(ds)["fields"]["rating_count"]
+    assert prof["types"]["dominant"] == "number_with_separator" and prof["types"]["n_off_type"] == 0
+    cands = kinds(field_candidates(ds, "rating_count", prof, "B2"))
+    assert "off_type" not in cands  # numbers under 1,000 have nothing to separate
+    assert sorted(cands["separator"].values) == sorted(c for c in counts if "," in c)
+
+
+def test_broken_encoding_is_a_candidate(tmp_path):
+    names = ["Friedrich L̦sel", "Gerald Voli̬re", "Ana Garc�a", "JosÃ© Silva",
+             "Anna Smith", "Lena Müller", "José Silva", "Ming Li"]
+    ds = _csv(tmp_path, "a.csv", "id,author", [f"{i},{n}" for i, n in enumerate(names, start=1)])
+    prof = structural_profile(ds)["fields"]["author"]
+    enc = kinds(field_candidates(ds, "author", prof, "B2"))["encoding"]
+    assert set(enc.values) == set(names[:4])  # proper accents (Müller, José) are not broken
+
+
+def test_varied_dependent_may_break_more_often(tmp_path):
+    # four sources per flight; one source disagrees on the arrival time of most flights (25% of values)
+    rows, i = [], 0
+    for f in range(8):
+        for s in range(4):
+            i += 1
+            arr = f"{f + 1}:00" if (s or f in (0, 6, 7)) else f"{f + 1}:15"
+            rows.append(f"{i},src{s},F{f},{arr},{'yes' if (s or f > 4) else 'no'}")
+    ds = _csv(tmp_path, "f.csv", "id,src,flight,arrival,ontime", rows)
+    from fmclean.structure import dependencies
+    pairs = {(d["determinant"], d["dependent"]): d["violation_rate"] for d in dependencies(ds)}
+    assert 0.15 < pairs[("flight", "arrival")] <= 0.25  # varied dependent: kept
+    assert ("flight", "ontime") not in pairs  # skewed yes/no dependent: no extra room
+    assert ("flight", "arrival") not in {(d["determinant"], d["dependent"])
+                                         for d in dependencies(ds, loose_rate=0.0)}
+
+
+def test_issue_on_a_field_written_one_way_everywhere_is_dropped(tmp_path):
+    from fmclean.detect import Issue
+    ds = _csv(tmp_path, "h.csv", "id,address_2,score", [f"{i},empty,{90 + i % 5}%" for i in range(1, 13)])
+    sel = {"kind": "value_in", "field": "address_2", "values": ["empty"]}
+    issue = verify(ds, Issue(id="B1-1", issue_type="disguised_missing", selector=sel, explanation="",
+                             evidence_ids=["1:address_2"], confidence=0.9, source="fm"))
+    assert issue.status == "dropped" and "convention" in issue.drop_reason

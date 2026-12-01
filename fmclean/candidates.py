@@ -6,7 +6,8 @@ repeat in an identifier, a dependency between fields with the values that break 
 only judges: is this a data-quality issue for this field, of which type, and why. Python writes the selector,
 so an accepted candidate always selects exactly the values the statistics found, over the full data.
 
-Values are assigned to one candidate only, in this order: missing, variant, off-type, unit, pattern; a value
+Values are assigned to one candidate only, in this order: encoding, missing, variant, off-type, separator, unit,
+pattern; a value
 explained by an earlier candidate is not asked about again.
 """
 from __future__ import annotations
@@ -16,7 +17,7 @@ from dataclasses import dataclass, field
 
 from fmclean.profile import as_text
 from fmclean.records import Dataset, cell_id
-from fmclean.structure import pattern, unit_of, value_types
+from fmclean.structure import broken_characters, pattern, unit_of, value_types
 
 SHOW_VALUES = 15  # values listed in the prompt per candidate (the selector covers all of them)
 
@@ -25,7 +26,7 @@ SHOW_VALUES = 15  # values listed in the prompt per candidate (the selector cove
 class Candidate:
     id: str
     field: str
-    kind: str  # missing | variant | off_type | unit | pattern | identifier_repeat | dependency | duplicates
+    kind: str  # encoding | missing | variant | off_type | separator | unit | pattern | identifier_repeat | dependency | duplicates
     suggested_type: str
     detail: str
     selector: dict
@@ -88,6 +89,10 @@ def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidate
                              sel or _selector("value_in", f, values=values), [cell_id(k) for k in cells[:3]],
                              values, len(cells)))
 
+    broken = [v for v in by_text if v and broken_characters(v)]
+    add("encoding", "other", "characters from a broken text encoding (replacement character, stray combining "
+        "marks or UTF-8 read as Latin-1)", broken)
+
     for c in prof["missing"]["candidates"]:
         add("missing", "disguised_missing", f"may stand for a missing value ({'; '.join(c['reasons'])})", [c["value"]])
 
@@ -105,6 +110,11 @@ def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidate
         off = [v for v, ks in by_text.items() if v and types["dominant"] not in value_types(v) and v not in used]
         add("off_type", "type_mismatch", f"values that are not {types['dominant']} in a field where "
             f"{types['dominant_share']:.0%} of values are{check}", off)
+
+    if types.get("dominant") == "number_with_separator":
+        sep = [v for v in by_text if v and "," in v and "number_with_separator" in value_types(v)]
+        add("separator", "format_inconsistency", f"numbers written with thousands separators ({len(sep)} distinct "
+            "values); a plain number has none", sep)
 
     units = types.get("units") or []
     if len(units) > 1 or (units and types.get("n_plain_numbers")):

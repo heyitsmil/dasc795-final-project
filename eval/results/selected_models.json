@@ -2,21 +2,21 @@
  "json": {
   "model": "gpt-6.1-sol",
   "knowledge": false,
-  "score": 0.8332,
+  "score": 0.8411,
   "config": "gpt-6.1-sol"
  },
  "tabular": {
-  "model": "gemini-3.1-pro",
+  "model": "claude-haiku-5-5",
   "knowledge": false,
-  "score": 0.3892,
-  "config": "gemini-3.1-pro"
+  "score": 0.5556,
+  "config": "claude-haiku-5-5"
  },
  "overall": {
-  "model": "gpt-6.1-sol",
+  "model": "claude-haiku-5-5",
   "knowledge": false,
-  "combined": 0.5728,
-  "config": "gpt-6.1-sol"
+  "combined": 0.6698,
+  "config": "claude-haiku-5-5 (no knowledge)"
  },
- "prompt_version": "v6",
- "date": "2026-10-22"
+ "prompt_version": "v11",
+ "date": "2026-12-01"
 }

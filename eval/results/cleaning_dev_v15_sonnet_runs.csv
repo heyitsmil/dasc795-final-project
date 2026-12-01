@@ -1,0 +1,7 @@
+config,model,model_id,prompt_version,few_shot,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v15,0,hospital,300,0,131,131,116,0.8042,0.7809,0.9145,0.8424,152,178,139,0.7809,0.9145,0.8424,131,0,1.0,1.1549,9.16,9.4
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v15,0,flights,300,0,22,21,20,0.5031,0.7301,0.198,0.3115,601,163,119,0.758,0.198,0.314,30,0,1.0,0.3834,2.98,3.1
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v15,0,beers,300,0,25,25,25,0.9706,0.4081,0.4073,0.4077,545,544,222,0.9522,0.9454,0.9487,34,0,1.0,0.3946,7.34,7.6
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v15,0,rayyan,300,0,42,42,30,0.091,0.0,0.0,0.0,285,223,0,0.0,0.0,0.0,57,0,1.0,0.6148,7.5,7.7
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v15,0,movies,300,0,25,24,15,0.7789,0.734,0.709,0.7213,323,312,229,0.0349,0.0411,0.0377,46,0,1.0,0.5982,7.24,7.9
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v15,0,hospital_json,300,0,131,131,117,0.7187,0.5709,0.9276,0.7068,152,247,141,0.7833,0.9276,0.8494,129,0,1.0,1.1835,7.23,7.5

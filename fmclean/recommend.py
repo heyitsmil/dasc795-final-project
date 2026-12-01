@@ -9,7 +9,7 @@ from fmclean.detect import Issue
 from fmclean.fm import prompts
 from fmclean.fm.client import FMClient, FMResult
 from fmclean.fm.schemas import EXPLANATION, RECOMMENDATION
-from fmclean.profile import as_text
+from fmclean.profile import as_text, is_null_like
 from fmclean.records import RECORD_PATH, Dataset, cell_id
 from fmclean.structure import dependency_majorities
 
@@ -47,6 +47,22 @@ def majority_fix(ds: Dataset, issue: Issue) -> Recommendation:
                           None if cell_values else "no value has a clear fix")
 
 
+def emptied_values(prev: list[dict], action: Action) -> list[str]:
+    """Values the action would make empty although they are not placeholders for missing. Only set_null and an
+    explicit mapping to empty are meant to empty a value; anything else doing so is a broken suggestion (e.g. a
+    regex that matches the whole value), which would silently delete data."""
+    if action.op == "set_null":
+        return []
+    meant = {m.get("from") for m in action.mapping if m.get("to") in (None, "")} if action.op == "map_values" else set()
+    out = []
+    for r in prev:
+        before, after = r["before"], r["after"]
+        if (r["changed"] and as_text(after).strip() == "" and as_text(before).strip() and not is_null_like(before)
+                and as_text(before) not in meant):
+            out.append(as_text(before))
+    return out
+
+
 def recommend(ds: Dataset, issue: Issue, client: FMClient, semantic_field: dict | None = None,
               run: int = 0, max_values: int = 60, knowledge: str | None = None,
               feedback: str | None = None, examples=None, k_examples: int = 8) -> Recommendation:
@@ -68,6 +84,11 @@ def recommend(ds: Dataset, issue: Issue, client: FMClient, semantic_field: dict 
     except Exception as e:  # e.g. an invalid regex from the FM: show the issue, but no action
         return Recommendation(issue.id, None, res.data.get("explanation", ""), res.data.get("risk", ""), [], res,
                               error=f"recommended action failed: {e}")
+    lost = emptied_values(prev, action)
+    if lost:  # Python's guard: never offer a fix that deletes real values by accident
+        return Recommendation(issue.id, None, res.data.get("explanation", ""), res.data.get("risk", ""), [], res,
+                              error=f"the suggested {action.op} would empty {len(lost)} value(s) that are not "
+                                    f"placeholders for missing (e.g. {lost[0]!r}), so it is not offered")
     return Recommendation(issue.id, action, res.data.get("explanation", ""), res.data.get("risk", ""), prev, res)
 
 

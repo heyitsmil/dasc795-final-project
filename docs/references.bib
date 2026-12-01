@@ -1,0 +1,180 @@
+% References for the CS795 project. Checked 2026-10-22 against Crossref / publisher pages.
+% See docs/references.md for where each one is used.
+
+% ---------------------------------------------------------------- related work
+@article{chiang2008discovering,
+  author  = {Chiang, Fei and Miller, Ren{\'e}e J.},
+  title   = {Discovering Data Quality Rules},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {1}, number = {1}, pages = {1166--1177}, year = {2008},
+  doi     = {10.14778/1453856.1453980}
+}
+@article{narayan2022wrangle,
+  author  = {Narayan, Avanika and Chami, Ines and Orr, Laurel and R{\'e}, Christopher},
+  title   = {Can Foundation Models Wrangle Your Data?},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {16}, number = {4}, pages = {738--746}, year = {2022},
+  doi     = {10.14778/3574245.3574258}
+}
+@misc{huang2024cocoon,
+  author        = {Huang, Zezhou and Wu, Eugene},
+  title         = {Cocoon: Semantic Table Profiling Using Large Language Models},
+  year          = {2024},
+  eprint        = {2404.12552}, archivePrefix = {arXiv}, primaryClass = {cs.DB}
+}
+@misc{zhang2024cleaning,
+  author        = {Zhang, Shuo and Huang, Zezhou and Wu, Eugene},
+  title         = {Data Cleaning Using Large Language Models},
+  year          = {2024},
+  eprint        = {2410.15547}, archivePrefix = {arXiv}, primaryClass = {cs.DB}
+}
+@inproceedings{qi2025cleanagent,
+  author    = {Qi, Danrui and Miao, Zhengjie and Wang, Jiannan},
+  title     = {{CleanAgent}: Automating Data Standardization with {LLM}-based Agents},
+  booktitle = {VLDB 2025 Workshop: Data-Driven AI},
+  year      = {2025},
+  note      = {arXiv:2403.08291}
+}
+@inproceedings{mondal2024semistructured,
+  author    = {Mondal, Manuel and Audiffren, Julien and Dolamic, Ljiljana and Bovet, G{\'e}r{\^o}me and Cudr{\'e}-Mauroux, Philippe},
+  title     = {Cleaning Semi-Structured Errors in Open Data Using Large Language Models},
+  booktitle = {11th IEEE Swiss Conference on Data Science (SDS)},
+  pages     = {258--261}, year = {2024},
+  doi       = {10.1109/SDS60720.2024.00047}
+}
+
+% ---------------------------------------------------------------- datasets
+@inproceedings{mahdavi2019raha,
+  author    = {Mahdavi, Mohammad and Abedjan, Ziawasch and Castro Fernandez, Raul and Madden, Samuel and Ouzzani, Mourad and Stonebraker, Michael and Tang, Nan},
+  title     = {Raha: A Configuration-Free Error Detection System},
+  booktitle = {Proceedings of the 2019 International Conference on Management of Data (SIGMOD)},
+  pages     = {865--882}, year = {2019}, publisher = {ACM},
+  doi       = {10.1145/3299869.3324956}
+}
+@misc{raha2025repo,
+  author       = {{BigDaMa}},
+  title        = {Raha and Baran: datasets},
+  howpublished = {\url{https://github.com/BigDaMa/raha/tree/master/datasets}},
+  note         = {Commit 7be1334b8c7bbdac3f47ef514fb3e1e8c5fc181c (2025-06-05), Apache-2.0. Downloaded 2026-10-20},
+  year         = {2025}
+}
+@article{mahdavi2020baran,
+  author  = {Mahdavi, Mohammad and Abedjan, Ziawasch},
+  title   = {Baran: Effective Error Correction via a Unified Context Representation and Transfer Learning},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {13}, number = {12}, pages = {1948--1961}, year = {2020},
+  doi     = {10.14778/3407790.3407801}
+}
+@article{rekatsinas2017holoclean,
+  author  = {Rekatsinas, Theodoros and Chu, Xu and Ilyas, Ihab F. and R{\'e}, Christopher},
+  title   = {{HoloClean}: Holistic Data Repairs with Probabilistic Inference},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {10}, number = {11}, pages = {1190--1201}, year = {2017},
+  doi     = {10.14778/3137628.3137631}
+}
+@article{li2012truth,
+  author  = {Li, Xian and Dong, Xin Luna and Lyons, Kenneth and Meng, Weiyi and Srivastava, Divesh},
+  title   = {Truth Finding on the Deep Web: Is the Problem Solved?},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {6}, number = {2}, pages = {97--108}, year = {2012},
+  doi     = {10.14778/2535568.2448943}
+}
+@misc{hould2017beers,
+  author       = {Hould, Jean-Nicholas},
+  title        = {Craft Beers Dataset},
+  howpublished = {Kaggle, \url{https://www.kaggle.com/datasets/nickhould/craft-cans}},
+  year         = {2017},
+  note         = {Version 1}
+}
+@article{ouzzani2016rayyan,
+  author  = {Ouzzani, Mourad and Hammady, Hossam and Fedorowicz, Zbys and Elmagarmid, Ahmed},
+  title   = {Rayyan---a Web and Mobile App for Systematic Reviews},
+  journal = {Systematic Reviews},
+  volume  = {5}, pages = {210}, year = {2016},
+  doi     = {10.1186/s13643-016-0384-4}
+}
+@misc{neutatz2019ed2,
+  author        = {Neutatz, Felix and Mahdavi, Mohammad and Abedjan, Ziawasch},
+  title         = {{ED2}: Two-stage Active Learning for Error Detection -- Technical Report},
+  year          = {2019},
+  eprint        = {1908.06309}, archivePrefix = {arXiv},
+  note          = {Short paper: CIKM 2019, pp. 2249--2252, doi:10.1145/3357384.3358129}
+}
+@article{kasshout2016openfda,
+  author  = {Kass-Hout, Taha A. and Xu, Zhiheng and Mohebbi, Matthew and Nelsen, Hans and Baker, Adam and Levine, Jonathan and Johanson, Elaine and Bright, Roselie A.},
+  title   = {{OpenFDA}: an innovative platform providing access to a wealth of {FDA}'s publicly available data},
+  journal = {Journal of the American Medical Informatics Association},
+  volume  = {23}, number = {3}, pages = {596--600}, year = {2016},
+  doi     = {10.1093/jamia/ocv153}
+}
+@misc{fda2024drugevent,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{openFDA} Drug Adverse Event {API}},
+  howpublished = {\url{https://open.fda.gov/apis/drug/event/}},
+  note         = {600 reports received January 2024, downloaded 2026-10-19. Terms: \url{https://open.fda.gov/terms/}},
+  year         = {2026}
+}
+
+% ---------------------------------------------------------------- methods
+@article{abedjan2016detecting,
+  author  = {Abedjan, Ziawasch and Chu, Xu and Deng, Dong and Fernandez, Raul Castro and Ilyas, Ihab F. and Ouzzani, Mourad and Papotti, Paolo and Stonebraker, Michael and Tang, Nan},
+  title   = {Detecting Data Errors: Where Are We and What Needs to Be Done?},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {9}, number = {12}, pages = {993--1004}, year = {2016},
+  doi     = {10.14778/2994509.2994518}
+}
+@book{vanrijsbergen1979ir,
+  author    = {van Rijsbergen, C. J.},
+  title     = {Information Retrieval},
+  edition   = {2nd}, publisher = {Butterworths}, address = {London}, year = {1979}
+}
+@article{ji2023hallucination,
+  author  = {Ji, Ziwei and Lee, Nayeon and Frieske, Rita and Yu, Tiezheng and Su, Dan and Xu, Yan and Ishii, Etsuko and Bang, Ye Jin and Madotto, Andrea and Fung, Pascale},
+  title   = {Survey of Hallucination in Natural Language Generation},
+  journal = {ACM Computing Surveys},
+  volume  = {55}, number = {12}, pages = {1--38}, year = {2023},
+  doi     = {10.1145/3571730}
+}
+@article{ouyang2025nondeterminism,
+  author  = {Ouyang, Shuyin and Zhang, Jie M. and Harman, Mark and Wang, Meng},
+  title   = {An Empirical Study of the Non-Determinism of {ChatGPT} in Code Generation},
+  journal = {ACM Transactions on Software Engineering and Methodology},
+  volume  = {34}, number = {2}, pages = {1--28}, year = {2025},
+  doi     = {10.1145/3697010}
+}
+@article{chen2024frugalgpt,
+  author  = {Chen, Lingjiao and Zaharia, Matei and Zou, James},
+  title   = {{FrugalGPT}: How to Use Large Language Models While Reducing Cost and Improving Performance},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2024},
+  note    = {arXiv:2305.05176}
+}
+@misc{structuredoutputs2026,
+  author       = {{Anthropic} and {OpenAI} and {Google}},
+  title        = {Structured outputs documentation},
+  howpublished = {\url{https://platform.claude.com/docs/en/build-with-claude/structured-outputs}, \url{https://platform.openai.com/docs/guides/structured-outputs}, \url{https://ai.google.dev/gemini-api/docs/structured-output}},
+  note         = {Accessed 2026-10-22},
+  year         = {2026}
+}
+@misc{pricing2026,
+  author       = {{Anthropic} and {OpenAI} and {Google}},
+  title        = {{API} pricing pages},
+  howpublished = {\url{https://platform.claude.com/docs/en/about-claude/pricing}, \url{https://openai.com/api/pricing}, \url{https://ai.google.dev/gemini-api/docs/pricing}},
+  note         = {Accessed 2026-10-22},
+  year         = {2026}
+}
+
+% ---------------------------------------------------------------- software
+@inproceedings{mckinney2010pandas,
+  author    = {McKinney, Wes},
+  title     = {Data Structures for Statistical Computing in {Python}},
+  booktitle = {Proceedings of the 9th Python in Science Conference},
+  pages     = {56--61}, year = {2010},
+  doi       = {10.25080/Majora-92bf1922-00a}
+}
+@misc{streamlit,
+  author       = {{Streamlit}},
+  title        = {Streamlit documentation},
+  howpublished = {\url{https://docs.streamlit.io/}},
+  year         = {2026}
+}

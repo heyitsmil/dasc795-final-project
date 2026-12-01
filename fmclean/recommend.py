@@ -10,7 +10,8 @@ from fmclean.fm import prompts
 from fmclean.fm.client import FMClient, FMResult
 from fmclean.fm.schemas import EXPLANATION, RECOMMENDATION
 from fmclean.profile import as_text
-from fmclean.records import RECORD_PATH, Dataset
+from fmclean.records import RECORD_PATH, Dataset, cell_id
+from fmclean.structure import dependency_majorities
 
 
 @dataclass
@@ -29,13 +30,35 @@ def _issue_view(issue: Issue) -> dict:
             "evidence_ids": issue.evidence_ids, "confidence": issue.confidence}
 
 
+def majority_fix(ds: Dataset, issue: Issue) -> Recommendation:
+    """A dependency violation's fix needs no FM (after Baran's and Cocoon's dependency repair): each value, or
+    empty value, becomes the one that the other records sharing its determining value agree on. Set per cell,
+    since the same wrong value can need different fixes in different groups."""
+    other = issue.selector.get("other_field") or ""
+    targets = dependency_majorities(ds, other, issue.field)
+    cell_values = {cell_id(k): targets[k] for k in issue.cells if k in targets}
+    action = Action(op="map_values", cell_values=cell_values)
+    n_empty = sum(1 for k in issue.cells if k in targets and not as_text(ds.cells.get(k)).strip())
+    explanation = (f"Each value becomes the one that the other records with the same {other} have"
+                   + (f"; {n_empty} empty value(s) are filled the same way." if n_empty else "."))
+    return Recommendation(issue.id, action if cell_values else None, explanation,
+                          f"Assumes {other} is correct; if {other} itself is wrong, the change spreads its error.",
+                          preview(ds, issue.cells, action) if cell_values else [], None,
+                          None if cell_values else "no value has a clear fix")
+
+
 def recommend(ds: Dataset, issue: Issue, client: FMClient, semantic_field: dict | None = None,
               run: int = 0, max_values: int = 60, knowledge: str | None = None,
-              feedback: str | None = None) -> Recommendation:
+              feedback: str | None = None, examples=None, k_examples: int = 8) -> Recommendation:
+    """examples: optional few-shot demonstrations (fmclean.examples.Examples) for the issue's field."""
+    if issue.selector.get("kind") == "dependency_violation":
+        return majority_fix(ds, issue)
     counts = Counter(as_text(ds.cells.get(k)) if k[1] != RECORD_PATH else f"record {k[0]}" for k in issue.cells)
     affected = [{"value": v, "count": c} for v, c in counts.most_common(max_values)]
     res = client.complete_json(prompts.SYSTEM_C, prompts.user_c(_issue_view(issue), semantic_field, affected,
-                                                                len(issue.cells), knowledge, feedback),
+                                                                len(issue.cells), knowledge, feedback,
+                                                                examples.for_field(issue.field, k_examples)
+                                                                if examples and issue.field else None),
                                RECOMMENDATION, schema_name="recommendation", stage=f"C:{issue.id}", run=run)
     if not isinstance(res.data, dict) or "op" not in res.data:
         return Recommendation(issue.id, None, "", "", [], res, error=res.error or "no valid recommendation")

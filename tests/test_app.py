@@ -68,3 +68,49 @@ def test_grouping_and_feedback(at):
     next(t for t in at.text_area if t.label == "Tell the model something").input("Treat 'Doog' as Dog")  # form values are sent with the submit click
     at.button[[b.label for b in at.button].index("Add")].click().run()
     assert any(e.kind == "comment" for e in at.session_state["feedback"].entries)
+
+
+def test_broken_json_repair_then_standardise_formats(at):
+    at.selectbox[0].set_value("Contacts (broken JSON)").run()
+    assert not at.exception and "broken" in at.session_state and "ds" not in at.session_state
+    _button(at, "Repair the structure").click().run()
+    assert at.session_state["broken"]["result"].parsed
+    _button(at, "Use the repaired file").click().run()
+    assert not at.exception and len(at.session_state["ds"].records) == 8
+    at.run()  # the sidebar keeps the repaired file (it does not reload the broken one)
+    assert "broken" not in at.session_state and len(at.session_state["ds"].records) == 8
+
+    _button(at, "Find issues").click().run()
+    assert not at.exception
+    at.button(key="fmt-suggest").click().run()
+    plans = at.session_state["formats"]["plans"]
+    assert "joined" in plans and plans["joined"].standardizer == "date"
+    at.button(key="fa-joined").click().run()
+    assert not at.exception
+    assert at.session_state["ds"].cells[("1", "joined")] == "2021-03-14"
+    assert any(e["op"] == "standardize_format" for e in at.session_state["changes"])
+
+
+def test_decisions_become_few_shot_examples(at):
+    _button(at, "Find issues").click().run()
+    acc = [b.key for b in at.button if b.key and b.key.startswith("acc-")]
+    at.button(key=acc[0]).click().run()
+    assert not at.exception
+    rec = at.session_state["recs"][acc[0][len("acc-"):]]
+    if rec.action and rec.action.op not in ("flag_only", "drop_records"):
+        assert len(at.session_state["examples"]) > 0
+
+
+def test_comment_then_analyse_again_with_feedback(at, tmp_path):
+    _button(at, "Find issues").click().run()
+    assert not at.exception and at.session_state["result_feedback_n"] == 0
+    assert not any(b.key == "reanalyse" for b in at.button)  # nothing new to use yet
+    form_text = next(t for t in at.text_area if t.label == "Tell the model something")
+    form_text.input("Weight is always in kilograms")
+    next(b for b in at.button if b.label == "Add").click().run()
+    assert len(at.session_state["feedback"]) == 1
+    at.button(key="reanalyse").click().run()
+    assert not at.exception and "result" in at.session_state  # detection ran again by itself
+    assert at.session_state["result_feedback_n"] == 1 and len(at.session_state["feedback"]) == 1
+    log = [json.loads(line) for line in (tmp_path / "decisions.jsonl").read_text().splitlines()]
+    assert [e["decision"] for e in log][-1] == "reanalysed"

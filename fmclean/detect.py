@@ -1,8 +1,11 @@
 """Stages A and B plus verification: dataset in, verified issues out.
 
-  profile (Python) -> A: semantic profile (FM) -> B: issues per field (FM)
+  profile + structural statistics (Python) -> A: semantic profile (FM)
+  -> B: per field, the FM judges the candidates the statistics found and may add issues they missed
+  -> B-deps: the FM judges dependencies between fields and duplicate records (if the statistics found any)
   -> B-cross: relationships/duplicates (FM, only if A found relationships)
   -> verify (Python): selector runs on the full data, evidence ids must exist and match.
+Accepted candidates get their selector from Python (fmclean/candidates.py), not from the FM.
 """
 from __future__ import annotations
 
@@ -12,10 +15,12 @@ from typing import Any
 
 from fmclean.fm import prompts
 from fmclean.fm.client import FMClient, FMResult
-from fmclean.fm.schemas import ISSUES, SEMANTIC_PROFILE
+from fmclean.candidates import Candidate, dataset_candidates, field_candidates
+from fmclean.fm.schemas import ISSUES, JUDGED_ISSUES, SEMANTIC_PROFILE
 from fmclean.profile import as_text, overview, profile_field
 from fmclean.records import CellKey, Dataset, cell_id, parse_cell_id
 from fmclean.selectors import SelectorError, describe, run_selector
+from fmclean.structure import structural_profile
 
 BROAD_SHARE = 0.5  # selectors matching more than this share of a field are flagged for the analyst
 
@@ -84,6 +89,19 @@ class DetectionResult:
         }
 
 
+FIELD_WIDE_KINDS = {"dependency_violation", "duplicate_records", "missing_key"}  # not about how a field is written
+
+
+def _whole_field_convention(ds: Dataset, issue: Issue, matched: set) -> bool:
+    """An issue that selects every non-empty value of its field, all written the same way (300 x 'empty'), is
+    the field's convention, not an issue: the prompt says so, and Python enforces it (prompt v12)."""
+    if issue.selector.get("kind") in FIELD_WIDE_KINDS or not issue.field:
+        return False
+    values = [(k, as_text(v).strip()) for k, v in ds.values(issue.field)]
+    filled = [(k, t) for k, t in values if t]
+    return len(filled) >= 10 and len({t for _, t in filled}) == 1 and all(k in matched for k, _ in filled)
+
+
 def verify(ds: Dataset, issue: Issue) -> Issue:
     try:
         cells = run_selector(ds, issue.selector)
@@ -111,6 +129,9 @@ def verify(ds: Dataset, issue: Issue) -> Issue:
     else:
         issue.status, issue.drop_reason = "dropped", "no evidence cited"
         return issue
+    if _whole_field_convention(ds, issue, matched):
+        issue.status, issue.drop_reason = "dropped", "every value of the field is written this way: its convention"
+        return issue
     issue.cells = cells
     n_field = len(ds.fields.get(issue.field, [])) or len(ds.records)
     issue.broad = len(cells) > BROAD_SHARE * n_field
@@ -137,6 +158,22 @@ def _issues_from(res: FMResult, source: str, prefix: str, default_field: str | N
     return out
 
 
+def _judged(res: FMResult, candidates: list[Candidate]) -> list[Issue]:
+    """Accepted candidates as issues, with the selector and evidence Python built for them."""
+    if not isinstance(res.data, dict):
+        return []
+    by_id = {c.id: c for c in candidates}
+    out = []
+    for j in res.data.get("judgements") or []:
+        c = by_id.get(str(j.get("candidate")))
+        if c is None or not j.get("is_issue"):
+            continue
+        out.append(Issue(id=c.id, issue_type=str(j.get("issue_type") or c.suggested_type), selector=dict(c.selector),
+                         explanation=str(j.get("explanation", "")), evidence_ids=list(c.evidence_ids),
+                         confidence=float(j.get("confidence") or 0), source="fm"))
+    return out
+
+
 def _sample_records(ds: Dataset, n: int = 15) -> list[dict]:
     out = []
     for rid in list(ds.records)[:n]:
@@ -144,24 +181,28 @@ def _sample_records(ds: Dataset, n: int = 15) -> list[dict]:
     return out
 
 
-def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str | None = None) -> FMResult:
+def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str | None = None,
+                     feedback: str | None = None) -> FMResult:
     return client.complete_json(prompts.SYSTEM_A,
-                                prompts.user_a(ds.name, ds.kind, len(ds.records), overview(ds), knowledge),
+                                prompts.user_a(ds.name, ds.kind, len(ds.records), overview(ds), knowledge, feedback),
                                 SEMANTIC_PROFILE, schema_name="semantic_profile", stage="A", run=run)
 
 
 def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = True,
            fields: list[str] | None = None, progress=None, knowledge: str | None = None,
-           feedback: str | None = None) -> DetectionResult:
+           feedback: str | None = None, examples=None, k_examples: int = 8) -> DetectionResult:
     """knowledge: optional documentation of the data (data dictionary, survey questions, code tables),
     given to every FM stage. Must contain source documentation only, never ground-truth labels.
-    feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize())."""
+    feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize()).
+    examples: optional few-shot demonstrations (fmclean.examples.Examples), up to k_examples per field in
+    Stage B; they must come from other records than the ones judged (the analyst's decisions, or labelled
+    records outside the evaluation sample)."""
     calls: list[FMResult] = []
     semantic: dict[str, Any] | None = None
     relationships: list[dict] = []
     by_field: dict[str, dict] = {}
     if use_semantic:
-        a = semantic_profile(ds, client, run, knowledge)
+        a = semantic_profile(ds, client, run, knowledge, feedback)
         calls.append(a)
         if isinstance(a.data, dict):
             semantic = a.data
@@ -169,21 +210,35 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
             relationships = [r for r in a.data.get("relationships", []) if isinstance(r, dict)]
 
     issues: list[Issue] = []
+    structure = structural_profile(ds)
     targets = fields or list(ds.fields)
     for n, f in enumerate(targets):
         if progress:
             progress(n, len(targets), f)
         rels = [r for r in relationships if f in (r.get("fields") or [])]
-        res = client.complete_json(prompts.SYSTEM_B, prompts.user_b(profile_field(ds, f), by_field.get(f), rels, ds.kind, knowledge,
-                                                                  feedback),
-                                   ISSUES, schema_name="issues", stage=f"B:{f}", run=run)
+        cands = field_candidates(ds, f, structure["fields"][f], f"B{n + 1}")
+        res = client.complete_json(prompts.SYSTEM_B,
+                                   prompts.user_b(profile_field(ds, f), by_field.get(f), rels, ds.kind, knowledge,
+                                                  feedback, [c.view() for c in cands],
+                                                  examples.for_field(f, k_examples) if examples else None),
+                                   JUDGED_ISSUES, schema_name="issue_judgements", stage=f"B:{f}", run=run)
         calls.append(res)
-        issues += _issues_from(res, "fm", f"B{n + 1}", f)
+        issues += _judged(res, cands) + _issues_from(res, "fm", f"B{n + 1}", f)
+
+    deps = [] if fields else dataset_candidates(ds, structure)
+    if deps:
+        res = client.complete_json(prompts.SYSTEM_DEPENDENCIES,
+                                   prompts.user_dependencies([c.view() for c in deps],
+                                                             (semantic or {}).get("fields", []), ds.kind, knowledge,
+                                                             feedback),
+                                   JUDGED_ISSUES, schema_name="issue_judgements", stage="B:deps", run=run)
+        calls.append(res)
+        issues += _judged(res, deps)
 
     if relationships:
         res = client.complete_json(
             prompts.SYSTEM_B_CROSS,
-            prompts.user_b_cross(relationships, list(ds.fields), _sample_records(ds), ds.kind, knowledge),
+            prompts.user_b_cross(relationships, list(ds.fields), _sample_records(ds), ds.kind, knowledge, feedback),
             ISSUES, schema_name="issues", stage="B:cross", run=run)
         calls.append(res)
         issues += [i for i in _issues_from(res, "fm", "X", None)

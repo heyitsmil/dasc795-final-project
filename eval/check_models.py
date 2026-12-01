@@ -5,8 +5,9 @@
   python -m eval.check_models --models claude-haiku-5-5 gpt-small
 
 For each model it reports whether the id is set, the provider key is present, the id exists for your
-account, and a ~50-token request returns JSON matching a schema (the same mechanism every stage uses).
-Cost is a fraction of a cent per model. Keys are read from .env and never printed.
+account, a ~50-token request returns JSON matching a simple schema, and the provider accepts every
+real stage schema (providers differ in which JSON-schema features they allow). Cost is about a cent per
+model. Keys are read from .env and never printed.
 """
 from __future__ import annotations
 
@@ -14,16 +15,22 @@ import argparse
 import sys
 
 from eval.run_selection import load_models
+from fmclean.fm import schemas
 from fmclean.fm.client import KEY_VARS, ModelSpec, has_credentials, list_models, load_env, make_client
 
 PING_SYSTEM = "You are a connectivity check. Reply only with the requested JSON."
 PING_USER = 'Return {"ok": true, "echo": "pong"}.'
 PING_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["ok", "echo"],
                "properties": {"ok": {"type": "boolean"}, "echo": {"type": "string"}}}
+STAGE_SCHEMAS = {"semantic_profile": schemas.SEMANTIC_PROFILE, "issues": schemas.ISSUES,
+                 "issue_judgements": schemas.JUDGED_ISSUES,
+                 "recommendation": schemas.RECOMMENDATION, "category_proposal": schemas.CATEGORY_PROPOSAL,
+                 "category_mapping": schemas.CATEGORY_MAPPING, "explanation": schemas.EXPLANATION}
 
 
-def check(spec: ModelSpec, known_ids: list[str] | None = None) -> dict:
-    """One model's readiness. known_ids: ids the provider reports for this account (None = unknown)."""
+def check(spec: ModelSpec, known_ids: list[str] | None = None, stage_schemas: bool = True) -> dict:
+    """One model's readiness. known_ids: ids the provider reports for this account (None = unknown).
+    stage_schemas: also send every real stage schema (catches schema features a provider rejects)."""
     row = {"name": spec.name, "provider": spec.provider, "model": spec.model, "ok": False, "note": ""}
     if spec.model == "TODO":
         row["note"] = "model id not set in eval/models.json"
@@ -35,17 +42,29 @@ def check(spec: ModelSpec, known_ids: list[str] | None = None) -> dict:
         row["note"] = "id not in your account's model list (check spelling); "
     client = make_client(spec, use_cache=False)
     res = client.complete_json(PING_SYSTEM, PING_USER, PING_SCHEMA, schema_name="ping", stage="check")
+    costs = [res.cost(spec)]
     row.update(latency_s=res.latency_s, input_tokens=res.input_tokens, output_tokens=res.output_tokens,
-               schema_valid=res.schema_valid, cost_usd=res.cost(spec))
+               schema_valid=res.schema_valid)
     if res.error:
         row["note"] += res.error[:200]
     elif not res.schema_valid:
         row["note"] += f"answered, but not in the required JSON format: {res.raw_text[:120]!r}"
-    elif spec.price_in is None or spec.price_out is None:
-        row.update(ok=True)
-        row["note"] += "works; prices not set in eval/models.json (cost can't be computed)"
     else:
-        row.update(ok=True)
+        rejected = []
+        # the stage schemas test the provider's API; the offline demo model has none
+        for name, sch in (STAGE_SCHEMAS.items() if stage_schemas and spec.provider != "fake" else []):
+            r = client.complete_json(PING_SYSTEM, "Return a minimal valid example.", sch, schema_name=name,
+                                     stage="check")
+            costs.append(r.cost(spec))
+            if r.error:
+                rejected.append(f"{name}: {r.error[:160]}")
+        if rejected:
+            row["note"] += "stage schema rejected: " + " | ".join(rejected)
+        else:
+            row["ok"] = True
+            if spec.price_in is None or spec.price_out is None:
+                row["note"] += "works; prices not set in eval/models.json (cost can't be computed)"
+    row["cost_usd"] = sum(costs) if all(c is not None for c in costs) else None
     return row
 
 
@@ -54,6 +73,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="*")
     ap.add_argument("--list", action="store_true", help="list model ids available to your keys, then exit")
+    ap.add_argument("--quick", action="store_true", help="only the ping, not every stage schema")
     args = ap.parse_args()
     specs = load_models(args.models)
 
@@ -77,7 +97,7 @@ def main() -> None:
                 print(f"\n{p}: no API key in .env")
         return
 
-    rows = [check(s, known.get(s.provider)) for s in specs]
+    rows = [check(s, known.get(s.provider), stage_schemas=not args.quick) for s in specs]
     print(f"\n{'model':<20} {'provider':<10} {'status':<8} {'latency':>8} {'cost':>10}  note")
     for r in rows:
         cost = r.get("cost_usd")

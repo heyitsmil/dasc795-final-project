@@ -1,0 +1,22 @@
+{
+ "json": {
+  "model": "gpt-6.1-sol",
+  "knowledge": false,
+  "score": 0.8411,
+  "config": "gpt-6.1-sol"
+ },
+ "tabular": {
+  "model": "claude-haiku-5-5",
+  "knowledge": false,
+  "score": 0.5556,
+  "config": "claude-haiku-5-5"
+ },
+ "overall": {
+  "model": "claude-haiku-5-5",
+  "knowledge": false,
+  "combined": 0.6698,
+  "config": "claude-haiku-5-5 (no knowledge)"
+ },
+ "prompt_version": "v11",
+ "date": "2026-12-01"
+}

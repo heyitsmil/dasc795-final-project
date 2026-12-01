@@ -30,6 +30,12 @@ def _nullable(t: str) -> dict:
     return {"type": [t, "null"]}
 
 
+def _nullable_enum(values: list[str]) -> dict:
+    """One of `values`, or null. Written as anyOf: Claude's structured outputs reject an enum combined
+    with a type list (["string", "null"]); anyOf is accepted by Claude, OpenAI strict mode and Gemini."""
+    return {"anyOf": [{"type": "string", "enum": list(values)}, {"type": "null"}]}
+
+
 SEMANTIC_PROFILE = {
     "type": "object",
     "additionalProperties": False,
@@ -82,7 +88,7 @@ SELECTOR = {
         "min": _nullable("number"),
         "max": _nullable("number"),
         "other_field": _nullable("string"),
-        "op": {"type": ["string", "null"], "enum": [*OPS, None]},
+        "op": _nullable_enum(list(OPS)),
         "key_fields": {"type": "array", "items": {"type": "string"}},
         "include_empty": {"type": "boolean"},
     },
@@ -111,6 +117,31 @@ ISSUES = {
     },
 }
 
+# v7: Stage B judges the candidates Python found (fmclean/candidates.py) and may add issues they missed.
+JUDGED_ISSUES = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["judgements", "issues"],
+    "properties": {
+        "judgements": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["candidate", "is_issue", "issue_type", "explanation", "confidence"],
+                "properties": {
+                    "candidate": {"type": "string"},
+                    "is_issue": {"type": "boolean"},
+                    "issue_type": _nullable_enum(ISSUE_TYPES),
+                    "explanation": {"type": "string"},
+                    "confidence": {"type": "number"},
+                },
+            },
+        },
+        "issues": ISSUES["properties"]["issues"],
+    },
+}
+
 ACTION_OPS = ["map_values", "regex_replace", "trim_whitespace", "change_case", "set_null", "extract_number",
               "flag_only", "drop_records"]
 
@@ -127,7 +158,7 @@ RECOMMENDATION = {
         },
         "pattern": _nullable("string"),
         "replacement": _nullable("string"),
-        "case": {"type": ["string", "null"], "enum": ["lower", "upper", "title", None]},
+        "case": _nullable_enum(["lower", "upper", "title"]),
         "explanation": {"type": "string"},
         "risk": {"type": "string"},
     },
@@ -187,4 +218,40 @@ CATEGORY_MAPPING = {
             },
         }
     },
+}
+
+# ------------------------------------------------------------------ format standardisers (after CleanAgent)
+STANDARDIZER_NAMES = ["date", "time", "phone", "email", "url", "number", "boolean"]
+
+FORMAT_PLAN = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["fields"],
+    "properties": {
+        "fields": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["field", "standardizer", "target", "date_order", "country_code", "decimal_mark", "reason"],
+                "properties": {
+                    "field": {"type": "string"},
+                    "standardizer": _nullable_enum(STANDARDIZER_NAMES),
+                    "target": _nullable("string"),
+                    "date_order": _nullable_enum(["MDY", "DMY", "YMD"]),
+                    "country_code": _nullable("string"),
+                    "decimal_mark": _nullable_enum([".", ","]),
+                    "reason": {"type": "string"},
+                },
+            },
+        }
+    },
+}
+
+# ------------------------------------------------------------------ JSON structure repair (after Mondal et al.)
+JSON_REPAIR = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["repaired", "changes"],
+    "properties": {"repaired": {"type": "string"}, "changes": {"type": "array", "items": {"type": "string"}}},
 }

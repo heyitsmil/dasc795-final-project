@@ -19,6 +19,8 @@ fmclean/            the tool
   records.py        common representation: records -> fields -> values (cell ids "<record>:<path>")
   loaders/          tabular (CSV/TSV/Excel), JSON, HTML, plain text
   profile.py        targeted evidence per field (shapes, rare values, placeholders, numeric summary, JSON types)
+  structure.py      structural statistics after Cocoon: types and units, patterns, typo variants, disguised
+                    missing values, dependencies within a record or JSON array element, duplicates (not yet sent to the FM)
   selectors.py      how an issue says which cells it affects; run over the full data
   fm/client.py      one interface + adapters: Anthropic, OpenAI, Gemini, Ollama; disk cache; call log
   fm/prompts.py     Stage A/B/C prompts (PROMPT_VERSION)       fm/schemas.py  output JSON schemas
@@ -26,17 +28,26 @@ fmclean/            the tool
   actions.py        cleaning operations: preview, apply, export baseline.py    rule-based detector (no FM)
   standardize.py    group values that mean the same thing into categories (FM knowledge)
   feedback.py       session feedback (decisions, reasons, questions, comments) fed into later prompts
+  formats.py        type-specific format standardisers (dates, times, phones, e-mail, URLs, numbers, yes/no;
+                    after CleanAgent): the FM picks standardiser + target per field, Python rewrites
+  examples.py       few-shot demonstrations (after Narayan et al.): the analyst's decisions as labelled values
+  json_repair.py    one-shot repair of broken JSON structure (after Mondal et al.), content check + diff
 app.py              Streamlit analyst interface
 eval/
   datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
-  score.py          cell-level precision / recall / F1        run_selection.py  FM comparison + decision rule
+  score.py          gold (labels / injected / benchmark dirty-vs-clean) + cell-level precision / recall / F1
+  run_selection.py  FM comparison + decision rule             check_sheet.py 'check what is flagged' sheets (precision)
+  decisions.py      recommendation usefulness from logs/decisions.jsonl (accept/modify/reject, before vs after feedback)
   check_models.py   one tiny request per candidate model      estimate.py       pre-run token/cost estimate
-  grouping.py       scoring of category grouping on injected data (recovery by variant type)
+  few_shot.py       demonstrations for --few-shot K: benchmark records outside dev and test ("rest" split)
+  grouping.py       scoring of category grouping (injected data; openFDA harmonised names) by variant type
   run_standardize.py  category grouping report + review sheets for real data
   models.json       candidate models and prices
-scripts/            fetch_openfda, make_injected, make_splits, make_label_sheets
+scripts/            fetch_openfda, make_injected, make_splits, make_benchmark_json, make_label_sheets
 knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
-data/               raw/ (+ raw/docs: openFDA field reference), injected/, splits/, labels/
+data/               raw/ (+ raw/raha: benchmark dirty/clean pairs, raw/docs: openFDA field reference),
+                    samples/ (broken_contacts.json: synthetic broken JSON for the repair/format demo),
+                    benchmark/ (Hospital as nested JSON), injected/, splits/, labels/
 docs/               labelling_guide.md, data_sources.md
 tests/              offline tests (no API keys needed)
 ```
@@ -65,6 +76,23 @@ be downloaded). Without API keys the app uses the **Offline demo** model, a rule
 the interface. With keys in `.env`, the models from `eval/models.json` appear under *Advanced settings*.
 Every decision is appended to `logs/decisions.jsonl` (acceptance / modification / rejection rates).
 
+## Techniques from the reference papers
+
+| Paper | Technique | Where |
+|---|---|---|
+| Cocoon (Huang & Wu; Zhang, Huang & Wu) | profile with statistics, then ask the FM narrow questions | `structure.py`, `candidates.py`, Stages A/B |
+| Chiang & Miller | discover dependencies from the data | `structure.dependencies`, `B:deps` call |
+| Baran / HoloClean | repair a dependency violation from the majority | `recommend.majority_fix` |
+| Narayan et al. | few-shot demonstrations | `examples.py`; app: "Learn from my decisions"; eval: `--few-shot K` |
+| CleanAgent (Qi, Miao & Wang) | type-specific standardisers chosen by the FM | `formats.py`; app tab "Standardise formats" |
+| Mondal et al. | one-shot repair of broken semi-structured data | `json_repair.py`; app: shown when a JSON file doesn't parse |
+
+In every case the FM only chooses or proposes; Python checks the result over the full data (the
+standardisers rewrite values themselves and leave unreadable values unchanged; a JSON repair must parse
+and keep every word and number) and the analyst approves before anything changes. Few-shot
+demonstrations never come from the records being judged: in the app they are the analyst's own decisions
+in the session; in the evaluation they are benchmark records outside the dev and test splits.
+
 ## What the FM is for
 
 Generic rules already catch missing values, stray spaces and typos (the `rule-baseline` rows). The FM's
@@ -89,9 +117,39 @@ data dictionary (vet visits). Files live in `knowledge/`; in the app the text is
 editable under *Knowledge for the model* (or add a .md/.txt file). Rule: knowledge describes the data; it
 never contains labelling decisions or the errors to find, otherwise the evaluation would be inflated.
 
+## Evaluation data
+
+Every selection dataset already has ground truth, so no manual labelling is needed
+(sources and licences: `docs/data_sources.md`):
+
+| Dataset | Format | Ground truth | Used for |
+|---|---|---|---|
+| `hospital`, `flights`, `beers`, `rayyan`, `movies` | tabular | Raha benchmark: a cell is an issue where `dirty.csv` differs from `clean.csv` | detection |
+| `hospital_json` | JSON | Hospital converted to nested records (`scripts/make_benchmark_json.py`), dirty vs clean | detection |
+| `injected_csv`, `injected_json` | tabular, JSON | injected errors (`eval/inject.py`) | detection + grouping |
+| `openfda_grouping` | JSON | FDA's harmonised `openfda.generic_name` groups the raw `medicinalproduct` spellings (silver standard) | grouping only |
+| `petnames` | tabular | none: case study, flagged cells checked by hand (`eval/check_sheet.py`) | precision only |
+
+Benchmarks are split with seed 795 into dev 300 rows (FM selection) / test 600 rows (final evaluation,
+used once) / rest, stratified by errors per row (`scripts/make_splits.py`); `hospital_json` uses
+Hospital's split. `openfda_grouping` scores dev + openFDA's unused rest records (dev alone has too few
+variant spellings). Benchmark errors carry no type, so only the mechanically decidable ones (missing,
+whitespace/case) count towards syntactic recall; the rest are `unclassified` and count only in overall F1.
+
+**Pet names** (case study): after the runs, `python -m eval.check_sheet make` writes the union of the
+cells any configuration flagged to `data/labels/petnames_dev_check.csv` (blind: no model names); fill
+`correct` with yes/no, then `python -m eval.check_sheet score` gives each configuration's precision.
+
 ## FM selection
 
-1. Label the dev splits (`data/labels/*_dev.csv`) following `docs/labelling_guide.md`.
+Selection uses only data whose ground truth is provided: the Raha benchmark tables (Hospital, Beers,
+Rayyan, Flights, Movies), Hospital-JSON and openFDA drug names. Results are reported per dataset, per format
+(tabular vs JSON) and combined (formats weighted equally), with accuracy, precision, recall and F1. After a
+run, `python -m eval.extract_cases --model <name>` pulls the three slide cases (Beers, Hospital, openFDA)
+from the run: real errors, what the FM found and recommended, and whether the result matches.
+
+1. The default datasets (dev splits) are tabular = the five benchmarks + `injected_csv`, JSON =
+   `hospital_json` + `injected_json` + `openfda_grouping`. Nothing to label.
 2. Fill model ids and prices in `eval/models.json` (from each provider's official pages; record the date).
    `python -m eval.check_models --list` shows the model ids your keys can use; then
    `python -m eval.check_models` sends one tiny request per model (wrong ids, missing keys or models that
@@ -104,7 +162,7 @@ never contains labelling decisions or the errors to find, otherwise the evaluati
    no-knowledge ablation):
    `python -m eval.run_selection --knowledge both`
 5. Read `eval/results/selection_summary.md`. Each run measures **detection** (all datasets) and
-   **category grouping** (injected datasets, where the correct group of every value is known). The
+   **category grouping** (injected datasets and openFDA, where the correct group of every value is known). The
    decision rule is applied **per format**: the cheapest configuration whose detection F1 *and* semantic
    grouping recovery (synonyms, alternative forms, misplaced values) are both within 0.05 of the best,
    with ≥ 95% schema-valid responses and median latency ≤ 10 s. Tabular and JSON data can each get their

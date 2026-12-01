@@ -3,6 +3,7 @@
   profile + structural statistics (Python) -> A: semantic profile (FM)
   -> B: per field, the FM judges the candidates the statistics found and may add issues they missed
   -> B-deps: the FM judges dependencies between fields and duplicate records (if the statistics found any)
+  -> B-propose: the FM proposes dependencies from what the fields mean; Python checks each against the data
   -> B-cross: relationships/duplicates (FM, only if A found relationships)
   -> verify (Python): selector runs on the full data, evidence ids must exist and match.
 Accepted candidates get their selector from Python (fmclean/candidates.py), not from the FM.
@@ -16,11 +17,11 @@ from typing import Any
 from fmclean.fm import prompts
 from fmclean.fm.client import FMClient, FMResult
 from fmclean.candidates import Candidate, dataset_candidates, field_candidates
-from fmclean.fm.schemas import ISSUES, JUDGED_ISSUES, SEMANTIC_PROFILE
+from fmclean.fm.schemas import DEPENDENCY_PROPOSALS, ISSUES, JUDGED_ISSUES, SEMANTIC_PROFILE
 from fmclean.profile import as_text, overview, profile_field
 from fmclean.records import CellKey, Dataset, cell_id, parse_cell_id
 from fmclean.selectors import SelectorError, describe, run_selector
-from fmclean.structure import structural_profile
+from fmclean.structure import _majority, dependency_groups, dependency_violations, scope_of, structural_profile
 
 BROAD_SHARE = 0.5  # selectors matching more than this share of a field are flagged for the analyst
 
@@ -181,6 +182,63 @@ def _sample_records(ds: Dataset, n: int = 15) -> list[dict]:
     return out
 
 
+MIN_GROUPS = 3  # a proposed dependency is checked only where at least this many entities have 2+ values
+MIN_CLEAR_SHARE = 0.5  # ... and at least this share of them have a clear majority value (else the data contradicts it)
+
+
+def _field_counts(ds: Dataset, semantic: dict | None) -> list[dict]:
+    meaning = {f.get("field"): f for f in (semantic or {}).get("fields", []) if isinstance(f, dict)}
+    out = []
+    for f in ds.fields:
+        texts = [as_text(v).strip() for _, v in ds.values(f) if as_text(v).strip()]
+        m = meaning.get(f, {})
+        out.append({"field": f, "label": ds.labels.get(f, f), "meaning": m.get("meaning"),
+                    "semantic_type": m.get("semantic_type"), "n_values": len(texts), "n_distinct": len(set(texts))})
+    return out
+
+
+def proposed_dependencies(ds: Dataset, res: FMResult, covered: set) -> tuple[list[Issue], list[Issue]]:
+    """The FM's proposals -> (issues to verify, proposals the data does not support, as dropped issues).
+    Python decides: both fields exist in the same record or array, enough entities have several values, most of
+    them agree on one value, and some values break it. covered: (determinant, dependent) pairs already accepted."""
+    from fmclean.candidates import _selector
+    keep, rejected = [], []
+    props = res.data.get("dependencies") or [] if isinstance(res.data, dict) else []
+    for n, d in enumerate(props[:10]):
+        a, b = str(d.get("determinant", "")), str(d.get("dependent", ""))
+        sel = _selector("dependency_violation", b, other_field=a)
+        issue = Issue(id=f"P{n + 1}", issue_type="cross_field_violation", selector=sel,
+                      explanation=str(d.get("reason", "")), evidence_ids=[], confidence=float(d.get("confidence") or 0),
+                      source="fm")
+        why = None
+        if a not in ds.fields or b not in ds.fields or a == b:
+            why = "proposed fields do not exist"
+        elif scope_of(a) != scope_of(b):
+            why = "fields are not in the same record or array"
+        elif (a, b) in covered:
+            continue  # already found by the statistics and accepted
+        else:
+            multi = [g for g in dependency_groups(ds, a, b, include_empty=True).values()
+                     if len([v for _, v in g if v]) >= 2]
+            clear = sum(_majority(g) is not None for g in multi)
+            cells = dependency_violations(ds, a, b)
+            if len(multi) < MIN_GROUPS:
+                why = f"too few entities with several values to check ({len(multi)})"
+            elif clear < MIN_CLEAR_SHARE * len(multi):
+                why = f"the data does not support it: a clear majority value in only {clear} of {len(multi)} groups"
+            elif not cells:
+                why = "no value breaks it"
+            else:
+                issue.evidence_ids = [cell_id(c) for c in cells[:3]]
+                if all(not as_text(ds.cells.get(c)).strip() for c in cells):
+                    issue.issue_type = "missing_value"
+                keep.append(issue)
+                continue
+        issue.status, issue.drop_reason = "dropped", f"proposed dependency: {why}"
+        rejected.append(issue)
+    return keep, rejected
+
+
 def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str | None = None,
                      feedback: str | None = None) -> FMResult:
     return client.complete_json(prompts.SYSTEM_A,
@@ -190,7 +248,8 @@ def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str
 
 def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = True,
            fields: list[str] | None = None, progress=None, knowledge: str | None = None,
-           feedback: str | None = None, examples=None, k_examples: int = 8) -> DetectionResult:
+           feedback: str | None = None, examples=None, k_examples: int = 8,
+           propose_dependencies: bool = True) -> DetectionResult:
     """knowledge: optional documentation of the data (data dictionary, survey questions, code tables),
     given to every FM stage. Must contain source documentation only, never ground-truth labels.
     feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize()).
@@ -235,6 +294,17 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
         calls.append(res)
         issues += _judged(res, deps)
 
+    rejected: list[Issue] = []
+    if propose_dependencies and semantic and not fields:
+        res = client.complete_json(prompts.SYSTEM_P, prompts.user_p(_field_counts(ds, semantic), ds.kind, knowledge,
+                                                                    feedback),
+                                   DEPENDENCY_PROPOSALS, schema_name="dependency_proposals", stage="B:propose", run=run)
+        calls.append(res)
+        covered = {(i.selector.get("other_field"), i.field) for i in issues
+                   if i.selector.get("kind") == "dependency_violation"}
+        found, rejected = proposed_dependencies(ds, res, covered)
+        issues += found
+
     if relationships:
         res = client.complete_json(
             prompts.SYSTEM_B_CROSS,
@@ -246,6 +316,7 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
 
     for i in issues:
         verify(ds, i)
+    issues += rejected  # shown with their reason among the dropped issues
     return DetectionResult(dataset=ds.name, semantic=semantic, issues=issues, calls=calls)
 
 

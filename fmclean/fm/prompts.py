@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v14"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v15"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -41,6 +41,10 @@ PROMPT_VERSION = "v14"  # v2: domain knowledge in every stage; v3: neutral examp
 #                            Mondal et al.)
 #                        v14: the analyst's feedback also goes to Stage A (semantic profile) and B:cross; without
 #                            feedback every prompt is identical to v13
+#                        v15: one new call (B:propose): the FM proposes, from what the fields mean, which field
+#                            determines which; Python checks each against the data. Statistics alone miss real
+#                            dependencies that the data breaks often (several sources disagreeing). All other
+#                            prompts are unchanged
 
 
 def _feedback(feedback: str | None) -> str:
@@ -345,3 +349,19 @@ def user_r(part: str, error: str, whole: bool, context_before: str = "", context
     if context_after:
         out += f"\n\nText just after the part (do not return it):\n<after>\n{context_after}\n</after>"
     return out
+
+
+# ------------------------------------------------------------------ dependencies proposed from meaning (v15)
+SYSTEM_P = """You know what the fields of a dataset mean. List the functional dependencies that hold in the real
+world: field A determines field B when every record about the same A must have the same B (a postal code
+determines its city; an order id determines its order date; an entity's identifier determines its fixed
+attributes). Include dependencies the data may break often, e.g. when several sources report on the same entity
+and disagree: those breaks are the errors to find. Do not list coincidences of this data, a field that only
+narrows the other down, or pairs where B legitimately varies for one A (a patient id does not determine a visit
+date). Use the exact field identifiers given; A must be a field whose values repeat. At most 10, most certain
+first, each with a one-sentence reason and a confidence 0-1. An empty list is a valid answer."""
+
+
+def user_p(fields: list[dict], kind: str, knowledge: str | None = None, feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}\n\n"
+            f"Fields (meaning from profiling; counts from the data):\n{_j(fields)}")

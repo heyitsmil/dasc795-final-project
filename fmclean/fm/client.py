@@ -77,8 +77,11 @@ class FMClient:
     """Base class: caching, logging, schema validation. Adapters implement _call()."""
 
     def __init__(self, spec: ModelSpec, cache_dir: str | Path | None = None, log_path: str | Path = "logs/fm_calls.jsonl",
-                 use_cache: bool = True):
+                 use_cache: bool = True, cache_only: bool | None = None):
+        """cache_only: answer only from the cache; a call that is not cached returns an error and is never sent
+        (no cost). Default: the FMCLEAN_CACHE_ONLY environment variable (e.g. for re-running saved results)."""
         self.spec = spec
+        self.cache_only = bool(os.environ.get("FMCLEAN_CACHE_ONLY")) if cache_only is None else cache_only
         # Default cache outside the project: a synced folder (e.g. iCloud Documents) can offload or slow it.
         self.cache_dir = Path(cache_dir or os.environ.get("FMCLEAN_CACHE_DIR") or Path.home() / ".cache" / "cs795" / "fm")
         self.log_path = Path(log_path)
@@ -100,6 +103,10 @@ class FMClient:
             res = FMResult(**json.loads(cache_file.read_text()))
             res.cached = True
             return res
+        if self.cache_only:
+            return FMResult(data=None, raw_text="", schema_valid=False, model=self.spec.model,
+                            provider=self.spec.provider, stage=stage,
+                            error="not in the cache (cache-only mode: no call was sent)")
 
         t0 = time.perf_counter()
         try:
@@ -254,7 +261,8 @@ def has_credentials(provider: str) -> bool:
 def make_client(spec: ModelSpec, **kw) -> FMClient:
     if spec.provider == "fake":
         from fmclean.fm.fake import FakeClient
-        return FakeClient(spec, **{"use_cache": False, **kw})  # demo answers depend on the data, not the prompt
+        # demo answers depend on the data, not the prompt; it is free, so cache-only mode never blocks it
+        return FakeClient(spec, **{"use_cache": False, "cache_only": False, **kw})
     return ADAPTERS[spec.provider](spec, **kw)
 
 

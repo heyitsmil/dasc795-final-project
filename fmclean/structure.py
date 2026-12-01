@@ -312,33 +312,45 @@ def _units(ds: Dataset, f: str) -> dict[tuple, tuple[CellKey, str]]:
     return out
 
 
-def dependency_groups(ds: Dataset, a: str, b: str, units: dict | None = None) -> dict[str, list[tuple[CellKey, str]]]:
-    """Value of A -> the (cell, value) of B in every record or array element that has both."""
+def dependency_groups(ds: Dataset, a: str, b: str, units: dict | None = None,
+                      include_empty: bool = False) -> dict[str, list[tuple[CellKey, str]]]:
+    """Value of A -> the (cell, value) of B in every record or array element that has both (with
+    include_empty, also the empty values of B)."""
     units = units or {}
     a_units = units.get(a) or _units(ds, a)
     b_units = units.get(b) or _units(ds, b)
     groups: dict[str, list[tuple[CellKey, str]]] = defaultdict(list)
     for u, (_, av) in a_units.items():
-        if av and u in b_units and b_units[u][1]:
+        if av and u in b_units and (include_empty or b_units[u][1]):
             groups[av].append(b_units[u])
     return groups
 
 
-def dependency_majorities(ds: Dataset, a: str, b: str) -> dict[CellKey, str]:
+def _majority(group: list[tuple[CellKey, str]]) -> tuple[str, int, int] | None:
+    """The value most non-empty units in the group share, its count and the number of non-empty units;
+    None without a clear majority (more than half, and at least two)."""
+    values = [v for _, v in group if v]
+    if len(values) < 2:
+        return None
+    majority, m = Counter(values).most_common(1)[0]
+    return (majority, m, len(values)) if m > len(values) / 2 and m >= 2 else None
+
+
+def dependency_majorities(ds: Dataset, a: str, b: str, fill_empty: bool = True) -> dict[CellKey, str]:
     """Each cell of B that breaks 'A determines B' -> the value of B that most units sharing its value of A
-    have. Only groups with a clear majority (more than half) count: without one, nothing is a violation."""
+    have. With fill_empty, empty cells of B in such a group get that value too (imputation from the other
+    records, as in Baran). Groups without a clear majority are left alone."""
     out = {}
-    for g in dependency_groups(ds, a, b).values():
-        if len(g) < 2:
-            continue
-        majority, m = Counter(v for _, v in g).most_common(1)[0]
-        if len(g) / 2 < m < len(g):
-            out.update({k: majority for k, v in g if v != majority})
+    for g in dependency_groups(ds, a, b, include_empty=fill_empty).values():
+        maj = _majority(g)
+        if maj is not None:
+            out.update({k: maj[0] for k, v in g if v != maj[0]})
     return out
 
 
 def dependency_violations(ds: Dataset, a: str, b: str) -> list[CellKey]:
-    """Cells of B whose value differs from the majority value of B among units sharing their value of A."""
+    """Cells of B that differ from (or, empty, could be filled with) the majority value of B among units
+    sharing their value of A."""
     return list(dependency_majorities(ds, a, b))
 
 
@@ -363,11 +375,13 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
             b_values = Counter(v for _, v in units[b].values() if v)
             if not b_values or b_values.most_common(1)[0][1] / sum(b_values.values()) > max_constant_share:
                 continue  # B (almost) constant: trivially determined
-            multi = {av: g for av, g in dependency_groups(ds, a, b, units).items() if len(g) >= 2}
+            all_groups = dependency_groups(ds, a, b, units, include_empty=True)
+            multi = {av: [x for x in g if x[1]] for av, g in all_groups.items()}
+            multi = {av: g for av, g in multi.items() if len(g) >= 2}
             if len(multi) < min_groups:
                 continue
             support = sum(len(g) for g in multi.values())
-            to_change, violations = 0, []
+            to_change, to_fill, violations, fill = 0, 0, [], []
             for av, g in multi.items():
                 counts = Counter(v for _, v in g)
                 majority, m = counts.most_common(1)[0]
@@ -375,11 +389,19 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
                     to_change += len(g) - m
                     violations.append({"when": av, "majority": majority, "majority_count": m,
                                        "other": [{"value": v, "id": cell_id(k)} for k, v in g if v != majority][:5]})
+                maj = _majority(g)
+                empties = [k for k, v in all_groups[av] if not v]
+                if maj is not None and empties:
+                    to_fill += len(empties)
+                    fill.append({"when": av, "majority": maj[0], "majority_count": maj[1],
+                                 "empty": [cell_id(k) for k in empties[:5]]})
             rate = to_change / support
-            if 0 < rate <= max_violation_rate:
+            if rate <= max_violation_rate and (to_change or to_fill):
                 results.append({"determinant": a, "dependent": b, "groups": len(multi), "support": support,
                                 "values_to_change": to_change, "violation_rate": round(rate, 4),
-                                "violations": sorted(violations, key=lambda x: -x["majority_count"])[:n_violations]})
+                                "empty_to_fill": to_fill,
+                                "violations": sorted(violations, key=lambda x: -x["majority_count"])[:n_violations],
+                                "fillable": sorted(fill, key=lambda x: -x["majority_count"])[:n_violations]})
     results.sort(key=lambda r: (r["violation_rate"], -r["support"]))
     return results[:n_results]
 

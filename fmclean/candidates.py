@@ -112,14 +112,20 @@ def dataset_candidates(ds: Dataset, prof: dict, max_candidates: int = 15) -> lis
     """Dependencies between fields (with the values that break them) and duplicate records."""
     out: list[Candidate] = []
     for d in prof["dependencies"][:max_candidates]:
-        examples = [o["id"] for v in d["violations"] for o in v["other"]]
+        examples = [o["id"] for v in d["violations"] for o in v["other"]] + [e for f in d.get("fillable", []) for e in f["empty"]]
         shown = "; ".join(f"for {d['determinant']}='{v['when']}': usually '{v['majority']}' ({v['majority_count']}), "
                           f"but {', '.join(repr(o['value']) for o in v['other'][:3])}" for v in d["violations"][:3])
-        out.append(Candidate(f"D{len(out) + 1}", d["dependent"], "dependency", "cross_field_violation",
-                             f"'{d['determinant']}' determines '{d['dependent']}' in {d['groups']} groups, except "
-                             f"{d['values_to_change']} of {d['support']} values. {shown}",
+        filled = "; ".join(f"for {d['determinant']}='{f['when']}': empty in {len(f['empty'])}, elsewhere "
+                           f"'{f['majority']}' ({f['majority_count']})" for f in d.get("fillable", [])[:3])
+        n_fill = d.get("empty_to_fill", 0)
+        detail = (f"'{d['determinant']}' determines '{d['dependent']}' in {d['groups']} groups, except "
+                  f"{d['values_to_change']} of {d['support']} values. {shown}")
+        if n_fill:
+            detail += f" {n_fill} empty values could be filled from the other records with the same value: {filled}"
+        out.append(Candidate(f"D{len(out) + 1}", d["dependent"], "dependency",
+                             "cross_field_violation" if d["values_to_change"] else "missing_value", detail,
                              _selector("dependency_violation", d["dependent"], other_field=d["determinant"]),
-                             examples[:3], [], d["values_to_change"]))
+                             examples[:3], [], d["values_to_change"] + n_fill))
     dup = prof["duplicate_records"]
     keys = [f for f in ds.fields if not ds.is_array_field(f) and f not in dup["ignored_fields"]]
     if dup["n_groups"] and keys and len(keys) == len(ds.fields) - len(dup["ignored_fields"]):

@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v8"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v9"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -24,6 +24,8 @@ PROMPT_VERSION = "v8"  # v2: domain knowledge in every stage; v3: neutral exampl
 #                            add issues they missed; a dataset-level call judges dependencies and duplicates
 #                        v8: Stage B states the target, analysis-ready values (as Cocoon's type and
 #                            missing-value steps assume): numbers without units, missing values empty
+#                        v9: Stage A's expected format is that target too, not the forms it sees; Stage B
+#                            also gets dependency candidates for empty values the other records can fill
 
 
 def _feedback(feedback: str | None) -> str:
@@ -52,7 +54,9 @@ From field names, labels, statistics and example values, infer what the dataset 
 each field means. Your profile will be used as the expectations against which values are checked.
 
 For every field give: its meaning, a semantic type (e.g. "postal code", "currency amount",
-"product category", "ISO date"), the expected format if one is natural, the allowed values if the
+"product category", "ISO date"), the expected format of a clean, analysis-ready value (not every form
+you see: a plain number when the unit is part of the field's meaning, e.g. 12 for a field of ounces, and
+an empty value rather than a placeholder for missing), the allowed values if the
 field is categorical (empty list otherwise), a plausible numeric range if numeric (null otherwise),
 and whether an empty value is legitimate. Labels may be survey questions or coded API names:
 use them. If a field holds codes, say what the codes mean when you know; say "unknown" otherwise.

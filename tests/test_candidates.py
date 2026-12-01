@@ -31,7 +31,7 @@ def kinds(cands):
 
 
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v10"
+    assert PROMPT_VERSION == "v11"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 
@@ -131,3 +131,14 @@ def test_empty_values_filled_from_dependencies(tmp_path):
     rec = recommend(ds, issue, client=None)
     assert rec.preview == [{"id": "3:state", "before": "", "after": "OR", "changed": True},
                            {"id": "9:state", "before": "", "after": "WI", "changed": True}]
+
+
+def test_form_check_counts_forms():
+    from fmclean.candidates import form_check
+    beers = {"units": [{"unit": "oz.", "count": 102}, {"unit": "ounce", "count": 82}, {"unit": "oz", "count": 81}],
+             "n_plain_numbers": 15}
+    movies = {"units": [{"unit": "min", "count": 283}, {"unit": "hr.", "count": 2}], "n_plain_numbers": 0}
+    abv = {"units": [{"unit": "%", "count": 85}], "n_plain_numbers": 210}
+    assert form_check(beers)[0] and form_check(abv)[0]
+    assert not form_check(movies)[0] and "convention is 'min'" in form_check(movies)[1]
+    assert form_check({}) == (False, "")

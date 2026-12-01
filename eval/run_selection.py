@@ -4,6 +4,7 @@
   python -m eval.run_selection --knowledge both         # also without knowledge (ablation)
   python -m eval.run_selection --models claude-haiku-5-5 fake --datasets debug --runs 1
   python -m eval.run_selection --estimate              # cost estimate only: no model is called
+  python -m eval.run_selection --few-shot 8 --tag fewshot   # k demonstrations per field (eval/few_shot.py)
   python -m eval.check_models                           # one tiny request per model before a real run
 
 Outputs (eval/results/):
@@ -37,6 +38,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from eval.datasets import BENCHMARKS, ROOT, SPECS, load_knowledge, load_split
+from eval.few_shot import available, benchmark_examples
 from eval.grouping import GROUPING_FIELDS, evaluate_grouping
 from eval.score import NotLabelled, load_gold, score, write_rows
 from fmclean.baseline import detect_rules
@@ -114,8 +116,8 @@ def usable(spec: ModelSpec) -> str | None:
     return None
 
 
-def config_name(spec: ModelSpec, use_knowledge: bool) -> str:
-    return f"{spec.name}{'' if use_knowledge else ' (no knowledge)'}"
+def config_name(spec: ModelSpec, use_knowledge: bool, few_shot: int = 0) -> str:
+    return f"{spec.name}{'' if use_knowledge else ' (no knowledge)'}{f' (few-shot {few_shot})' if few_shot else ''}"
 
 
 def grouping_only(name: str) -> bool:
@@ -135,14 +137,20 @@ def write_run(cfg: str, name: str, run: int, res) -> None:
     (out_dir / f"run{run}.json").write_text(json.dumps(data, indent=1, default=str))
 
 
-def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int, grouping: bool = True) -> dict:
+def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int, grouping: bool = True,
+            few_shot: int = 0) -> dict:
+    """few_shot: k demonstrations per field from labelled records outside the sample (eval/few_shot.py);
+    datasets without such records run zero-shot (the row's few_shot column says 0)."""
     client = make_client(spec)
     if spec.provider == "fake":
         client.dataset = ds
     knowledge = load_knowledge(name) if use_knowledge else None
-    cfg = config_name(spec, use_knowledge)
+    k = few_shot if few_shot and available(name) else 0
+    examples = benchmark_examples(name) if k else None
+    cfg = config_name(spec, use_knowledge, few_shot)
     t0 = time.perf_counter()
-    res = None if grouping_only(name) else detect(ds, client, run=run, knowledge=knowledge)
+    res = None if grouping_only(name) else detect(ds, client, run=run, knowledge=knowledge, examples=examples,
+                                                  k_examples=k or 8)
     group_metrics, group_calls = ({}, [])
     if grouping and name in GROUPING_FIELDS:
         group_metrics, group_calls = evaluate_grouping(name, ds, client, knowledge, run)
@@ -156,7 +164,7 @@ def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int,
     row = {
         "config": cfg, "model": spec.name, "provider": spec.provider, "model_id": spec.model,
         "params": json.dumps(spec.params), "knowledge": "docs" if knowledge else "none",
-        "prompt_version": PROMPT_VERSION, "dataset": name, "format": FORMAT.get(name, ""), "run": run,
+        "prompt_version": PROMPT_VERSION, "few_shot": k, "dataset": name, "format": FORMAT.get(name, ""), "run": run,
         "n_records": len(ds.records), "n_calls": len(all_calls),
         "schema_valid_rate": round(sum(c.schema_valid for c in all_calls) / len(all_calls), 4) if all_calls else 0,
         "call_errors": sum(c.error is not None for c in all_calls),
@@ -350,7 +358,13 @@ def main() -> None:
     ap.add_argument("--no-grouping", action="store_true", help="skip category grouping (detection only)")
     ap.add_argument("--estimate", action="store_true", help="estimate tokens and cost without calling any model")
     ap.add_argument("--tag", default="selection", help="prefix for the result files")
+    ap.add_argument("--few-shot", type=int, default=0, metavar="K",
+                    help="K labelled demonstrations per field from records outside the sample (default 0: zero-shot)")
     args = ap.parse_args()
+    if args.few_shot and args.split == "rest":
+        sys.exit("--few-shot takes its demonstrations from the rest split; evaluate on dev or test")
+    if args.few_shot and args.tag == "selection":
+        sys.exit("--few-shot needs its own --tag (the zero-shot selection files are not overwritten)")
 
     datasets = {}
     for name in args.datasets:
@@ -397,7 +411,8 @@ def main() -> None:
                 if not plan.covers(name):
                     continue
                 for run in range(plan.runs):
-                    row = run_one(spec, use_k, name, ds, gold, run, grouping=not args.no_grouping)
+                    row = run_one(spec, use_k, name, ds, gold, run, grouping=not args.no_grouping,
+                                  few_shot=args.few_shot)
                     row["plan"] = plan.describe()
                     print(f"  {row['config']:>32} {name:<14} run {run}: F1={row.get('f1', '–')} "
                           f"grouping={row.get('grouping_semantic', '–')} "

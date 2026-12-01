@@ -189,10 +189,13 @@ def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str
 
 def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = True,
            fields: list[str] | None = None, progress=None, knowledge: str | None = None,
-           feedback: str | None = None) -> DetectionResult:
+           feedback: str | None = None, examples=None, k_examples: int = 8) -> DetectionResult:
     """knowledge: optional documentation of the data (data dictionary, survey questions, code tables),
     given to every FM stage. Must contain source documentation only, never ground-truth labels.
-    feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize())."""
+    feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize()).
+    examples: optional few-shot demonstrations (fmclean.examples.Examples), up to k_examples per field in
+    Stage B; they must come from other records than the ones judged (the analyst's decisions, or labelled
+    records outside the evaluation sample)."""
     calls: list[FMResult] = []
     semantic: dict[str, Any] | None = None
     relationships: list[dict] = []
@@ -215,7 +218,8 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
         cands = field_candidates(ds, f, structure["fields"][f], f"B{n + 1}")
         res = client.complete_json(prompts.SYSTEM_B,
                                    prompts.user_b(profile_field(ds, f), by_field.get(f), rels, ds.kind, knowledge,
-                                                  feedback, [c.view() for c in cands]),
+                                                  feedback, [c.view() for c in cands],
+                                                  examples.for_field(f, k_examples) if examples else None),
                                    JUDGED_ISSUES, schema_name="issue_judgements", stage=f"B:{f}", run=run)
         calls.append(res)
         issues += _judged(res, cands) + _issues_from(res, "fm", f"B{n + 1}", f)

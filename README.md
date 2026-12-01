@@ -28,18 +28,24 @@ fmclean/            the tool
   actions.py        cleaning operations: preview, apply, export baseline.py    rule-based detector (no FM)
   standardize.py    group values that mean the same thing into categories (FM knowledge)
   feedback.py       session feedback (decisions, reasons, questions, comments) fed into later prompts
+  formats.py        type-specific format standardisers (dates, times, phones, e-mail, URLs, numbers, yes/no;
+                    after CleanAgent): the FM picks standardiser + target per field, Python rewrites
+  examples.py       few-shot demonstrations (after Narayan et al.): the analyst's decisions as labelled values
+  json_repair.py    one-shot repair of broken JSON structure (after Mondal et al.), content check + diff
 app.py              Streamlit analyst interface
 eval/
   datasets.py       dataset specs and splits                  inject.py      error injector (exact ground truth)
   score.py          gold (labels / injected / benchmark dirty-vs-clean) + cell-level precision / recall / F1
   run_selection.py  FM comparison + decision rule             check_sheet.py 'check what is flagged' sheets (precision)
   check_models.py   one tiny request per candidate model      estimate.py       pre-run token/cost estimate
+  few_shot.py       demonstrations for --few-shot K: benchmark records outside dev and test ("rest" split)
   grouping.py       scoring of category grouping (injected data; openFDA harmonised names) by variant type
   run_standardize.py  category grouping report + review sheets for real data
   models.json       candidate models and prices
 scripts/            fetch_openfda, make_injected, make_splits, make_benchmark_json, make_label_sheets
 knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
 data/               raw/ (+ raw/raha: benchmark dirty/clean pairs, raw/docs: openFDA field reference),
+                    samples/ (broken_contacts.json: synthetic broken JSON for the repair/format demo),
                     benchmark/ (Hospital as nested JSON), injected/, splits/, labels/
 docs/               labelling_guide.md, data_sources.md
 tests/              offline tests (no API keys needed)
@@ -68,6 +74,23 @@ and **Apply** the approved ones (Undo restores the previous version; the cleaned
 be downloaded). Without API keys the app uses the **Offline demo** model, a rule-based stand-in for trying
 the interface. With keys in `.env`, the models from `eval/models.json` appear under *Advanced settings*.
 Every decision is appended to `logs/decisions.jsonl` (acceptance / modification / rejection rates).
+
+## Techniques from the reference papers
+
+| Paper | Technique | Where |
+|---|---|---|
+| Cocoon (Huang & Wu; Zhang, Huang & Wu) | profile with statistics, then ask the FM narrow questions | `structure.py`, `candidates.py`, Stages A/B |
+| Chiang & Miller | discover dependencies from the data | `structure.dependencies`, `B:deps` call |
+| Baran / HoloClean | repair a dependency violation from the majority | `recommend.majority_fix` |
+| Narayan et al. | few-shot demonstrations | `examples.py`; app: "Learn from my decisions"; eval: `--few-shot K` |
+| CleanAgent (Qi, Miao & Wang) | type-specific standardisers chosen by the FM | `formats.py`; app tab "Standardise formats" |
+| Mondal et al. | one-shot repair of broken semi-structured data | `json_repair.py`; app: shown when a JSON file doesn't parse |
+
+In every case the FM only chooses or proposes; Python checks the result over the full data (the
+standardisers rewrite values themselves and leave unreadable values unchanged; a JSON repair must parse
+and keep every word and number) and the analyst approves before anything changes. Few-shot
+demonstrations never come from the records being judged: in the app they are the analyst's own decisions
+in the session; in the evaluation they are benchmark records outside the dev and test splits.
 
 ## What the FM is for
 

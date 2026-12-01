@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v12"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v13"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -35,6 +35,10 @@ PROMPT_VERSION = "v12"  # v2: domain knowledge in every stage; v3: neutral examp
 #                            new candidates for broken encodings and separators; dependencies with a varied
 #                            dependent may break up to 25% (scaled), e.g. several sources disagreeing
 #                            (Stage A's expected format says the same about separators)
+#                        v13: optional few-shot examples in Stages B and C (after Narayan et al.; without
+#                            examples the B and C prompts are identical to v12); new prompts for format
+#                            standardisers (F, after CleanAgent) and one-shot JSON structure repair (R, after
+#                            Mondal et al.)
 
 
 def _feedback(feedback: str | None) -> str:
@@ -51,6 +55,17 @@ def _knowledge(knowledge: str | None) -> str:
         return ""
     return ("Domain knowledge supplied by the analyst (documentation of this data; treat it as authoritative "
             "for field meanings, codes and valid values):\n<knowledge>\n" + knowledge.strip() + "\n</knowledge>\n\n")
+
+
+def _examples(examples: list[dict] | None) -> str:
+    """Few-shot demonstrations (after Narayan et al.): values of this field from OTHER records whose verdict a
+    person gave (the analyst's decisions in this session, or labelled records outside the evaluation sample)."""
+    if not examples:
+        return ""
+    return ("Labelled examples from this field (values from other records, judged by a person; use them to learn "
+            "the field's conventions and which kinds of values are errors and how they are corrected. They are "
+            "examples, not the values to judge):\n<examples>\n" + "\n".join(_j(e) for e in examples)
+            + "\n</examples>\n\n")
 
 
 def _j(obj) -> str:
@@ -164,8 +179,9 @@ def user_dependencies(candidates: list[dict], semantic_fields: list[dict], kind:
 
 
 def user_b(field_profile: dict, semantic: dict | None, relationships: list[dict], kind: str,
-           knowledge: str | None = None, feedback: str | None = None, candidates: list[dict] | None = None) -> str:
-    parts = [_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}"]
+           knowledge: str | None = None, feedback: str | None = None, candidates: list[dict] | None = None,
+           examples: list[dict] | None = None) -> str:
+    parts = [_knowledge(knowledge) + _feedback(feedback) + _examples(examples) + f"Format: {kind}"]
     if semantic:
         parts.append(f"Semantic profile of this field:\n{_j(semantic)}")
     if relationships:
@@ -206,8 +222,8 @@ two sentences and state its risk (what could be lost or wrongly changed)."""
 
 
 def user_c(issue: dict, semantic: dict | None, affected_values: list[dict], n_cells: int,
-           knowledge: str | None = None, feedback: str | None = None) -> str:
-    return (_knowledge(knowledge) + _feedback(feedback) + f"Issue:\n{_j(issue)}\n\nField profile:\n{_j(semantic)}\n\n"
+           knowledge: str | None = None, feedback: str | None = None, examples: list[dict] | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + _examples(examples) + f"Issue:\n{_j(issue)}\n\nField profile:\n{_j(semantic)}\n\n"
             f"Affected cells: {n_cells}. Distinct affected values with counts:\n{_j(affected_values)}")
 
 
@@ -267,3 +283,62 @@ def user_s2(label: str, categories: list[dict], attributes: list[dict], unknown_
     return (_knowledge(knowledge) + _feedback(feedback)
             + f"Field: {label}\nCategories:\n{_j(categories)}\nUnknown label: {unknown_label}\n"
             f"Attributes:\n{_j(attributes)}\n\nValues to assign ({len(values)}):\n{_j(values)}")
+
+
+# ------------------------------------------------------------------ format standardisers (after CleanAgent)
+SYSTEM_F = """You choose type-specific standardisers for the fields of a dataset. A library of standardisers
+(listed below) rewrites values into one format; Python runs it over every value, leaves values it cannot read
+unchanged, and the analyst approves each field before anything changes. You only choose.
+
+For EVERY field you receive, give one entry:
+- standardizer: the one whose type matches what the field MEANS (its label, meaning and examples), or null
+  when none fits (names, codes, free text, identifiers, categories, measurements with units). A field of
+  numbers that are identifiers or codes (postal codes, ids, order numbers) gets null: their leading zeros
+  and digits are part of the value.
+- target: one of that standardiser's targets. Prefer the format most of the field's values already use; use
+  the standard form (ISO dates, E.164 phone numbers, 24-hour times) only when the field mixes formats.
+- date_order (dates only): how numeric dates such as 03/04/2020 are written in this field: MDY, DMY or YMD.
+  Use "date_order_shown_by_values" when given; otherwise the field's documentation or origin.
+- country_code (phone, E.164 only): the calling code for numbers written without one (e.g. "1", "44"),
+  only if the data or its documentation shows the country; null otherwise.
+- decimal_mark (numbers only): "." or ",".
+- reason: one sentence.
+Fill unused properties with null. Respect any domain knowledge and analyst feedback."""
+
+
+def user_f(menu: list[dict], fields: list[dict], kind: str, knowledge: str | None = None,
+           feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}\n\nStandardisers:\n{_j(menu)}\n\n"
+            f"Fields (with example values, most common first, then rare ones):\n{_j(fields)}")
+
+
+# ------------------------------------------------------------------ JSON structure repair (after Mondal et al.)
+SYSTEM_R = """You repair the STRUCTURE of broken JSON text so that it parses, changing as little as possible.
+Fix only syntax: missing or extra commas, brackets and braces; single quotes or missing quotes around keys and
+strings; unescaped quotes, backslashes or line breaks inside strings; comments; Python or JavaScript literals
+(True, False, None, undefined, NaN) -> true, false, null. Never change, add, drop, reorder or translate any key or
+value; keep numbers exactly as written. If a value's boundaries are truly unclear, keep its text inside one
+string. Return the repaired text of exactly the part you were given (no surrounding text, no code fences) and
+list each change in a few words.
+
+Example (one-shot):
+Broken:
+{'id': 7, "name": "Ana "Nana" Ruiz", tags: ["a", "b",], "active": True
+ "note": "first line
+second line"}
+Repaired:
+{"id": 7, "name": "Ana \\"Nana\\" Ruiz", "tags": ["a", "b"], "active": true,
+ "note": "first line\\nsecond line"}
+Changes: quoted the keys 'id' and tags; escaped the quotes around Nana; removed the trailing comma after "b";
+True -> true; added the missing comma after true; escaped the line break in note."""
+
+
+def user_r(part: str, error: str, whole: bool, context_before: str = "", context_after: str = "") -> str:
+    where = "the whole file" if whole else "one part of a larger file (repair only this part)"
+    out = f"The JSON parser reports: {error}\nYou receive {where}.\n\n"
+    if context_before:
+        out += f"Text just before the part (do not return it):\n<before>\n{context_before}\n</before>\n\n"
+    out += f"Broken:\n<part>\n{part}\n</part>"
+    if context_after:
+        out += f"\n\nText just after the part (do not return it):\n<after>\n{context_after}\n</after>"
+    return out

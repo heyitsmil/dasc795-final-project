@@ -138,6 +138,8 @@ class FakeClient(FMClient):
                  "notes": None} for f in fields]}
         elif schema_name == "format_plan":
             out = self._format_plan(user)
+        elif schema_name == "dependency_proposals":
+            out = {"dependencies": self.spec.params.get("propose", [])}  # the demo proposes none unless told to
         elif schema_name == "json_repair":
             out = self._repair(user)
         elif schema_name == "issue_judgements":

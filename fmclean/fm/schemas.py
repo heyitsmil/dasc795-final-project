@@ -255,3 +255,22 @@ JSON_REPAIR = {
     "required": ["repaired", "changes"],
     "properties": {"repaired": {"type": "string"}, "changes": {"type": "array", "items": {"type": "string"}}},
 }
+
+# ------------------------------------------------------------------ dependencies proposed from meaning (prompt v15)
+DEPENDENCY_PROPOSALS = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["dependencies"],
+    "properties": {
+        "dependencies": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["determinant", "dependent", "reason", "confidence"],
+                "properties": {"determinant": {"type": "string"}, "dependent": {"type": "string"},
+                               "reason": {"type": "string"}, "confidence": {"type": "number"}},
+            },
+        }
+    },
+}

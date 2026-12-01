@@ -1,0 +1,2 @@
+config,model,model_id,prompt_version,few_shot,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v15,0,flights,300,0,14,14,14,0.4988,0.72,0.2696,0.3923,601,225,162,0.7397,0.2696,0.3951,21,0,1.0,0.5305,3.68,3.8

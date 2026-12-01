@@ -31,7 +31,7 @@ def kinds(cands):
 
 
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v14"
+    assert PROMPT_VERSION == "v15"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 
@@ -193,3 +193,43 @@ def test_issue_on_a_field_written_one_way_everywhere_is_dropped(tmp_path):
     issue = verify(ds, Issue(id="B1-1", issue_type="disguised_missing", selector=sel, explanation="",
                              evidence_ids=["1:address_2"], confidence=0.9, source="fm"))
     assert issue.status == "dropped" and "convention" in issue.drop_reason
+
+
+def test_model_proposed_dependencies_are_checked_against_the_data(tmp_path):
+    """v15: the FM proposes 'A determines B' from meaning; Python keeps only what the data supports."""
+    from fmclean.detect import detect
+    from fmclean.fm.client import ModelSpec, make_client
+    from fmclean.recommend import recommend
+    # flight -> time: 4 flights reported by several sources; one source disagrees in each (a real dependency
+    # broken more often than the statistics accept). flight -> gate: no majority anywhere (not supported).
+    rows = []
+    for f, t in [("F1", "7:10"), ("F2", "8:20"), ("F3", "9:30"), ("F4", "10:40")]:
+        rows += [(f, t, "s1", f"G{len(rows)}"), (f, t, "s2", f"G{len(rows) + 1}"), (f, "0:00", "s3", f"G{len(rows) + 2}")]
+    ds = _csv(tmp_path, "f.csv", "id,flight,time,src,gate", [f"{n},{','.join(r)}" for n, r in enumerate(rows, 1)])
+    spec = ModelSpec("demo", "fake", "fake", params={"propose": [
+        {"determinant": "flight", "dependent": "time", "reason": "a flight has one scheduled time", "confidence": 0.9},
+        {"determinant": "flight", "dependent": "gate", "reason": "made up", "confidence": 0.5},
+        {"determinant": "flight", "dependent": "nope", "reason": "made up", "confidence": 0.5}]})
+    client = make_client(spec, cache_dir=tmp_path / "c", log_path=tmp_path / "l")
+    client.dataset = ds
+    res = detect(ds, client)
+    assert any(c.stage == "B:propose" for c in res.calls)
+    [kept] = [i for i in res.verified if i.id.startswith("P")]
+    assert kept.selector["other_field"] == "flight" and len(kept.cells) == 4
+    fix = recommend(ds, kept, client)  # majority value per flight, by Python
+    assert fix.call is None and set(fix.action.cell_values.values()) == {"7:10", "8:20", "9:30", "10:40"}
+    reasons = {i.selector["field"]: i.drop_reason for i in res.dropped if i.id.startswith("P")}
+    assert "clear majority" in reasons["gate"] and "do not exist" in reasons["nope"]
+    without = detect(ds, client, propose_dependencies=False)
+    assert not any(c.stage == "B:propose" for c in without.calls)
+
+
+def test_a_proposal_already_found_by_the_statistics_is_not_repeated():
+    from fmclean.detect import Issue, proposed_dependencies
+    from fmclean.fm.client import FMResult
+    from fmclean.records import Dataset
+    ds = Dataset(name="d", kind="tabular", records={str(i): {} for i in range(6)},
+                 cells={**{(str(i), "a"): "x" for i in range(6)}, **{(str(i), "b"): "1" if i else "2" for i in range(6)}})
+    res = FMResult(data={"dependencies": [{"determinant": "a", "dependent": "b", "reason": "r", "confidence": 1}]},
+                   raw_text="", schema_valid=True)
+    assert proposed_dependencies(ds, res, {("a", "b")}) == ([], [])

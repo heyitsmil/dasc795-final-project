@@ -24,7 +24,7 @@ from fmclean.fm.fake import FakeClient
 
 CHARS_PER_TOKEN = 3.5  # compact JSON is token-dense; errs on the high side
 # Output tokens per call by stage, including reasoning tokens. Deliberately generous.
-DEFAULT_OUTPUT = {"A": 3000, "B": 1500, "B:cross": 1500, "B:deps": 1500, "S1": 2500, "S2": 4000}
+DEFAULT_OUTPUT = {"A": 3000, "B": 1500, "B:cross": 1500, "B:deps": 1500, "S1": 2500, "S2": 4000, "C": 800}
 LOG = ROOT / "logs" / "fm_calls.jsonl"
 
 
@@ -93,7 +93,9 @@ def estimate(specs: list[ModelSpec], calls: dict[tuple[str, bool], list[tuple[st
             for kind, t in dataset_calls:
                 n_calls += plan.runs
                 in_tok += t * plan.runs
-                out_tok += cal.get(kind, DEFAULT_OUTPUT.get(kind, 1500)) * plan.runs
+                # a recommendation (C) not yet calibrated for this model: like its Stage B answers
+                fallback = cal.get("B") if kind == "C" and "B" in cal else DEFAULT_OUTPUT.get(kind, 1500)
+                out_tok += cal.get(kind, fallback) * plan.runs
         cost = None
         if spec.price_in is not None and spec.price_out is not None:
             cost = (in_tok * spec.price_in + out_tok * spec.price_out) / 1e6

@@ -1,0 +1,60 @@
+"""Cleaning evaluation (eval/run_cleaning.py): scoring rules, guards and an offline end-to-end run."""
+import sys
+
+import pytest
+
+from eval.run_cleaning import cleaning_scores, clean_one, equivalent, load_eval, main, summarize
+from fmclean.fm.client import ModelSpec
+
+
+def test_equivalent_follows_cocoons_exceptions():
+    assert equivalent("Birmingham", "birmingham ") and equivalent("7.0", "7") and equivalent("1,250", "1250")
+    assert equivalent("N/A", "") and equivalent("empty", "null")
+    assert not equivalent("birmingxam", "birmingham") and not equivalent("7", "8") and not equivalent("N/A", "0")
+
+
+def test_cleaning_scores_count_only_changes_to_the_clean_value():
+    before = {("1", "a"): "birmingxam", ("2", "a"): "7.0", ("3", "a"): "N/A", ("4", "a"): "ok", ("5", "a"): "Ok"}
+    clean = {("1", "a"): "birmingham", ("2", "a"): "7", ("3", "a"): "", ("4", "a"): "ok", ("5", "a"): "ok"}
+    after = {("1", "a"): "birmingham",   # fixed
+             ("2", "a"): "7.0",          # left as is
+             ("3", "a"): None,           # set empty: correct
+             ("4", "a"): "OK",           # changed a correct value: wrong (strict), harmless (lenient)
+             ("5", "a"): "Ok"}
+    s = cleaning_scores(before, after, clean)
+    assert (s["n_wrong"], s["n_changed"], s["n_correct"]) == (4, 3, 2)
+    assert s["clean_precision"] == round(2 / 3, 4) and s["clean_recall"] == 0.5
+    # lenient: "7.0", "N/A" and "Ok" are not errors; the case-only change of "ok" is not a change
+    assert s["lenient_precision"] == 1.0 and s["lenient_recall"] == 1.0 and s["lenient_f1"] == 1.0
+
+
+def test_offline_cleaning_run_and_summary():
+    ds = load_eval("beers", "dev")
+    row, details = clean_one(ModelSpec("fake", "fake", "fake"), "beers", ds, run=0, workers=2)
+    assert row["records"] == 300 and row["issues"] > 0 and row["call_errors"] == 0
+    assert row["n_changed"] == len({c["id"] for c in details["changes"] if "after" in c})
+    assert 0 < row["n_correct"] <= row["n_changed"] and 0 < row["clean_f1"] <= 1
+    changed = {c["id"] for c in details["changes"] if "after" in c}
+    assert len(changed) == row["n_changed"]
+    text = summarize([row])
+    assert "Cleaning F1 (strict)" in text and "| fake | " in text
+
+
+@pytest.mark.parametrize("argv,msg", [
+    (["--split", "full", "--models", "fake"], "--final"),
+    (["--split", "test", "--models", "fake"], "--final"),
+    (["--split", "full", "--few-shot", "8", "--final"], "outside the evaluated"),
+    (["--datasets", "petnames"], "dirty/clean benchmark"),
+])
+def test_guards(monkeypatch, argv, msg):
+    monkeypatch.setattr(sys, "argv", ["run_cleaning", *argv])
+    with pytest.raises(SystemExit, match=msg):
+        main()
+
+
+def test_estimate_needs_no_model(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["run_cleaning", "--estimate", "--models", "claude-haiku-5-5",
+                                      "--datasets", "beers"])
+    main()
+    out = capsys.readouterr().out
+    assert "No model was called" in out and "claude-haiku-5-5" in out

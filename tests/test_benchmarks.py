@@ -173,3 +173,13 @@ def test_check_sheet_union_blind_merge_and_precision(tmp_path):
     assert scores["m1"]["precision"] == 0.5 and scores["m1"]["judged_share"] == 1.0
     assert scores["m2"]["precision"] == 0.0 and scores["m2"]["judged"] == 1 and scores["m2"]["flagged"] == 2
     assert "m3" not in scores
+
+
+def test_rayyan_clean_dates_follow_one_parsing_rule():
+    """scripts/audit_rayyan.py: the clean file's dates are the dirty text misread as YY/MM/DD (dev records)."""
+    from eval.datasets import split_ids
+    from scripts.audit_rayyan import audit, misparse
+    assert misparse("1/1/13") == "1/13/01" and misparse("6/1/08") == "1/8/06"
+    assert misparse("5/20/09") == "5/20/09" and misparse("1/1/71") == "1/1/71" and misparse("") == ""
+    a = audit(set(split_ids("rayyan", "dev")))
+    assert a["dates_explained"] == a["dates"] == 300 and a["dates_changed"] == 220 and a["minus_one_in_dirty"] == 0

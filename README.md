@@ -44,6 +44,7 @@ eval/
   run_standardize.py  category grouping report + review sheets for real data
   models.json       candidate models and prices
 scripts/            fetch_openfda, make_injected, make_splits, make_benchmark_json, make_label_sheets
+                    audit_rayyan (the Rayyan ground truth audit -> eval/results/rayyan_audit.md)
 knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
 data/               raw/ (+ raw/raha: benchmark dirty/clean pairs, raw/docs: openFDA field reference),
                     samples/ (broken_contacts.json: synthetic broken JSON for the repair/format demo),

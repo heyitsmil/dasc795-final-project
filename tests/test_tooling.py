@@ -92,3 +92,26 @@ def test_skipped_models_are_listed_but_not_run_by_default():
     assert not skipped & names and {"claude-haiku-5-5", "claude-sonnet-5-5"} <= names
     for name in skipped:  # still runnable by name
         assert [m.name for m in load_models([name])] == [name]
+
+
+def test_cache_only_mode_never_calls_the_model(tmp_path, monkeypatch):
+    from fmclean.fm.client import FMClient, make_client
+
+    class Paid(FMClient):
+        sent = 0
+
+        def _call(self, system, user, schema, schema_name):
+            Paid.sent += 1
+            return {"text": '{"ok": true}', "input_tokens": 1, "output_tokens": 1}
+
+    spec = ModelSpec("paid", "anthropic", "x")
+    Paid(spec, cache_dir=tmp_path, log_path=tmp_path / "log.jsonl").complete_json("s", "u", {"type": "object"})
+    monkeypatch.setenv("FMCLEAN_CACHE_ONLY", "1")
+    offline = Paid(spec, cache_dir=tmp_path, log_path=tmp_path / "log.jsonl")
+    hit = offline.complete_json("s", "u", {"type": "object"})
+    miss = offline.complete_json("s", "other", {"type": "object"})
+    assert hit.cached and hit.data == {"ok": True} and Paid.sent == 1
+    assert miss.data is None and "cache-only" in miss.error and Paid.sent == 1
+    assert len(list(tmp_path.glob("*.json"))) == 1  # the miss was not cached
+    demo = make_client(ModelSpec("demo", "fake", "fake"), cache_dir=tmp_path, log_path=tmp_path / "log.jsonl")
+    assert demo.complete_json("s", "u", {"type": "object"}, schema_name="ping").data["ok"]  # the free demo still answers

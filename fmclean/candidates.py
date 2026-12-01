@@ -50,6 +50,26 @@ def _selector(kind: str, f: str, **kw) -> dict:
     return sel
 
 
+MIXED_SHARE = 0.1  # a field mixes forms when its second most common form is at least this share of its values
+
+
+def form_check(types: dict) -> tuple[bool, str]:
+    """Whether a field writes its numbers in several forms (units, spellings of a unit, plain numbers), decided
+    by counting, not by the FM: only when a second form makes up at least MIXED_SHARE of the values. Typos and
+    placeholders are not forms, and a handful of odd values never makes a field mixed."""
+    forms = {u["unit"]: u["count"] for u in types.get("units") or []}
+    if types.get("n_plain_numbers"):
+        forms["plain number"] = types["n_plain_numbers"]
+    total = sum(forms.values())
+    ranked = sorted(forms.items(), key=lambda x: -x[1])
+    if not ranked:
+        return False, ""
+    shown = ", ".join(f"{f!r} {c / total:.0%}" for f, c in ranked[:5])
+    mixed = len(ranked) > 1 and ranked[1][1] >= MIXED_SHARE * total
+    return mixed, (f"Form check (Python): the field MIXES forms ({shown})" if mixed else
+                   f"Form check (Python): the field does NOT mix forms; its convention is {ranked[0][0]!r} ({shown})")
+
+
 def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidates: int = 12) -> list[Candidate]:
     """prof: structural_profile(ds)["fields"][f]."""
     by_text: dict[str, list] = defaultdict(list)
@@ -79,10 +99,12 @@ def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidate
             f"({vs[0]['closest_count']} values)", [v["value"] for v in vs])
 
     types = prof["types"]
+    mixed, check = form_check(types)
+    check = f". {check}" if check else ""
     if types.get("dominant") not in (None, "text") and types.get("dominant_share", 0) >= 0.6:
         off = [v for v, ks in by_text.items() if v and types["dominant"] not in value_types(v) and v not in used]
         add("off_type", "type_mismatch", f"values that are not {types['dominant']} in a field where "
-            f"{types['dominant_share']:.0%} of values are", off)
+            f"{types['dominant_share']:.0%} of values are{check}", off)
 
     units = types.get("units") or []
     if len(units) > 1 or (units and types.get("n_plain_numbers")):
@@ -90,8 +112,8 @@ def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidate
             vals = [v for v in by_text if v and unit_of(v) == u["unit"]]
             others = ", ".join(f"'{x['unit']}' ({x['count']})" for x in units if x["unit"] != u["unit"])
             plain = f"; {types['n_plain_numbers']} plain numbers" if types.get("n_plain_numbers") else ""
-            add("unit", "unit_inconsistency", f"numbers written with '{u['unit']}'; other forms: {others or 'none'}{plain}",
-                vals)
+            add("unit", "unit_inconsistency", f"numbers written with '{u['unit']}'; other forms: {others or 'none'}{plain}"
+                f"{check}", vals)
 
     pats = prof["patterns"]
     if pats.get("top") and pats["top"][0]["share"] >= 0.5 and pats.get("patterns_for_95_percent", 99) <= 5:

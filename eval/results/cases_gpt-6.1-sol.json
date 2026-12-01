@@ -1,0 +1,229 @@
+{
+ "detection": [
+  {
+   "dataset": "beers",
+   "field": "ounces",
+   "cell": "30:ounces",
+   "before": "12.0 OZ.",
+   "correct": "12",
+   "found": true,
+   "errors_in_field": 300,
+   "errors_found_in_field": 19,
+   "issue_type": "whitespace_or_case",
+   "explanation": "These 19 values use uppercase 'OZ.' instead of the lowercase 'oz.' used for the same volumes elsewhere. The volumes are valid, but unit capitalization is inconsistent.",
+   "selector": "ounces in ['12.0 OZ.', '16.0 OZ.']",
+   "evidence": [
+    "7:ounces",
+    "30:ounces",
+    "53:ounces"
+   ],
+   "issue_cells": 19,
+   "action": "map_values",
+   "action_detail": "'12.0 OZ.' \u2192 '12.0 oz.'",
+   "recommendation": "Standardize unit capitalization in the 19 affected ounces cells to lowercase 'oz.', preserving the numeric volumes and punctuation.",
+   "risk": "Low risk: only unit capitalization changes; no volume information is lost.",
+   "fm_after": "12.0 oz.",
+   "matches_correct": false
+  },
+  {
+   "dataset": "beers",
+   "field": "abv",
+   "cell": "7:abv",
+   "before": "0.045%",
+   "correct": "0.045",
+   "found": true,
+   "errors_in_field": 85,
+   "errors_found_in_field": 85,
+   "issue_type": "unit_inconsistency",
+   "explanation": "85 values use percentage suffixes alongside 210 plain decimal fractions, without an established conversion convention. Values such as '0.045%' and '0.05%' resemble fractions with an appended percent sign, but literal percentage interpretation yields fractions of 0.00045 and 0.0005. Confirm the intended scale before normalizing; do not assume these values are out of range.",
+   "selector": "abv matches /^[0-9]+(?:\\.[0-9]+)?%$/",
+   "evidence": [
+    "7:abv",
+    "30:abv",
+    "649:abv"
+   ],
+   "issue_cells": 85,
+   "action": "flag_only",
+   "action_detail": "",
+   "recommendation": "Flag all 85 percentage-suffixed abv values for analyst confirmation of the intended scale, leaving them unchanged. Neither stripping the percent sign nor dividing by 100 is justified without a documented conversion convention.",
+   "risk": "No original values are lost or changed, but inconsistent units remain unresolved and could distort calculations if used before review.",
+   "fm_after": "(flagged, unchanged)",
+   "matches_correct": null
+  },
+  {
+   "dataset": "beers",
+   "field": "ibu",
+   "cell": "7:ibu",
+   "before": "N/A",
+   "correct": "",
+   "found": false,
+   "errors_in_field": 124,
+   "errors_found_in_field": 0
+  },
+  {
+   "dataset": "beers",
+   "field": "city",
+   "cell": "122:city",
+   "before": "Hayward WI",
+   "correct": "Hayward",
+   "found": true,
+   "errors_in_field": 18,
+   "errors_found_in_field": 7,
+   "issue_type": "misplaced_value",
+   "explanation": "These values append a state abbreviation to the city name, mixing city and state information in a city-only field. Store the city name here and the state abbreviation in the state field.",
+   "selector": "city in ['Hayward WI', 'San Diego CA', 'Afton VA', 'Reno NV', 'Angola IN', 'St. Paul MN']",
+   "evidence": [
+    "122:city",
+    "184:city",
+    "311:city"
+   ],
+   "issue_cells": 7,
+   "action": "map_values",
+   "action_detail": "'Hayward WI' \u2192 'Hayward'",
+   "recommendation": "Remove the appended state abbreviations from these six distinct city values, affecting seven cells. This operation changes only the city field; it does not populate or verify the state field.",
+   "risk": "State information will be lost from these cells if it is not already preserved in the state field; verify that field before applying.",
+   "fm_after": "Hayward",
+   "matches_correct": true
+  },
+  {
+   "dataset": "hospital",
+   "field": "type",
+   "cell": "99:type",
+   "before": "acute care hosxitals",
+   "correct": "acute care hospitals",
+   "found": true,
+   "errors_in_field": 8,
+   "errors_found_in_field": 8,
+   "issue_type": "typo_variant",
+   "explanation": "Eight values are misspelled variants of the sole allowed category, 'acute care hospitals'; normalize them to that canonical label.",
+   "selector": "type in ['acuxe care hospixals', 'acute care hosxitals', 'acute care hospitaxs', 'acute caxe hospitals', 'acutexcarexhospitals']",
+   "evidence": [
+    "414:type",
+    "512:type",
+    "99:type"
+   ],
+   "issue_cells": 8,
+   "action": "map_values",
+   "action_detail": "'acute care hosxitals' \u2192 'acute care hospitals'",
+   "recommendation": "Normalize the five distinct misspellings across eight affected cells in 'type' to the sole allowed category, 'acute care hospitals'.",
+   "risk": "Low: original spellings will be lost, and a different intended classification could be overwritten if the supplied category restriction is incorrect.",
+   "fm_after": "acute care hospitals",
+   "matches_correct": true
+  },
+  {
+   "dataset": "hospital",
+   "field": "emergency_service",
+   "cell": "52:emergency_service",
+   "before": "yxs",
+   "correct": "yes",
+   "found": true,
+   "errors_in_field": 11,
+   "errors_found_in_field": 11,
+   "issue_type": "typo_variant",
+   "explanation": "11 values are apparent typos outside the allowed lowercase categories: 'yxs', 'xes', and 'yex' resemble 'yes'; 'xo' resembles 'no'.",
+   "selector": "emergency_service in ['yxs', 'xes', 'yex', 'xo']",
+   "evidence": [
+    "52:emergency_service",
+    "158:emergency_service",
+    "319:emergency_service"
+   ],
+   "issue_cells": 11,
+   "action": "map_values",
+   "action_detail": "'yxs' \u2192 'yes'",
+   "recommendation": "Normalize the 11 affected emergency_service values to the allowed categories using the typo interpretations identified in the verified issue.",
+   "risk": "If any typo was interpreted incorrectly, this would misstate whether the hospital provides emergency services.",
+   "fm_after": "yes",
+   "matches_correct": true
+  },
+  {
+   "dataset": "hospital",
+   "field": "owner",
+   "cell": "158:owner",
+   "before": "pxopxietaxy",
+   "correct": "proprietary",
+   "found": true,
+   "errors_in_field": 9,
+   "errors_found_in_field": 9,
+   "issue_type": "typo_variant",
+   "explanation": "Nine values contain character substitutions in eight distinct misspellings of canonical ownership labels: proprietary, voluntary non-profit - private, voluntary non-profit - church, government - federal, and government - hospital district or authority.",
+   "selector": "owner in ['prxprietary', 'pxopxietaxy', 'volunxary non-profix - privaxe', 'voxuntary non-profit - church', 'governxent - federal', 'proxrietary', 'volxntary non-profit - chxrch', 'goverxmext - hospital district or authority']",
+   "evidence": [
+    "314:owner",
+    "745:owner",
+    "158:owner"
+   ],
+   "issue_cells": 9,
+   "action": "map_values",
+   "action_detail": "'pxopxietaxy' \u2192 'proprietary'",
+   "recommendation": "Replace the eight verified misspellings across nine owner cells with their corresponding allowed canonical ownership labels.",
+   "risk": "Low risk: exact-value mappings affect only the listed misspellings, but overwrite their original spelling.",
+   "fm_after": "proprietary",
+   "matches_correct": true
+  },
+  {
+   "dataset": "hospital",
+   "field": "score",
+   "cell": "121:score",
+   "before": "x00%",
+   "correct": "100%",
+   "found": true,
+   "errors_in_field": 7,
+   "errors_found_in_field": 7,
+   "issue_type": "format_inconsistency",
+   "explanation": "These values contain letters in place of percentage digits, so they cannot be parsed as the required whole-number percentage. Unlike the documented placeholder \"empty\", they are not established missing-value codes.",
+   "selector": "score in ['9x%', '1xx%', 'x00%', 'x5%', 'xx%']",
+   "evidence": [
+    "238:score",
+    "515:score",
+    "121:score"
+   ],
+   "issue_cells": 7,
+   "action": "flag_only",
+   "action_detail": "",
+   "recommendation": "Flag all seven selected score cells containing letters in place of percentage digits for analyst review, leaving their values unchanged. Their intended percentages are unknown, and these strings are not established missing-value codes.",
+   "risk": "Invalid scores remain unparseable until reviewed; no original values are lost or guessed.",
+   "fm_after": "(flagged, unchanged)",
+   "matches_correct": null
+  }
+ ],
+ "grouping": [
+  {
+   "dataset": "openfda_grouping",
+   "fda_name": "DENOSUMAB",
+   "raw_names": {
+    "DENOSUMAB": 3,
+    "PROLIA": 1
+   },
+   "fm_category": {
+    "DENOSUMAB": "Denosumab",
+    "PROLIA": "Denosumab"
+   },
+   "all_in_one_category": true,
+   "note": ""
+  },
+  {
+   "dataset": "openfda_grouping",
+   "fda_name": "ZOLPIDEM TARTRATE",
+   "raw_names": {
+    "ZOLPIDEM": 1
+   },
+   "fm_category": {
+    "ZOLPIDEM": "Unknown"
+   },
+   "all_in_one_category": false,
+   "note": ""
+  },
+  {
+   "dataset": "openfda_grouping",
+   "fda_name": "EVOLOCUMAB",
+   "raw_names": {
+    "REPATHA": 20
+   },
+   "fm_category": {
+    "REPATHA": "Evolocumab"
+   },
+   "all_in_one_category": true,
+   "note": ""
+  }
+ ]
+}

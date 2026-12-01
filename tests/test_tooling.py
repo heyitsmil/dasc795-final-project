@@ -1,8 +1,10 @@
 """Connection check and pre-run cost estimate (offline)."""
 import json
+from pathlib import Path
 
 from eval.check_models import check
 from eval.estimate import DEFAULT_OUTPUT, calibration, estimate, pipeline_calls, stage_kind
+from eval.run_selection import Plan, load_plans
 from fmclean.fm.client import ModelSpec
 
 
@@ -25,13 +27,13 @@ def test_stage_kinds():
 
 
 def test_estimate_defaults_and_prices():
-    calls = {True: [("A", 1000), ("B", 500)]}
+    calls = {("injected_csv", True): [("A", 1000), ("B", 500)]}
     priced = ModelSpec("m", "anthropic", "m", price_in=1.0, price_out=10.0)
-    [row] = estimate([priced], calls, runs=3, log_path="/nonexistent")
+    [row] = estimate([priced], calls, {"m": Plan(runs=3)}, log_path="/nonexistent")
     assert row["calls"] == 6 and row["input_tokens"] == 4500
     assert row["output_tokens"] == 3 * (DEFAULT_OUTPUT["A"] + DEFAULT_OUTPUT["B"])
     assert row["cost_usd"] == round((4500 * 1.0 + row["output_tokens"] * 10.0) / 1e6, 4)
-    [unpriced] = estimate([ModelSpec("u", "openai", "u")], calls, runs=1, log_path="/nonexistent")
+    [unpriced] = estimate([ModelSpec("u", "openai", "u")], calls, {"u": Plan(runs=1)}, log_path="/nonexistent")
     assert unpriced["cost_usd"] is None
 
 
@@ -46,7 +48,8 @@ def test_estimate_calibrates_from_earlier_calls(tmp_path):
     ]))
     cal, n = calibration("m", log)
     assert cal == {"B": 300} and n == 2
-    [row] = estimate([ModelSpec("m", "anthropic", "m", price_in=1, price_out=1)], {True: [("B", 100)]}, 1, log)
+    [row] = estimate([ModelSpec("m", "anthropic", "m", price_in=1, price_out=1)], {("injected_csv", True): [("B", 100)]},
+                     {"m": Plan(runs=1)}, log)
     assert row["output_tokens"] == 300 and "calibrated from 2" in row["output_basis"]
 
 
@@ -60,3 +63,32 @@ def test_pipeline_calls_follow_the_real_pipeline():
     without = pipeline_calls("injected_csv", ds, use_knowledge=False, grouping=False)
     assert "S1" not in [k for k, _ in without]
     assert calls[0][1] > without[0][1]  # the knowledge text makes prompts longer
+
+
+def test_estimate_follows_each_models_plan():
+    calls = {("injected_csv", True): [("B", 100)], ("injected_csv", False): [("B", 100)],
+             ("injected_json", True): [("B", 100)], ("injected_json", False): [("B", 100)]}
+    specs = [ModelSpec(n, "anthropic", n, price_in=1, price_out=1) for n in ("full", "mid", "tab")]
+    plans = {"full": Plan(runs=3, knowledge=[True, False]), "mid": Plan(runs=1, knowledge=[True]),
+             "tab": Plan(runs=1, knowledge=[True], formats=["tabular"])}
+    rows = {r["model"]: r for r in estimate(specs, calls, plans, log_path="/nonexistent")}
+    assert rows["full"]["calls"] == 12 and rows["mid"]["calls"] == 2 and rows["tab"]["calls"] == 1
+    assert "tabular only" in rows["tab"]["plan"]
+
+
+def test_plans_come_from_models_json_and_cli_overrides_them():
+    plans = load_plans()
+    assert plans["claude-haiku-5-5"].knowledge == [True, False] and plans["gemini-3.8-flash"].runs == 2
+    assert Plan(formats=["tabular"]).covers("hospital") and not Plan(formats=["tabular"]).covers("hospital_json")
+    forced = load_plans(runs=1, knowledge="none")
+    assert all(p.runs == 1 and p.knowledge == [False] for p in forced.values())
+
+
+def test_skipped_models_are_listed_but_not_run_by_default():
+    from eval.run_selection import load_models
+    entries = json.loads((Path(__file__).parents[1] / "eval" / "models.json").read_text())["models"]
+    skipped = {e["name"] for e in entries if e.get("skip")}
+    names = {m.name for m in load_models(None)}
+    assert not skipped & names and {"claude-haiku-5-5", "claude-sonnet-5-5"} <= names
+    for name in skipped:  # still runnable by name
+        assert [m.name for m in load_models([name])] == [name]

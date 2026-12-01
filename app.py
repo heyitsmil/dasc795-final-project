@@ -19,7 +19,10 @@ import streamlit as st
 
 from fmclean.actions import Action, apply, export, preview
 from fmclean.detect import detect
+from fmclean.examples import Examples, from_decisions
 from fmclean.feedback import Feedback, action_diff
+from fmclean.formats import STANDARDIZERS, build as build_format, suggest as suggest_formats
+from fmclean.json_repair import diagnose, repair
 from fmclean.fm.client import ModelSpec, has_credentials, load_env, make_client
 from fmclean.fm.schemas import ACTION_OPS
 from fmclean.loaders import detect_kind, load
@@ -40,6 +43,7 @@ SAMPLES = {  # name -> (file, loader options, knowledge file)
     "openFDA reports (JSON)": (ROOT / "data/raw/openfda_events.json",
                                {"records_key": "results", "id_key": "safetyreportid", "keep_fields": OPENFDA_FIELDS},
                                "openfda.md"),
+    "Contacts (broken JSON)": (ROOT / "data/samples/broken_contacts.json", {"id_key": "id"}, None),
 }
 FAKE = ModelSpec("Offline demo (no API)", "fake", "fake")
 STATUS_STYLE = {"accepted": ("✅", "green"), "modified": ("✏️", "orange"), "rejected": ("✖", "red")}
@@ -57,19 +61,31 @@ def models() -> list[ModelSpec]:
 
 
 def reset_review() -> None:
-    for k in ("result", "recs", "decisions", "why", "editing", "applied", "changes", "std"):
+    for k in ("result", "recs", "decisions", "why", "editing", "applied", "changes", "std", "formats"):
         ss.pop(k, None)
 
 
 def load_input(src_key: str, path: Path, opts: dict, name: str, knowledge_file: str | None = None) -> None:
     if ss.get("src_key") == src_key:
         return
-    ds = load(path, **opts)
+    path = ss.get("repaired_files", {}).get(src_key, path)  # a broken JSON file the analyst had repaired
+    try:
+        ds = load(path, **opts)
+    except json.JSONDecodeError as e:  # broken JSON structure: offer the one-shot repair (main area)
+        for k in ("ds", "result"):
+            ss.pop(k, None)
+        ss.src_key = src_key
+        ss.broken = {"src_key": src_key, "path": path, "opts": opts, "name": name, "error": f"line {e.lineno}, column {e.colno}: {e.msg}",
+                     "knowledge_file": knowledge_file, "jsonl": path.suffix.lower() == ".jsonl"}
+        ss.knowledge_text = ""
+        return
+    ss.pop("broken", None)
     ds.name = name
     ss.src_key, ss.ds, ss.history, ss.calls = src_key, ds, [], []
     kf = KNOWLEDGE / knowledge_file if knowledge_file else None
     ss.knowledge_text = kf.read_text() if kf and kf.exists() else ""
     ss.feedback = Feedback()  # feedback belongs to one dataset's session
+    ss.examples = Examples()  # so do the few-shot examples taken from the analyst's decisions
     reset_review()
 
 
@@ -77,6 +93,12 @@ def fb_text(field: str | None = None) -> str | None:
     """The analyst's feedback so far, as text for the next prompts (entries about `field` first)."""
     fb = ss.get("feedback")
     return fb.summarize(field) or None if fb else None
+
+
+def examples() -> Examples | None:
+    """Few-shot examples from the analyst's decisions in this session (Narayan et al.), if switched on."""
+    ex = ss.get("examples")
+    return ex if ss.get("use_examples", True) and ex is not None and len(ex) else None
 
 
 def knowledge_text() -> str | None:
@@ -122,6 +144,9 @@ def decide(issue, decision: str, action: Action | None = None, reason: str = "")
               "accepted": f"accepted suggested {action.op}" if action else "",
               "rejected": f"rejected suggested {suggested.op}" if suggested else ""}[decision]
     ss.feedback.add(decision, issue.field, issue.issue_type, reason, detail)
+    for f, exs in from_decisions(ss.ds, [issue], {issue.id: ss.decisions[issue.id]}, ss.recs).by_field.items():
+        for e in exs:
+            ss.examples.add(e)
     log_event({"issue_id": issue.id, "field": issue.field, "issue_type": issue.issue_type,
                "n_cells": len(issue.cells), "confidence": issue.confidence, "decision": decision,
                "reason": reason or None, "recommended": suggested.__dict__ if suggested else None,
@@ -134,7 +159,7 @@ def refresh_recommendations(pending: list) -> None:
     sem = {f.get("field"): f for f in (ss.result.semantic or {}).get("fields", [])}
     for issue in pending:
         r = recommend(ss.ds, issue, client, sem.get(issue.field), knowledge=knowledge_text(),
-                      feedback=fb_text(issue.field))
+                      feedback=fb_text(issue.field), examples=examples())
         ss.recs[issue.id] = r
         if r.call:
             ss.calls.append(r.call)
@@ -215,7 +240,8 @@ with st.sidebar:
     with st.expander("Advanced settings"):
         options = models()
         names = [m.name for m in options]
-        default = names.index(picked["model"]) if picked.get("model") in names else 0
+        # the selected FM if its key is set; otherwise the offline demo (a local model is slow; pick it on purpose)
+        default = names.index(picked["model"]) if picked.get("model") in names else names.index(FAKE.name)
         choice = st.selectbox("Foundation model", names, index=default, key=f"model-{fmt}",
                               help="Chosen per data format by the FM selection study. Change it only for a reason, "
                                    "e.g. a local model so data never leaves your computer.")
@@ -230,6 +256,10 @@ with st.sidebar:
             reset_review()
         if spec.provider == "fake":
             st.caption("Offline demo: rule-based stand-in for the FM, for trying the interface without an API key.")
+        st.checkbox("Learn from my decisions (few-shot examples)", value=True, key="use_examples",
+                    help="Values you accepted, changed or rejected in this session are shown to the model as "
+                         "labelled examples of their field when it checks the data again or updates suggestions "
+                         "(after Narayan et al.). Not carried to other datasets.")
 
     if "ds" in ss:
         ds = ss.ds
@@ -242,6 +272,46 @@ with st.sidebar:
         n_calls = len(ss.get("calls", []))
         st.caption(f"Session: {n_calls} model calls" + (f" · ${cost:.4f}" if cost is not None else ""))
 
+if "ds" not in ss and "broken" in ss:
+    b = ss.broken
+    st.subheader(b["name"])
+    st.error(f"This file is not valid JSON ({b['error']}), so it can't be loaded as it is.")
+    st.caption("The model can repair the file's STRUCTURE (quotes, commas, brackets, literals) from one worked "
+               "example (after Mondal et al.). Python checks that the repaired file parses and that every word "
+               "and number is unchanged; you see every change before the file is used.")
+    if st.button("Repair the structure", type="primary"):
+        with st.spinner("Repairing…"):
+            b["result"] = repair(Path(b["path"]).read_text(encoding="utf-8", errors="replace"), client_for(None),
+                                 jsonl=b["jsonl"])
+        ss.calls = ss.get("calls", []) + b["result"].calls
+        st.rerun()
+    r = b.get("result")
+    if r is not None:
+        if r.parsed:
+            st.success(f"The repaired file parses ({len(r.steps)} model call(s)).")
+        else:
+            st.warning("The repaired file still doesn't parse: "
+                       + "; ".join(f"line {p.line}: {p.message}" for p in r.remaining[:5]))
+        if r.content_preserved:
+            st.caption("Content check: every word and number of the original is kept, and nothing was added.")
+        else:
+            st.warning("The repair changed content, not only structure. "
+                       f"Removed: {', '.join(r.content_removed[:15]) or 'nothing'}. "
+                       f"Added: {', '.join(r.content_added[:15]) or 'nothing'}.")
+        for step in r.steps:
+            st.caption(f"Lines {step['lines']}: " + "; ".join(step["changes"]))
+        st.code(r.diff() or "(no change)", language="diff")
+        if r.parsed and st.button("Use the repaired file", disabled=not r.parsed):
+            fixed = Path(tempfile.gettempdir()) / f"fmclean_repaired_{Path(b['path']).name}"
+            fixed.write_text(r.repaired, encoding="utf-8")
+            ss.setdefault("repaired_files", {})[b["src_key"]] = fixed
+            ss.pop("broken")
+            ss.pop("src_key", None)
+            load_input(b["src_key"], fixed, b["opts"], b["name"], b["knowledge_file"])
+            log_event({"decision": "json_repaired", "steps": len(r.steps), "content_preserved": r.content_preserved})
+            st.rerun()
+    st.stop()
+
 if "ds" not in ss:
     st.info("Upload a dataset or pick a sample in the sidebar to start.")
     st.stop()
@@ -252,7 +322,7 @@ ds = ss.ds
 if "result" not in ss:
     st.subheader(ds.name)
     st.dataframe(data_table(ds, 200), width="stretch", height=320, hide_index=True)
-    if st.button("Find issues", type="primary"):
+    if st.button("Find issues", type="primary") or ss.pop("auto_analyse", False):
         client = make_client(ss.spec)
         if ss.spec.provider == "fake":
             client.dataset = ds
@@ -260,7 +330,7 @@ if "result" not in ss:
             st.write("Profiling fields and understanding what they mean…")
             bar = st.progress(0.0)
             knowledge = knowledge_text()
-            res = detect(ds, client, knowledge=knowledge, feedback=fb_text(),
+            res = detect(ds, client, knowledge=knowledge, feedback=fb_text(), examples=examples(),
                          progress=lambda i, n, f: bar.progress((i + 1) / n, text=f"Checking {ds.labels.get(f, f)[:60]}"))
             ss.calls += res.calls
             st.write(f"Verifying {len(res.issues)} candidate issues against all {len(ds.records):,} records…")
@@ -269,7 +339,7 @@ if "result" not in ss:
             for i, issue in enumerate(res.verified):
                 bar.progress((i + 1) / max(len(res.verified), 1), text=f"Recommending a fix for issue {i + 1}")
                 recs[issue.id] = recommend(ds, issue, client, sem.get(issue.field), knowledge=knowledge,
-                                           feedback=fb_text(issue.field))
+                                           feedback=fb_text(issue.field), examples=examples())
                 if recs[issue.id].call:
                     ss.calls.append(recs[issue.id].call)
             errors = [c.error for c in res.calls if c.error]
@@ -278,7 +348,7 @@ if "result" not in ss:
             status.update(label="Done", state="complete", expanded=False)
         ss.result, ss.recs, ss.decisions, ss.why, ss.editing = res, recs, {}, {}, set()
         ss.result_knowledge = knowledge
-        ss.recs_feedback_n = len(ss.feedback)
+        ss.recs_feedback_n = ss.result_feedback_n = len(ss.feedback)
         st.rerun()
     st.stop()
 
@@ -290,6 +360,20 @@ if (ss.get("knowledge_text") or None) != ss.get("result_knowledge"):
     if kc2.button("Analyse again"):
         reset_review(); st.rerun()
 reviewed = sum(1 for i in issues if i.id in ss.decisions)
+since_analysis = [e for e in ss.feedback.entries[ss.get("result_feedback_n", 0):] if e.kind != "accepted"]
+if since_analysis:
+    rc1, rc2 = st.columns([4, 1])
+    unapplied = sum(1 for i in issues if i.id in ss.decisions and i.id not in ss.get("applied", set()))
+    rc1.caption(f"{len(since_analysis)} comment(s), correction(s) or rejection(s) since this analysis. Analyse again "
+                "so the field profile and issue detection use them too. Your feedback and applied changes are kept"
+                + (f"; your {unapplied} decision(s) not yet applied are cleared (apply them first to keep them)."
+                   if unapplied else "."))
+    if rc2.button("Analyse again with my feedback", key="reanalyse"):
+        log_event({"decision": "reanalysed", "feedback_items": len(ss.feedback),
+                   "new_feedback_items": len(since_analysis)})
+        reset_review()
+        ss.auto_analyse = True
+        st.rerun()
 
 # ---------------------------------------------------------------------------------- summary
 c1, c2, c3, c4 = st.columns(4)
@@ -309,8 +393,8 @@ if new_feedback > 0 and pending:
             refresh_recommendations(pending)
         st.rerun()
 
-tab_review, tab_groups, tab_feedback, tab_profile, tab_dropped, tab_data = st.tabs(
-    ["Review", "Group categories", "Feedback", "What the model understood", "Dropped", "Data"])
+tab_review, tab_groups, tab_formats, tab_feedback, tab_profile, tab_dropped, tab_data = st.tabs(
+    ["Review", "Group categories", "Standardise formats", "Feedback", "What the model understood", "Dropped", "Data"])
 
 # ---------------------------------------------------------------------------------- review
 with tab_review:
@@ -521,6 +605,94 @@ with tab_groups:
                                "mode": mode, "categories": plan.category_names()})
                     st.success(f"Applied. {len(changed)} mapping(s) corrected by you; see the Data tab.")
                     st.rerun()
+
+# ---------------------------------------------------------------------------------- standardise formats
+with tab_formats:
+    st.caption("Rewrite dates, times, phone numbers, e-mail addresses, web addresses, numbers and yes/no answers "
+               "into one format with type-specific standardisers (after CleanAgent). The model only chooses the "
+               "standardiser and target format per field; Python rewrites every value, and values it can't read "
+               "are left unchanged and listed. Nothing changes until you apply a field.")
+    if st.button("Suggest standardisers", key="fmt-suggest"):
+        with st.spinner("Asking the model which fields have a standard format…"):
+            out = suggest_formats(ss.ds, client_for(ss.ds), (res.semantic or {}).get("fields"), knowledge_text(),
+                                  fb_text())
+        if out.call:
+            ss.calls.append(out.call)
+            if out.call.error:
+                st.warning(f"The model call failed: {out.call.error[:200]}")
+        ss.formats = {"plans": {p.field: p for p in out.plans}, "skipped": out.skipped}
+        st.rerun()
+    fmt_state = ss.get("formats")
+    if fmt_state:
+        if not fmt_state["plans"]:
+            st.info("The model found no field that a standardiser fits.")
+        for f, plan in list(fmt_state["plans"].items()):
+            label = ss.ds.labels.get(f, f)
+            with st.container(border=True):
+                st.markdown(f"**{label[:80]}** &nbsp; :blue-background[{plan.describe()}]")
+                if plan.reason:
+                    st.caption(f"Model: {plan.reason}")
+                with st.expander("Change the standardiser"):
+                    kinds = list(STANDARDIZERS)
+                    kind = st.selectbox("Standardiser", kinds, index=kinds.index(plan.standardizer), key=f"fk-{f}")
+                    targets = STANDARDIZERS[kind]["targets"]
+                    target = st.selectbox("Target format", targets,
+                                          index=targets.index(plan.target) if plan.target in targets else 0, key=f"ft-{f}")
+                    opts = {}
+                    if kind == "date":
+                        orders = ["MDY", "DMY", "YMD"]
+                        opts["date_order"] = st.radio("Numeric dates are written", orders, horizontal=True,
+                                                      index=orders.index(plan.options.get("date_order", "MDY")),
+                                                      key=f"fo-{f}")
+                    if kind == "phone":
+                        opts["country_code"] = st.text_input("Country code for numbers written without one",
+                                                             plan.options.get("country_code", ""), key=f"fc-{f}")
+                    if kind == "number":
+                        opts["decimal_mark"] = st.radio("Decimal mark", [".", ","], horizontal=True,
+                                                        index=[".", ","].index(plan.options.get("decimal_mark", ".")),
+                                                        key=f"fd-{f}")
+                    if st.button("Rebuild", key=f"fr-{f}"):
+                        new_plan = build_format(ss.ds, f, kind, target, opts, plan.reason)
+                        ss.feedback.add("modified", f, "format", "", f"changed the standardiser from "
+                                        f"{plan.describe()} to {new_plan.describe()}")
+                        fmt_state["plans"][f] = new_plan
+                        st.rerun()
+                for prob in plan.problems:
+                    st.warning(prob)
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Will change", plan.n_changed)
+                m2.metric("Already in format", plan.n_already)
+                m3.metric("Can't read (unchanged)", sum(n for _, n in plan.unreadable))
+                if plan.ambiguous:
+                    st.caption(f"{plan.ambiguous} numeric date(s) would read differently in the other day/month "
+                               "order: check the order above.")
+                if plan.n_changed:
+                    st.dataframe(pd.DataFrame(plan.examples(ss.ds, 10)), width="stretch", hide_index=True)
+                if plan.unreadable:
+                    st.caption("Left unchanged: " + ", ".join(f"{show(v)} ({n})" for v, n in plan.unreadable[:12]))
+                c_apply, c_skip = st.columns(2)
+                if c_apply.button(f"Apply to {plan.n_changed} value(s)", key=f"fa-{f}", type="primary",
+                                  disabled=not plan.n_changed):
+                    new, log = apply(ss.ds, [(f"format:{f}", plan.cells(), plan.action())])
+                    ss.history.append(ss.ds)
+                    ss.ds = new
+                    ss.changes = ss.get("changes", []) + log.entries
+                    ss.feedback.add("accepted", f, "format", "", f"applied the {plan.describe()} standardiser")
+                    log_event({"field": f, "decision": "format_standardized", "standardizer": plan.standardizer,
+                               "target": plan.target, "options": plan.options, "n_changed": plan.n_changed,
+                               "n_unreadable": sum(n for _, n in plan.unreadable)})
+                    fmt_state["plans"].pop(f)
+                    st.rerun()
+                if c_skip.button("Skip", key=f"fs-{f}"):
+                    ss.feedback.add("rejected", f, "format", "", f"rejected the {plan.describe()} standardiser")
+                    log_event({"field": f, "decision": "format_rejected", "standardizer": plan.standardizer})
+                    fmt_state["plans"].pop(f)
+                    st.rerun()
+        if fmt_state["skipped"]:
+            with st.expander(f"Fields without a standardiser ({len(fmt_state['skipped'])})"):
+                st.dataframe(pd.DataFrame([{"field": ss.ds.labels.get(x["field"], x["field"])[:60],
+                                            "why": x["reason"]} for x in fmt_state["skipped"]]),
+                             width="stretch", hide_index=True)
 
 # ---------------------------------------------------------------------------------- feedback
 with tab_feedback:

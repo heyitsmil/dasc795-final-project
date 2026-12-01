@@ -13,6 +13,9 @@ Every selector is a flat dict (so it fits a strict JSON schema):
   other_field   second field                                              [compare_fields]
   op            <, <=, >, >=, ==, !=   "flag `field` where field OP other_field"   [compare_fields]
   key_fields    fields that together identify a duplicate                 [duplicate_records]
+                value patterns, as written by structure.pattern ("9.9 A.")  [pattern_in, in `values`]
+  other_field   for dependency_violation: the field that determines `field`; flags cells of `field` that
+                differ from the majority value among records (or array elements) sharing other_field's value
   include_empty whether "" counts as missing                              [null_like]
 """
 from __future__ import annotations
@@ -28,7 +31,7 @@ from fmclean.records import RECORD_PATH, CellKey, Dataset, field_of
 
 KINDS = [
     "regex_match", "regex_not_match", "value_in", "range_outside", "non_numeric", "json_type",
-    "null_like", "missing_key", "compare_fields", "duplicate_records",
+    "null_like", "missing_key", "compare_fields", "duplicate_records", "pattern_in", "dependency_violation",
 ]
 OPS = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq, "!=": operator.ne}
 
@@ -142,6 +145,20 @@ def run_selector(ds: Dataset, sel: dict) -> list[CellKey]:
                 out.append(k)
         return out
 
+    if kind == "pattern_in":
+        from fmclean.structure import pattern
+        wanted = set(sel.get("values") or [])
+        if not wanted:
+            raise SelectorError("pattern_in needs values (the patterns to flag)")
+        return [k for k, v in vals if as_text(v).strip() and pattern(as_text(v)) in wanted]
+
+    if kind == "dependency_violation":
+        from fmclean.structure import dependency_violations, scope_of
+        other = sel.get("other_field") or ""
+        if other not in ds.fields or other == f or scope_of(other) != scope_of(f):
+            raise SelectorError("dependency_violation needs another field in the same record or array")
+        return dependency_violations(ds, other, f)
+
     if kind == "duplicate_records":
         keys = sel.get("key_fields") or []
         if not keys or any(x not in ds.fields or ds.is_array_field(x) for x in keys):
@@ -178,6 +195,8 @@ def describe(sel: dict) -> str:
         "missing_key": f"{f} key is missing",
         "compare_fields": f"{f} {sel.get('op')} {sel.get('other_field')}",
         "duplicate_records": f"duplicate on {sel.get('key_fields')}",
+        "pattern_in": f"{f} written as {sel.get('values')}",
+        "dependency_violation": f"{f} differs from the usual value for the same {sel.get('other_field')}",
     }.get(k, str(sel))
 
 

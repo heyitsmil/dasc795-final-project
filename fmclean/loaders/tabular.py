@@ -1,6 +1,7 @@
 """CSV / TSV / Excel -> Dataset. Every value is kept as the raw string; empty cells stay as ""."""
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 
 import pandas as pd
@@ -34,13 +35,23 @@ def frame_to_dataset(df: pd.DataFrame, name: str, kind: str = "tabular", id_colu
                    meta={"columns": dict(zip(slugs, headers)), **(meta or {})})
 
 
+def _delimiter(path: Path) -> str:
+    """The delimiter, guessed among real delimiters only (pandas' own guess can pick a letter of a
+    single-column header, e.g. "w" in "when")."""
+    sample = path.read_text(encoding="utf-8", errors="replace")[:20000]
+    try:
+        return csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
+    except csv.Error:
+        return ","
+
+
 def load_tabular(path: str | Path, id_column: str | None = None, sheet: int | str = 0) -> Dataset:
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix in (".xlsx", ".xls"):
         df = pd.read_excel(path, sheet_name=sheet, dtype=str, keep_default_na=False)
     else:
-        sep = "\t" if suffix == ".tsv" else None
+        sep = "\t" if suffix == ".tsv" else _delimiter(path)
         # keep_default_na=False: "NA", "null" etc. are data the FM should see, not silently converted
         df = pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False, engine="python",
                          encoding_errors="replace")

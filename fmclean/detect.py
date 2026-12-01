@@ -89,6 +89,19 @@ class DetectionResult:
         }
 
 
+FIELD_WIDE_KINDS = {"dependency_violation", "duplicate_records", "missing_key"}  # not about how a field is written
+
+
+def _whole_field_convention(ds: Dataset, issue: Issue, matched: set) -> bool:
+    """An issue that selects every non-empty value of its field, all written the same way (300 x 'empty'), is
+    the field's convention, not an issue: the prompt says so, and Python enforces it (prompt v12)."""
+    if issue.selector.get("kind") in FIELD_WIDE_KINDS or not issue.field:
+        return False
+    values = [(k, as_text(v).strip()) for k, v in ds.values(issue.field)]
+    filled = [(k, t) for k, t in values if t]
+    return len(filled) >= 10 and len({t for _, t in filled}) == 1 and all(k in matched for k, _ in filled)
+
+
 def verify(ds: Dataset, issue: Issue) -> Issue:
     try:
         cells = run_selector(ds, issue.selector)
@@ -115,6 +128,9 @@ def verify(ds: Dataset, issue: Issue) -> Issue:
             return issue
     else:
         issue.status, issue.drop_reason = "dropped", "no evidence cited"
+        return issue
+    if _whole_field_convention(ds, issue, matched):
+        issue.status, issue.drop_reason = "dropped", "every value of the field is written this way: its convention"
         return issue
     issue.cells = cells
     n_field = len(ds.fields.get(issue.field, [])) or len(ds.records)

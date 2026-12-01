@@ -33,7 +33,9 @@ DATE_FORMATS = ["%Y-%m-%d", "%Y%m%d", "%m/%d/%Y", "%m/%d/%y", "%d/%m/%Y", "%Y/%m
                 "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"]
 _INT = re.compile(r"^[+-]?\d+$")
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
-_SEPARATED = re.compile(r"^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$")
+# thousands separators; a number under 1,000 fits too (it has nothing to separate), so "310" is not off-type
+# in a field of "66,807"-style numbers
+_SEPARATED = re.compile(r"^[+-]?\d{1,3}(,\d{3})*(\.\d+)?$")
 _TIME = re.compile(r"^\d{1,2}:\d{2}(:\d{2})?\s*([ap]\.?\s?m\.?)?$", re.I)
 _WITH_UNIT = re.compile(r"^([$€£¥])?\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*([A-Za-z%°][A-Za-z.%°/]{0,11})?\s*$")
 _INDEX = re.compile(r"\[(\d+)\]")
@@ -90,6 +92,16 @@ def _ascii_letter(c: str) -> str:
         return c
     base = unicodedata.normalize("NFKD", c)[0]
     return base if c.isalpha() and base.isascii() and base.isalpha() else "~"
+
+
+_MOJIBAKE = re.compile("\ufffd|Ã[\u0080-\u00bf]|â€")
+
+
+def broken_characters(text: str) -> bool:
+    """Signs of a broken encoding: the replacement character, combining marks that compose with nothing
+    ('L\u0326sel'), or UTF-8 read as Latin-1 ('Ã©', 'â€™')."""
+    t = unicodedata.normalize("NFC", text)
+    return bool(_MOJIBAKE.search(t)) or any(unicodedata.combining(c) for c in t)
 
 
 def pattern(text: str, max_len: int = 40) -> str:
@@ -355,13 +367,19 @@ def dependency_violations(ds: Dataset, a: str, b: str) -> list[CellKey]:
 
 
 def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int = 3, max_constant_share: float = 0.95,
-                 n_violations: int = 10, n_results: int = 20) -> list[dict]:
+                 n_violations: int = 10, n_results: int = 20, loose_rate: float = 0.25) -> list[dict]:
     """Single-field dependencies 'A determines B' that almost hold, with the values that break them.
 
     Only fields in the same scope are paired (both record-level, or both in the same JSON array), so a
     dependency is checked within one record or one array element. A group is the set of units sharing a
     value of A; it is consistent if they all share one value of B. Ranked by the share of values that would
-    have to change for the dependency to hold (lower first), then by support."""
+    have to change for the dependency to hold (lower first), then by support.
+
+    A dependency is kept when at most max_violation_rate of its values break it, or, for a dependent field with
+    many different values, up to loose_rate scaled by how varied the field is (loose_rate * (1 - share of its
+    most common value)). Several sources disagreeing about one entity break a real dependency more often than
+    15%; a skewed dependent (mostly one country, yes/no) is "determined" by almost anything, so it gets no
+    extra room. The FM still judges whether each dependency is real."""
     fields = list(ds.fields)
     units = {f: _units(ds, f) for f in fields}
     results = []
@@ -373,7 +391,8 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
             if b == a or scope_of(a) != scope_of(b):
                 continue
             b_values = Counter(v for _, v in units[b].values() if v)
-            if not b_values or b_values.most_common(1)[0][1] / sum(b_values.values()) > max_constant_share:
+            top_share = b_values.most_common(1)[0][1] / sum(b_values.values()) if b_values else 1.0
+            if not b_values or top_share > max_constant_share:
                 continue  # B (almost) constant: trivially determined
             all_groups = dependency_groups(ds, a, b, units, include_empty=True)
             multi = {av: [x for x in g if x[1]] for av, g in all_groups.items()}
@@ -396,7 +415,7 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
                     fill.append({"when": av, "majority": maj[0], "majority_count": maj[1],
                                  "empty": [cell_id(k) for k in empties[:5]]})
             rate = to_change / support
-            if rate <= max_violation_rate and (to_change or to_fill):
+            if (rate <= max_violation_rate or rate <= loose_rate * (1 - top_share)) and (to_change or to_fill):
                 results.append({"determinant": a, "dependent": b, "groups": len(multi), "support": support,
                                 "values_to_change": to_change, "violation_rate": round(rate, 4),
                                 "empty_to_fill": to_fill,

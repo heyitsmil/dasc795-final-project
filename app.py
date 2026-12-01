@@ -215,7 +215,8 @@ with st.sidebar:
     with st.expander("Advanced settings"):
         options = models()
         names = [m.name for m in options]
-        default = names.index(picked["model"]) if picked.get("model") in names else 0
+        # the selected FM if its key is set; otherwise the offline demo (a local model is slow; pick it on purpose)
+        default = names.index(picked["model"]) if picked.get("model") in names else names.index(FAKE.name)
         choice = st.selectbox("Foundation model", names, index=default, key=f"model-{fmt}",
                               help="Chosen per data format by the FM selection study. Change it only for a reason, "
                                    "e.g. a local model so data never leaves your computer.")

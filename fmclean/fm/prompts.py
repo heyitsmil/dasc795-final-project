@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v11"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v12"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -31,6 +31,10 @@ PROMPT_VERSION = "v11"  # v2: domain knowledge in every stage; v3: neutral examp
 #                            analysis-ready form only where a field mixes forms
 #                        v11: whether a field mixes forms is decided by Python (a second form in >= 10% of its
 #                            values) and stated in the candidates; v10 let the FM decide and it over-flagged
+#                        v12: thousands separators are formatting, not a convention (target: the plain number);
+#                            new candidates for broken encodings and separators; dependencies with a varied
+#                            dependent may break up to 25% (scaled), e.g. several sources disagreeing
+#                            (Stage A's expected format says the same about separators)
 
 
 def _feedback(feedback: str | None) -> str:
@@ -63,7 +67,8 @@ For every field give: its meaning, a semantic type (e.g. "postal code", "currenc
 field's values follow (its usual unit, symbol, case, abbreviation or word for missing); only where the
 field clearly mixes several forms of the same thing (a second form in at least 10% of its values), the
 analysis-ready form instead (a plain number when the unit is
-part of the field's meaning, e.g. 12 for a field of ounces; an empty value for missing), the allowed values if the
+part of the field's meaning, e.g. 12 for a field of ounces; an empty value for missing); thousands separators are
+never part of the expected format (66807, not "66,807"), the allowed values if the
 field is categorical (empty list otherwise), a plausible numeric range if numeric (null otherwise),
 and whether an empty value is legitimate. Labels may be survey questions or coded API names:
 use them. If a field holds codes, say what the codes mean when you know; say "unknown" otherwise.
@@ -113,7 +118,8 @@ Rules:
   consistently is the convention, not an issue (e.g. every score written "98%", every missing address
   written "empty", every state code in lower case). Flag the values that break it. Where a field clearly
   mixes several forms of the same quantity, the target is the analysis-ready form (a plain number in the
-  field's unit).
+  field's unit). Thousands separators ("66,807") are formatting, never a convention: the target is the plain
+  number ("66807").
 - A placeholder for missing ("N/A", "unknown", "-") is an issue when it is mixed into a field of numbers or
   dates, or when several placeholders, or placeholders and empty values, stand for the same thing; the
   target is then an empty value. Domain knowledge overrides all of this when it documents the intended form.
@@ -123,8 +129,8 @@ Rules:
 SYSTEM_B = SYSTEM_B_RULES + """
 
 Candidates: statistics computed over ALL values single out groups of values (values that don't fit the
-field's type, each way of writing a unit, rare spellings close to a common value, possible placeholders for
-missing values, rare patterns, repeats in an identifier). Judge EVERY candidate, in a judgement with its id:
+field's type, broken text encodings, thousands separators, each way of writing a unit, rare spellings close to
+a common value, possible placeholders for missing values, rare patterns, repeats in an identifier). Judge EVERY candidate, in a judgement with its id:
 - is_issue: true only if the candidate's values are a data-quality problem for this field, given its
   meaning, its expected format and any domain knowledge. Statistics only say the values are unusual: a rare
   value can be correct, and one unit or pattern can be the expected one while the others are not.

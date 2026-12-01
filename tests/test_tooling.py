@@ -1,5 +1,6 @@
 """Connection check and pre-run cost estimate (offline)."""
 import json
+from pathlib import Path
 
 from eval.check_models import check
 from eval.estimate import DEFAULT_OUTPUT, calibration, estimate, pipeline_calls, stage_kind
@@ -85,6 +86,9 @@ def test_plans_come_from_models_json_and_cli_overrides_them():
 
 def test_skipped_models_are_listed_but_not_run_by_default():
     from eval.run_selection import load_models
+    entries = json.loads((Path(__file__).parents[1] / "eval" / "models.json").read_text())["models"]
+    skipped = {e["name"] for e in entries if e.get("skip")}
     names = {m.name for m in load_models(None)}
-    assert "claude-opus-5-5" not in names and {"claude-haiku-5-5", "claude-sonnet-5-5"} <= names
-    assert [m.name for m in load_models(["claude-opus-5-5"])] == ["claude-opus-5-5"]  # still runnable by name
+    assert not skipped & names and {"claude-haiku-5-5", "claude-sonnet-5-5"} <= names
+    for name in skipped:  # still runnable by name
+        assert [m.name for m in load_models([name])] == [name]

@@ -31,7 +31,7 @@ def kinds(cands):
 
 
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v8"
+    assert PROMPT_VERSION == "v9"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 
@@ -111,5 +111,23 @@ def test_majority_fix_for_dependency_violations(beers):
     verify(beers, issue)
     rec = recommend(beers, issue, client=None)  # no model needed
     assert rec.call is None and rec.action.op == "map_values"
-    assert rec.action.mapping == [{"from": "Gary IN", "to": "Gary"}]
+    assert rec.action.cell_values == {"6:city": "Gary"}
     assert rec.preview == [{"id": "6:city", "before": "Gary IN", "after": "Gary", "changed": True}]
+
+
+def test_empty_values_filled_from_dependencies(tmp_path):
+    from fmclean.detect import Issue
+    from fmclean.recommend import recommend
+    p = tmp_path / "b.csv"
+    rows = ["7,OR", "7,OR", "7,", "8,IN", "8,IN", "9,WI", "9,WI", "9,WI", "9,", "10,", "10,CO"]
+    p.write_text("brewery_id,state\n" + "\n".join(rows) + "\n")
+    ds = load(p)
+    deps = dataset_candidates(ds, structural_profile(ds))
+    d = next(c for c in deps if c.field == "state")
+    assert d.suggested_type == "missing_value" and d.count == 2  # brewery 10 has one value only: no majority
+    issue = Issue(d.id, "missing_value", d.selector, "", d.evidence_ids, 0.9, "fm")
+    verify(ds, issue)
+    assert sorted(issue.cells) == [("3", "state"), ("9", "state")]
+    rec = recommend(ds, issue, client=None)
+    assert rec.preview == [{"id": "3:state", "before": "", "after": "OR", "changed": True},
+                           {"id": "9:state", "before": "", "after": "WI", "changed": True}]

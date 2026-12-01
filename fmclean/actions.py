@@ -27,6 +27,7 @@ class Action:
     pattern: str | None = None
     replacement: str | None = None
     case: str | None = None
+    cell_values: dict = field(default_factory=dict)  # cell id -> new value; set by Python (dependency fixes), never by the FM
 
     @classmethod
     def from_dict(cls, d: dict) -> "Action":
@@ -58,11 +59,15 @@ def _new_value(action: Action, value: Any) -> Any:
     raise ValueError(f"unknown op {op}")
 
 
+def _cell_value(action: Action, k: CellKey, value: Any) -> Any:
+    return action.cell_values[cell_id(k)] if cell_id(k) in action.cell_values else _new_value(action, value)
+
+
 def preview(ds: Dataset, cells: list[CellKey], action: Action, limit: int | None = None) -> list[dict]:
     rows = []
     for k in cells[:limit] if limit else cells:
         before = ds.cells.get(k) if k[1] != RECORD_PATH else f"record {k[0]}"
-        after = _new_value(action, before) if k[1] != RECORD_PATH else FLAG
+        after = _cell_value(action, k, before) if k[1] != RECORD_PATH else FLAG
         changed = after is not FLAG and after != before
         if after is FLAG:
             changed = action.op == "drop_records"
@@ -91,7 +96,7 @@ def apply(ds: Dataset, approved: list[tuple[str, list[CellKey], Action]], log: C
                 continue
             if k not in cells:
                 continue
-            new = _new_value(action, cells[k])
+            new = _cell_value(action, k, cells[k])
             if new is FLAG:
                 log.flagged.add(k)
                 log.entries.append({"issue": issue_id, "id": cell_id(k), "op": "flag_only", "value": cells[k]})

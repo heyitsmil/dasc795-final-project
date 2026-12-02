@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-from eval.run_cleaning import cleaning_scores, clean_one, equivalent, load_eval, main, summarize
+from eval.run_cleaning import cleaning_scores, clean_one, equivalent, load_eval, main, recall_by_kind, summarize
 from fmclean.fm.client import ModelSpec
 
 
@@ -69,3 +69,11 @@ def test_estimate_needs_no_model(monkeypatch, capsys):
     main()
     out = capsys.readouterr().out
     assert "No model was called" in out and "claude-haiku-5-5" in out
+
+
+def test_recall_by_kind():
+    before = {("1", "a"): "", ("2", "a"): "Ok ", ("3", "a"): "x", ("4", "a"): "y", ("5", "a"): "same"}
+    clean = {("1", "a"): "5", ("2", "a"): "ok", ("3", "a"): "z", ("4", "a"): "w", ("5", "a"): "same"}
+    after = {**before, ("1", "a"): "5", ("2", "a"): "OK", ("3", "a"): "z"}
+    assert recall_by_kind(before, after, clean) == {"missing_value": (1, 1), "unclassified": (1, 2),
+                                                    "whitespace_or_case": (0, 1)}

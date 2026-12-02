@@ -69,3 +69,24 @@ def test_run_one_reports_accuracy_on_a_benchmark():
     ds = load_split("beers")
     row = run_one(ModelSpec("fake", "fake", "fake"), True, "beers", ds, load_gold("beers"), 0)
     assert 0 < row["accuracy"] <= 1 and row["f1"] > 0 and row["schema_valid_rate"] == 1.0
+
+
+def test_no_proposals_reproduces_the_earlier_pilots(monkeypatch):
+    """--no-proposals skips the v15/v16 calls, so cache-only re-runs of the v12/v13 pilots find every answer."""
+    import eval.run_selection as rs
+    from eval.datasets import load_split
+    from eval.score import load_gold
+    from fmclean.fm.client import ModelSpec
+    seen = []
+    real = rs.detect
+
+    def spy(*a, **kw):
+        seen.append(kw)
+        return real(*a, **kw)
+
+    monkeypatch.setattr(rs, "detect", spy)
+    ds = load_split("beers")
+    rs.run_one(ModelSpec("fake", "fake", "fake"), True, "beers", ds, load_gold("beers"), 0, proposals=False)
+    assert seen[-1]["propose_dependencies"] is False and seen[-1]["source_authority"] is False
+    rs.run_one(ModelSpec("fake", "fake", "fake"), True, "beers", ds, load_gold("beers"), 0)
+    assert seen[-1]["propose_dependencies"] is True and seen[-1]["source_authority"] is True

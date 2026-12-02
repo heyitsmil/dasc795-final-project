@@ -40,6 +40,17 @@ def test_offline_cleaning_run_and_summary():
     assert "Cleaning F1 (strict)" in text and "| fake | " in text
 
 
+def test_rayyan_is_left_out_of_the_reported_results():
+    from eval.run_cleaning import DATASETS
+    assert "rayyan" not in DATASETS
+    row = {"config": "fake", "run": 0, "records": 300, "clean_f1": 0.5, "lenient_f1": 0.5, "detect_f1": 0.5,
+           "clean_precision": 0.5, "clean_recall": 0.5, "n_changed": 1, "n_wrong": 1, "cost_usd": 0,
+           "call_errors": 0}
+    text = summarize([{**row, "dataset": "beers"}, {**row, "dataset": "rayyan", "clean_f1": 0.0}])
+    assert "| Configuration | beers | Mean |" in text and "| fake | 0.500 | 0.500 |" in text
+    assert "Not reported: rayyan" in text and "rayyan_audit.md" in text
+
+
 @pytest.mark.parametrize("argv,msg", [
     (["--split", "full", "--models", "fake"], "--final"),
     (["--split", "test", "--models", "fake"], "--final"),

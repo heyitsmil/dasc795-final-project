@@ -19,7 +19,17 @@ def rows_for(cfg, tab_f1, json_f1, grp, cost, **kw):
 
 def test_defaults_use_only_data_with_provided_ground_truth():
     assert "injected_csv" not in DEFAULT_DATASETS and "injected_json" not in DEFAULT_DATASETS
-    assert {"hospital", "beers", "rayyan", "flights", "movies", "hospital_json", "openfda_grouping"} <= set(DEFAULT_DATASETS)
+    assert {"hospital", "beers", "flights", "movies", "hospital_json", "openfda_grouping"} <= set(DEFAULT_DATASETS)
+    assert "rayyan" not in DEFAULT_DATASETS  # unreliable clean file (eval/results/rayyan_audit.md)
+
+
+def test_summary_leaves_rayyan_out():
+    row = {"config": "m", "model": "m", "knowledge": "docs", "format": "tabular", "f1": 0.8, "accuracy": 0.9,
+           "precision": 0.8, "recall": 0.8, "schema_valid_rate": 1.0, "median_latency_s": 1.0, "cost_usd": 0.01}
+    text, selected = summarize([{**row, "dataset": "beers"}, {**row, "dataset": "rayyan", "f1": 0.0}],
+                               ["beers", "rayyan"])
+    assert "| Configuration | beers |" in text and "Not reported: rayyan" in text
+    assert selected["tabular"]["score"] == 0.8
 
 
 def test_format_and_combined_scores():

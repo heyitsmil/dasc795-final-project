@@ -2,22 +2,24 @@
 
 Prompt version `v11` · datasets: hospital, flights, beers, rayyan, movies, hospital_json, openfda_grouping · generated 2026-12-01 04:39
 
+Not reported: rayyan, because its clean file reverses day and month in the changed dates and uses conventions the data never shows, so a cleaner without labels can reach at most F1 0.19 (eval/results/rayyan_audit.md). Its rows stay in the runs CSV.
+
 ## Per dataset (detection F1; grouping accuracy for openFDA)
 
-| Configuration | hospital | flights* | beers | rayyan | movies* | hospital_json | openfda_grouping |
-|---|---|---|---|---|---|---|---|
-| claude-haiku-5-5 | 0.747 | 0.311 | 0.940 | 0.162 | 0.618 | 0.823 | 0.789 |
-| claude-haiku-5-5 (no knowledge) | 0.747 | 0.311 | 0.940 | 0.162 | 0.618 | 0.823 | 0.745 |
-| claude-sonnet-5-5 | 0.817 | 0.310 | 0.978 | 0.092 | 0.178 | 0.817 | 0.688 |
-| claude-opus-5-5 | 0.907 | 0.311 | 0.993 | 0.076 | 0.203 | 0.907 | 0.792 |
-| claude-sonnet-4-6 | 0.637 | 0.310 | 0.974 | 0.019 | 0.199 | 0.288 | 0.769 |
-| gpt-6-luna | 0.439 | 0.311 | 0.895 | 0.034 | 0.177 | 0.279 | 0.790 |
-| gpt-6-luna (no knowledge) | 0.439 | 0.311 | 0.895 | 0.034 | 0.177 | 0.282 | 0.786 |
-| gpt-6.1-sol | 0.889 | 0.212 | 0.849 | 0.121 | 0.228 | 0.891 | 0.791 |
-| gpt-4o | 0.333 | 0.419 | 0.978 | 0.009 | 0.140 | 0.247 | 0.301 |
-| gemini-3.8-flash | 0.997 | 0.311 | 0.979 | 0.025 | 0.206 | 0.997 | 0.777 |
-| gemini-3.1-pro | 0.168 | 0.311 | 0.975 | 0.020 | 0.877 | 0.418 | 0.667 |
-| rule-baseline | 0.469 | 0.180 | 0.420 | 0.006 | 0.188 | 0.469 | 0.515 |
+| Configuration | hospital | flights* | beers | movies* | hospital_json | openfda_grouping |
+|---|---|---|---|---|---|---|
+| claude-haiku-5-5 | 0.747 | 0.311 | 0.940 | 0.618 | 0.823 | 0.789 |
+| claude-haiku-5-5 (no knowledge) | 0.747 | 0.311 | 0.940 | 0.618 | 0.823 | 0.745 |
+| claude-sonnet-5-5 | 0.817 | 0.310 | 0.978 | 0.178 | 0.817 | 0.688 |
+| claude-opus-5-5 | 0.907 | 0.311 | 0.993 | 0.203 | 0.907 | 0.792 |
+| claude-sonnet-4-6 | 0.637 | 0.310 | 0.974 | 0.199 | 0.288 | 0.769 |
+| gpt-6-luna | 0.439 | 0.311 | 0.895 | 0.177 | 0.279 | 0.790 |
+| gpt-6-luna (no knowledge) | 0.439 | 0.311 | 0.895 | 0.177 | 0.282 | 0.786 |
+| gpt-6.1-sol | 0.889 | 0.212 | 0.849 | 0.228 | 0.891 | 0.791 |
+| gpt-4o | 0.333 | 0.419 | 0.978 | 0.140 | 0.247 | 0.301 |
+| gemini-3.8-flash | 0.997 | 0.311 | 0.979 | 0.206 | 0.997 | 0.777 |
+| gemini-3.1-pro | 0.168 | 0.311 | 0.975 | 0.877 | 0.418 | 0.667 |
+| rule-baseline | 0.469 | 0.180 | 0.420 | 0.188 | 0.469 | 0.515 |
 
 \* Many errors in these datasets come from conflicting sources and can't be verified from the data alone; they lower every model's scores.
 
@@ -44,18 +46,18 @@ Best for json data: **gpt-6.1-sol** (cheapest eligible; eligible: gpt-6.1-sol)
 
 | Configuration | Accuracy | Precision | Recall | F1 | Grouping accuracy | Format score | Valid JSON | Hallucinated | Cost / dataset (USD) | Median latency (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| claude-haiku-5-5 | 0.903 | 0.674 | 0.577 | 0.556 ± 0.334 | – | 0.556 | 1.000 | 0.009 | 0.0186 | 5.5 |
-| claude-haiku-5-5 (no knowledge) | 0.903 | 0.674 | 0.577 | 0.556 ± 0.334 | – | 0.556 | 1.000 | 0.009 | 0.0186 | – |
-| claude-sonnet-5-5 | 0.909 | 0.718 | 0.468 | 0.475 ± 0.397 | – | 0.475 | 1.000 | 0.002 | 0.2509 | 3.2 |
-| claude-opus-5-5 | 0.905 | 0.748 | 0.477 | 0.498 ± 0.422 | – | 0.498 | 1.000 | 0.017 | 0.5769 | 5.7 |
-| claude-sonnet-4-6 | 0.897 | 0.532 | 0.466 | 0.428 ± 0.379 | – | 0.428 | 1.000 | 0.031 | 0.3569 | 10.2 |
-| gpt-6-luna | 0.885 | 0.574 | 0.424 | 0.371 ± 0.318 | – | 0.371 | 1.000 | 0.004 | 0.0119 | 4.7 |
-| gpt-6-luna (no knowledge) | 0.885 | 0.574 | 0.424 | 0.371 ± 0.318 | – | 0.371 | 1.000 | 0.004 | 0.0119 | – |
-| gpt-6.1-sol | 0.906 | 0.742 | 0.416 | 0.460 ± 0.376 | – | 0.460 | 1.000 | 0.000 | 0.1876 | – |
-| gpt-4o | 0.863 | 0.463 | 0.447 | 0.376 ± 0.373 | – | 0.376 | 1.000 | 0.067 | 0.1825 | 3.3 |
-| gemini-3.8-flash | 0.916 | 0.739 | 0.458 | 0.504 ± 0.428 | – | 0.504 | 0.986 | 0.009 | 0.1608 | 20.2 |
-| gemini-3.1-pro | 0.868 | 0.595 | 0.600 | 0.470 ± 0.430 | – | 0.470 | 1.000 | 0.000 | 0.5489 | 15.7 |
-| rule-baseline | 0.884 | 0.560 | 0.194 | 0.252 ± 0.191 | – | 0.252 | – | – | 0.0000 | – |
+| claude-haiku-5-5 | 0.923 | 0.811 | 0.664 | 0.654 ± 0.283 | – | 0.654 | 1.000 | 0.011 | 0.0187 | 5.5 |
+| claude-haiku-5-5 (no knowledge) | 0.923 | 0.811 | 0.664 | 0.654 ± 0.283 | – | 0.654 | 1.000 | 0.011 | 0.0187 | – |
+| claude-sonnet-5-5 | 0.922 | 0.873 | 0.564 | 0.571 ± 0.387 | – | 0.571 | 1.000 | 0.002 | 0.2587 | 3.1 |
+| claude-opus-5-5 | 0.925 | 0.917 | 0.575 | 0.604 ± 0.404 | – | 0.604 | 1.000 | 0.021 | 0.5798 | 5.1 |
+| claude-sonnet-4-6 | 0.911 | 0.660 | 0.579 | 0.530 ± 0.350 | – | 0.530 | 1.000 | 0.039 | 0.3676 | 9.0 |
+| gpt-6-luna | 0.898 | 0.709 | 0.521 | 0.455 ± 0.300 | – | 0.455 | 1.000 | 0.005 | 0.0123 | 4.7 |
+| gpt-6-luna (no knowledge) | 0.898 | 0.709 | 0.521 | 0.455 ± 0.300 | – | 0.455 | 1.000 | 0.005 | 0.0123 | – |
+| gpt-6.1-sol | 0.909 | 0.874 | 0.499 | 0.544 ± 0.375 | – | 0.544 | 1.000 | 0.000 | 0.1905 | – |
+| gpt-4o | 0.899 | 0.578 | 0.555 | 0.467 ± 0.360 | – | 0.467 | 1.000 | 0.061 | 0.1891 | 3.3 |
+| gemini-3.8-flash | 0.925 | 0.909 | 0.568 | 0.623 ± 0.392 | – | 0.623 | 0.982 | 0.011 | 0.1518 | 19.6 |
+| gemini-3.1-pro | 0.873 | 0.739 | 0.746 | 0.583 ± 0.403 | – | 0.583 | 1.000 | 0.000 | 0.5380 | 13.1 |
+| rule-baseline | 0.881 | 0.695 | 0.242 | 0.314 ± 0.152 | – | 0.314 | – | – | 0.0000 | – |
 
 Best for tabular data: **claude-haiku-5-5** (cheapest eligible; eligible: claude-haiku-5-5, claude-haiku-5-5 (no knowledge))
 
@@ -63,20 +65,20 @@ Best for tabular data: **claude-haiku-5-5** (cheapest eligible; eligible: claude
 
 | Configuration | Json score | Tabular score | Combined | Valid JSON | Cost / dataset (USD) | Median latency (s) |
 |---|---|---|---|---|---|---|
-| claude-haiku-5-5 | 0.806 | 0.556 | 0.681 | 1.000 | 0.0207 | 5.5 |
-| claude-haiku-5-5 (no knowledge) | 0.784 | 0.556 | 0.670 | 1.000 | 0.0205 | – |
-| claude-sonnet-5-5 | 0.753 | 0.475 | 0.614 | 1.000 | 0.2725 | 3.3 |
-| claude-opus-5-5 | 0.850 | 0.498 | 0.674 | 1.000 | 0.6798 | 6.7 |
-| claude-sonnet-4-6 | 0.529 | 0.428 | 0.478 | 1.000 | 0.4153 | 10.2 |
-| gpt-6-luna | 0.535 | 0.371 | 0.453 | 0.998 | 0.0130 | 4.8 |
-| gpt-6-luna (no knowledge) | 0.534 | 0.371 | 0.453 | 1.000 | 0.0131 | 13.4 |
-| gpt-6.1-sol | 0.841 | 0.460 | 0.650 | 1.000 | 0.2201 | – |
-| gpt-4o | 0.274 | 0.376 | 0.325 | 1.000 | 0.1882 | 3.3 |
-| gemini-3.8-flash | 0.887 | 0.504 | 0.695 | 0.969 | 0.1943 | 21.4 |
-| gemini-3.1-pro | 0.542 | 0.470 | 0.506 | 0.905 | 0.7521 | 14.8 |
-| rule-baseline | 0.492 | 0.252 | 0.372 | – | 0.0000 | – |
+| claude-haiku-5-5 | 0.806 | 0.654 | 0.730 | 1.000 | 0.0212 | 5.4 |
+| claude-haiku-5-5 (no knowledge) | 0.784 | 0.654 | 0.719 | 1.000 | 0.0210 | – |
+| claude-sonnet-5-5 | 0.753 | 0.571 | 0.662 | 1.000 | 0.2813 | 3.5 |
+| claude-opus-5-5 | 0.850 | 0.604 | 0.727 | 1.000 | 0.6989 | 6.2 |
+| claude-sonnet-4-6 | 0.529 | 0.530 | 0.529 | 1.000 | 0.4321 | 9.8 |
+| gpt-6-luna | 0.535 | 0.455 | 0.495 | 0.998 | 0.0134 | 4.8 |
+| gpt-6-luna (no knowledge) | 0.534 | 0.455 | 0.495 | 1.000 | 0.0135 | 13.4 |
+| gpt-6.1-sol | 0.841 | 0.544 | 0.693 | 1.000 | 0.2275 | – |
+| gpt-4o | 0.274 | 0.467 | 0.371 | 1.000 | 0.1936 | 3.3 |
+| gemini-3.8-flash | 0.887 | 0.623 | 0.755 | 0.964 | 0.1938 | 20.2 |
+| gemini-3.1-pro | 0.542 | 0.583 | 0.563 | 0.889 | 0.7787 | 13.8 |
+| rule-baseline | 0.492 | 0.314 | 0.403 | – | 0.0000 | – |
 
-Eligible: claude-haiku-5-5, claude-haiku-5-5 (no knowledge), claude-opus-5-5, gpt-6.1-sol  
+Eligible: claude-haiku-5-5, claude-haiku-5-5 (no knowledge), claude-opus-5-5  
 **Selected FM: claude-haiku-5-5 (no knowledge)** (cheapest eligible)
 
 ## Decision rule

@@ -37,7 +37,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from eval.datasets import BENCHMARKS, ROOT, SPECS, load_knowledge, load_split
+from eval.datasets import BENCHMARKS, EXCLUDED, ROOT, SPECS, load_knowledge, load_split
 from eval.few_shot import available, benchmark_examples
 from eval.grouping import GROUPING_FIELDS, evaluate_grouping
 from eval.score import NotLabelled, load_gold, score, write_rows
@@ -50,7 +50,7 @@ from fmclean.records import cell_id
 RESULTS = ROOT / "eval" / "results"
 SELECTED = RESULTS / "selected_models.json"
 # Only data whose ground truth is provided (no synthetic data, no manual labels).
-DEFAULT_DATASETS = [*BENCHMARKS, "hospital_json", "openfda_grouping"]
+DEFAULT_DATASETS = [*(b for b in BENCHMARKS if b not in EXCLUDED), "hospital_json", "openfda_grouping"]
 NEEDS_OUTSIDE_SOURCES = {"flights", "movies"}  # many errors can't be verified from the data alone
 FORMAT = {name: spec["kind"] for name, spec in SPECS.items()}
 
@@ -282,11 +282,15 @@ def select(agg: dict[str, dict], key: str) -> tuple[str | None, list[str], str]:
 
 
 def summarize(rows: list[dict], datasets: list[str]) -> tuple[str, dict]:
+    left_out = [d for d in datasets if d in EXCLUDED]
+    datasets = [d for d in datasets if d not in EXCLUDED]
+    rows = [r for r in rows if r.get("dataset") not in EXCLUDED]
     formats = sorted({FORMAT[d] for d in datasets})
     agg = aggregate(rows, formats)
     fmt = lambda x, d=3: "–" if x is None else f"{x:.{d}f}"
     lines = ["# FM selection results\n",
              f"Prompt version `{PROMPT_VERSION}` · datasets: {', '.join(datasets)} · generated {time.strftime('%Y-%m-%d %H:%M')}\n"]
+    lines += [f"Not reported: {d}, because {EXCLUDED[d]}. Its rows stay in the runs CSV.\n" for d in left_out]
     selected: dict = {}
 
     # level 1: per dataset

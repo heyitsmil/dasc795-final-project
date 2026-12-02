@@ -34,7 +34,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from eval.datasets import SPECS, load_dataset, load_knowledge, load_split
+from eval.datasets import EXCLUDED, SPECS, load_dataset, load_knowledge, load_split
 from eval.few_shot import available, benchmark_examples
 from eval.run_selection import RESULTS, config_name, load_models, usable
 from eval.score import benchmark_diff, score, write_rows
@@ -47,10 +47,6 @@ from fmclean.recommend import recommend
 from fmclean.records import cell_id
 
 DATASETS = ["hospital", "flights", "beers", "movies", "hospital_json"]
-# Benchmarks left out of the reported results (still runnable with --datasets; their rows stay in the runs CSV).
-EXCLUDED = {"rayyan": "its clean file reverses day and month in the changed dates and uses conventions the data "
-                      "never shows, so a cleaner without labels can reach at most F1 0.19 "
-                      "(eval/results/rayyan_audit.md)"}
 NULL_LIKE = {"", "n/a", "na", "null", "none", "nan", "-", "--", "empty", "unknown", "{null}"}
 NO_CHANGE_OPS = {"flag_only", "drop_records"}
 

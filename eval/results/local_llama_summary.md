@@ -2,11 +2,13 @@
 
 Prompt version `v11` · datasets: hospital, flights, beers, rayyan, movies, hospital_json, openfda_grouping · generated 2026-12-01 06:54
 
+Not reported: rayyan, because its clean file reverses day and month in the changed dates and uses conventions the data never shows, so a cleaner without labels can reach at most F1 0.19 (eval/results/rayyan_audit.md). Its rows stay in the runs CSV.
+
 ## Per dataset (detection F1; grouping accuracy for openFDA)
 
-| Configuration | hospital | flights* | beers | rayyan | movies* | hospital_json | openfda_grouping |
-|---|---|---|---|---|---|---|---|
-| llama-3.1-8b | 0.186 | 0.520 | 0.828 | 0.010 | 0.126 | 0.156 | 0.000 |
+| Configuration | hospital | flights* | beers | movies* | hospital_json | openfda_grouping |
+|---|---|---|---|---|---|---|
+| llama-3.1-8b | 0.186 | 0.520 | 0.828 | 0.126 | 0.156 | 0.000 |
 
 \* Many errors in these datasets come from conflicting sources and can't be verified from the data alone; they lower every model's scores.
 
@@ -22,7 +24,7 @@ Best for json data: **llama-3.1-8b** (no configuration met every condition; high
 
 | Configuration | Accuracy | Precision | Recall | F1 | Grouping accuracy | Format score | Valid JSON | Hallucinated | Cost / dataset (USD) | Median latency (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| llama-3.1-8b | 0.834 | 0.327 | 0.485 | 0.334 ± 0.335 | – | 0.334 | 0.941 | 0.060 | 0.0000 | 71.3 |
+| llama-3.1-8b | 0.853 | 0.407 | 0.603 | 0.415 ± 0.325 | – | 0.415 | 0.963 | 0.036 | 0.0000 | 80.6 |
 
 Best for tabular data: **llama-3.1-8b** (no configuration met every condition; highest score chosen (report the trade-off); eligible: none)
 
@@ -30,7 +32,7 @@ Best for tabular data: **llama-3.1-8b** (no configuration met every condition; h
 
 | Configuration | Json score | Tabular score | Combined | Valid JSON | Cost / dataset (USD) | Median latency (s) |
 |---|---|---|---|---|---|---|
-| llama-3.1-8b | 0.078 | 0.334 | 0.206 | 0.823 | 0.0000 | 81.0 |
+| llama-3.1-8b | 0.078 | 0.415 | 0.246 | 0.818 | 0.0000 | 85.4 |
 
 Eligible: none  
 **Selected FM: llama-3.1-8b** (no configuration met every condition; highest score chosen (report the trade-off))

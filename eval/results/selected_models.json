@@ -8,13 +8,13 @@
  "tabular": {
   "model": "claude-haiku-5-5",
   "knowledge": false,
-  "score": 0.5556,
+  "score": 0.6541,
   "config": "claude-haiku-5-5"
  },
  "overall": {
   "model": "claude-haiku-5-5",
   "knowledge": false,
-  "combined": 0.6698,
+  "combined": 0.719,
   "config": "claude-haiku-5-5 (no knowledge)"
  },
  "prompt_version": "v11",

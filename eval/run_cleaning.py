@@ -37,7 +37,7 @@ from pathlib import Path
 from eval.datasets import EXCLUDED, SPECS, load_dataset, load_knowledge, load_split
 from eval.few_shot import available, benchmark_examples
 from eval.run_selection import RESULTS, config_name, load_models, usable
-from eval.score import benchmark_diff, score, write_rows
+from eval.score import benchmark_diff, benchmark_type, score, write_rows
 from fmclean.actions import apply
 from fmclean.detect import detect
 from fmclean.fm.client import ModelSpec, load_env, make_client
@@ -90,6 +90,23 @@ def cleaning_scores(before: dict, after: dict, clean: dict) -> dict:
     correct_l = {k for k in changed_l if equivalent(text(after, k), text(clean, k))}
     out.update({f"lenient_{k}": v for k, v in _prf(len(correct_l), len(changed_l), len(wrong_l)).items()})
     return out
+
+
+def recall_by_kind(before: dict, after: dict, clean: dict) -> dict[str, tuple[int, int]]:
+    """Strict cleaning recall per kind of error: kind -> (cells changed to the clean value, error cells).
+    Kinds are those decidable from a dirty/clean pair (eval/score.py benchmark_type, fixed before any
+    results): missing_value, whitespace_or_case, and unclassified for everything else."""
+    text = lambda d, k: as_text(d.get(k))
+    out: dict[str, list[int]] = {}
+    for k in before.keys() | clean.keys():
+        if text(before, k) == text(clean, k):
+            continue
+        kind = benchmark_type(text(before, k), text(clean, k))
+        fixed = k in after and text(after, k) != text(before, k) and text(after, k) == text(clean, k)
+        hit = out.setdefault(kind, [0, 0])
+        hit[0] += fixed
+        hit[1] += 1
+    return {kind: (f, n) for kind, (f, n) in sorted(out.items())}
 
 
 def clean_cells(name: str, ds) -> dict:

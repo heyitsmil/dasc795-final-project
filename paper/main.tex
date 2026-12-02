@@ -1,0 +1,387 @@
+% DASC/CS 795 final paper -- DRAFT (2026-12-02).
+% In Overleaf: open the course's NeurIPS template, replace its .tex with this file, upload references.bib.
+% Locally (no neurips_2025.sty) the stand-in neurips_preview.sty approximates the layout.
+\documentclass{article}
+
+\IfFileExists{neurips_2025.sty}
+  {\usepackage[preprint]{neurips_2025}}
+  {\usepackage{neurips_preview}}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% Visible markers for what is still missing; remove before submission.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO:} #1\textbf{]}}}
+
+\title{Reducing Manual Data Cleaning Effort Using Foundation Models\\ Across Data Formats and Domains}
+
+\author{%
+  Nurul Hidayah Jamil\\
+  Department of Computer Science / School of Data Science\\
+  Old Dominion University, Norfolk, VA\\
+  \todo{e-mail, department}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Data cleaning still takes much of an analyst's time, because the rules that define a correct value depend on
+what the data means and cannot be listed in advance. We present an analyst-in-the-loop cleaning tool in which a
+foundation model (FM) only \emph{interprets}: it describes what each field means, reports issues as executable
+selectors with cited evidence, proposes dependencies and trusted sources, and recommends one of a fixed set of
+cleaning operations. Python computes every count, runs every selector over the full data, rejects claims whose
+evidence does not exist, and applies only the changes the analyst approves. The same pipeline handles tables
+and nested JSON. We compare nine FMs from three providers with a decision rule fixed before running, and
+evaluate cleaning on held-out test splits of four Raha benchmark tables and a JSON version of Hospital. Claude
+Opus~5.5 reaches a mean cleaning F1 of 0.795 on the test splits (0.807 on the development splits), while the
+cheapest model selected for detection, Claude Haiku~5.5, reaches 0.412. Most of the gap comes from writing
+fixes, not finding errors. We also find that the widely used Rayyan benchmark's clean file reverses day and
+month in every changed date, which caps a cleaner without labels at F1 0.19, and we leave it out of our
+results.
+\end{abstract}
+
+% =====================================================================================================
+\section{Introduction}
+
+Finding data errors needs domain knowledge, and analysts cannot write down every data-quality rule before they
+see the data \citep{chiang2008discovering}. A value such as \texttt{12.0 OZ.} in a field of can sizes, a
+placeholder \texttt{N/A} in a numeric column, or a brand name next to the generic name of the same drug is easy
+for a person to recognise and hard to capture with a generic rule. Foundation models bring this kind of
+knowledge from pre-training and have been shown to detect errors and wrangle data with little or no
+task-specific training \citep{narayan2022wrangle,zhang2024cleaning}.
+
+Letting an FM edit data directly is risky: models make up facts \citep{ji2023hallucination}, give different
+answers to the same prompt \citep{ouyang2025nondeterminism}, and see only a sample of the data. Our design
+therefore separates three roles. The \textbf{FM interprets} meaning; \textbf{Python} computes, checks and
+applies; the \textbf{analyst} decides. Nothing changes without approval.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item An analyst-in-the-loop cleaning pipeline in which every FM claim is executable and checked over the
+        full data before the analyst sees it, working on tabular and nested JSON data with one representation
+        (Section~\ref{sec:method}).
+  \item Two meaning-based steps checked by Python without labels: \emph{dependencies proposed from what fields
+        mean}, and \emph{trusted sources} (an organisation's own site about its own entities), which raise
+        cleaning F1 on Flights (Section~\ref{sec:authority}).
+  \item A comparison of nine FMs with a cost-aware decision rule fixed in advance, and a one-time evaluation of
+        cleaning on held-out test splits (Section~\ref{sec:results}).
+  \item An audit of the Rayyan benchmark's ground truth, showing that most of its labelled errors are a
+        date-parsing bug in the clean file (Section~\ref{sec:rayyan}).
+\end{itemize}
+
+% =====================================================================================================
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Data cleaning with FMs.}
+\citet{narayan2022wrangle} showed that prompted FMs can detect errors and impute values on benchmark tables.
+Cocoon \citep{huang2024cocoon,zhang2024cleaning} profiles a table with statistics first and then asks the
+model narrow questions, one issue type at a time; it reports cleaning results on the same Raha benchmarks we
+use. CleanAgent \citep{qi2025cleanagent} lets the model choose type-specific standardisers (dates, phone
+numbers) that code then applies. \citet{mondal2024semistructured} repair broken semi-structured data with an
+LLM. Our tool shares Cocoon's profile-then-ask structure and CleanAgent's ``the model chooses, code applies''
+idea, but adds verification of every claim over the full data and an approval step for every change.
+
+\paragraph{Classical cleaning.}
+Rule discovery \citep{chiang2008discovering}, holistic repair with probabilistic inference (HoloClean,
+\citealp{rekatsinas2017holoclean}) and configuration-free detection and correction with a few labelled tuples
+(Raha and Baran, \citealp{mahdavi2019raha,mahdavi2020baran}) rely on statistics of the data itself. Truth
+discovery \citep{li2012truth} weighs conflicting sources by their estimated reliability, which motivates our
+trusted-source step. Table~\ref{tab:techniques} lists the techniques we adopted.
+
+\begin{table}[t]
+  \caption{Techniques adopted from earlier work, and our additions. In every case the FM only chooses or
+  proposes; Python checks the result over the full data, and the analyst approves the change.}
+  \label{tab:techniques}
+  \centering\small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Source & Technique & Where in our pipeline\\
+    \midrule
+    Cocoon & statistics first, then narrow questions to the FM & profiling, Stages A--B\\
+    Chiang \& Miller & discover dependencies from the data & dependency candidates\\
+    Baran / HoloClean & repair a violated dependency from the majority & dependency fix\\
+    Narayan et al. & few-shot demonstrations & analyst's own decisions\\
+    CleanAgent & FM picks a type-specific standardiser & format standardisation\\
+    Mondal et al. & one-shot repair of broken JSON & JSON repair\\
+    \midrule
+    Ours & dependencies proposed from field meaning & Stage B (propose)\\
+    Ours & trusted sources for their own entities & Stage B (authority)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================================================
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      node distance=3mm,
+      box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, minimum height=9mm, text width=15mm},
+      py/.style={box, fill=blue!8}, fm/.style={box, fill=orange!15}, an/.style={box, fill=green!12},
+      >={Stealth[length=1.6mm]}]
+    \node[py] (load) {Load \&\\profile};
+    \node[fm, right=of load] (a) {A: meaning\\of fields};
+    \node[fm, right=of a] (b) {B: issues as\\selectors};
+    \node[py, right=of b] (v) {Verify on\\all data};
+    \node[fm, right=of v] (c) {C: one of\\8 operations};
+    \node[an, right=of c] (r) {Analyst\\approves};
+    \node[py, right=of r] (ap) {Apply,\\undo, log};
+    \foreach \x/\y in {load/a, a/b, b/v, v/c, c/r, r/ap} \draw[->] (\x) -- (\y);
+  \end{tikzpicture}
+  \caption{The pipeline. Blue: Python computes, checks and applies. Orange: the FM interprets. Green: the
+  analyst decides. Unverified claims are dropped and counted before the analyst sees anything.}
+  \label{fig:pipeline}
+\end{figure}
+
+\paragraph{One representation for all formats.}
+Every input (CSV, Excel, JSON, HTML tables, plain text) is loaded into records of fields; a cell is identified
+as \texttt{<record>:<path>}, where the path may go into nested objects and arrays
+(\texttt{provider.address.city}, \texttt{patient.drug[].medicinalproduct}). All later steps work on this
+representation, so tables and JSON go through the same pipeline.
+
+\paragraph{Profiling (Python) and Stage A: meaning (FM).}
+For each field Python computes counts, empty and distinct values, value shapes (digits $\to$ \texttt{9},
+letters $\to$ \texttt{a}), common and rare values, placeholder-like values and numeric ranges; for JSON, type
+mixes and missing keys. The FM receives this summary, not the raw data, together with the data's documentation
+when available (a data dictionary or code table; never labels). It returns, for each field, its meaning,
+expected format, valid values and relationships to other fields.
+
+\paragraph{Stage B: issues as selectors (FM), then verification (Python).}
+For each field, the FM judges candidate issues drawn from the profile and reports each issue with a type from a
+fixed list of 17 (syntactic, such as a placeholder for missing or a case inconsistency, and semantic, such as a
+synonym, a misplaced value or a cross-field conflict), a \emph{selector} that says which values are affected
+(for example a regular expression, a value list, a numeric range or a dependency) and the ids of cells it cites
+as evidence. Python runs the selector over all records and checks that the cited cells exist and are selected.
+Issues that fail are dropped and counted as hallucinated.
+
+\paragraph{Dependencies proposed from meaning.}
+Besides dependencies discovered from the data \citep{chiang2008discovering}, the FM proposes dependencies that
+should hold given what the fields mean (for example, a brewery's id determines its name). Python keeps a
+proposal only if it holds in most groups of the data; violations are reported as issues whose fix sets each
+group to its clear majority value, as in Baran and HoloClean.
+
+\paragraph{Trusted sources.}
+\label{sec:authority}
+When several sources report on the same entity and disagree, a majority vote treats them as equally reliable.
+Whether a source is the entity's own (an airline's site for its own flights, a registry for its own entries)
+is a matter of meaning, so the FM proposes a source field, an entity field and rules
+$\{\text{sources}, \text{entity pattern}\}$. Python checks the proposal without labels: the sources must exist
+and the pattern must match entities, and the trusted values must agree with the other sources' plurality at
+least as often as ordinary values do, over at least 10 comparisons. An accepted proposal changes only the
+dependency fix: in a group about one entity, the trusted source's value is used; otherwise the majority.
+
+\paragraph{Stage C: recommendation (FM) and application (Python).}
+For each verified issue the FM chooses one of eight operations (map values, pattern replace, trim or change
+case, set empty, keep the number, flag only, drop duplicates, or a dependency fix), with parameters, an
+explanation and a risk. The rule is never to invent a value: if the correct value cannot be known, the issue is
+flagged. Python previews the change on every affected cell; the analyst accepts, modifies, rejects or asks why,
+and only approved changes are applied, with undo and a change log. The analyst's decisions and reasons are
+passed to the FM's next suggestions in the same session and never across datasets.
+
+% =====================================================================================================
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Data.}
+We use the Raha benchmark \citep{mahdavi2019raha,raha2025repo}, in which each table has a dirty and a clean
+version, so every error is known without manual labelling: Hospital (1{,}000 rows, 20 fields;
+\citealp{rekatsinas2017holoclean}), Flights (2{,}376 rows, 7 fields; \citealp{li2012truth}), Beers (2{,}410 rows,
+11 fields; \citealp{hould2017beers}) and Movies (7{,}390 rows, 17 fields; \citealp{neutatz2019ed2}). Hospital-JSON is
+Hospital converted to nested records with the same errors. For category grouping we use 600 openFDA drug
+adverse-event reports \citep{kasshout2016openfda,fda2024drugevent}, where FDA's harmonised generic name gives
+the correct group of each raw drug name. Rayyan \citep{ouzzani2016rayyan} is run but not reported
+(Section~\ref{sec:rayyan}).
+
+\paragraph{Splits.}
+Each benchmark is split once with a fixed seed, stratified by errors per row, into a development split of 300
+rows, a test split of 600 rows and the rest. Prompts were developed on a separate debug set and the
+development splits only. The test splits were used once, for the final evaluation, with the prompts frozen
+(version v16). Few-shot demonstrations, when used, come only from the rest split.
+
+\paragraph{Models.}
+Nine models from three providers (Table~\ref{tab:selection}): a fast and a strong tier per provider, plus
+Claude Opus~5.5 (does a bigger model help?), Claude Sonnet~4.6 (the closest available successor to the model
+Cocoon used) and GPT-4o (the model CleanAgent used). Every answer is forced into a JSON schema
+\citep{structuredoutputs2026}; prices are from the providers' pages \citep{pricing2026}, checked on 2026-12-01.
+
+\paragraph{Metrics.}
+Following \citet{abedjan2016detecting}, we score at the cell level with precision, recall and F1
+\citep{vanrijsbergen1979ir}. \emph{Detection}: a cell counts as found if a verified issue selects it.
+\emph{Cleaning}: every recommended change is accepted (no analyst), and a cell counts only if it was changed to
+exactly the clean value (strict). We also report a lenient score with Cocoon's exceptions (case, numerically
+equal values, missing-value placeholders) in the repository. Under these exceptions a cell whose dirty and clean values are equivalent is not an error at all, which changes Movies most: 451 of its 606 test errors are thousands separators (\texttt{296,307} vs \texttt{296307}), and most of the remaining 100 need values from the other source website (an IMDb id in place of a Rotten Tomatoes id, a different country's release date), so lenient F1 on Movies is low for every model (at most 0.07). \emph{Grouping}: the share of raw values placed in
+the correct group.
+
+\paragraph{Decision rule (fixed before running).}
+The selected FM is the cheapest configuration whose combined score (tabular detection F1 and JSON score,
+weighted equally) is within 0.05 of the best, with at least 95\% valid JSON answers and a median latency of at
+most 10\,s. The rule reflects the large price differences between FM APIs \citep{chen2024frugalgpt}.
+
+% =====================================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{FM selection}
+
+\begin{table}[t]
+  \caption{FM selection on the development splits (prompt v11; detection F1 on tables, JSON score = mean of
+  Hospital-JSON detection F1 and openFDA grouping accuracy). Cost is per dataset. Gemini~3.8 Flash has the
+  highest combined score but a median latency over the limit.}
+  \label{tab:selection}
+  \centering\small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Model & Tab.\ F1 & JSON F1 & Grouping & Combined & Cost & Median time\\
+    \midrule
+    \textbf{Claude Haiku 5.5} & \textbf{0.654} & 0.823 & 0.789 & \textbf{0.730} & \$0.021 & 5.4\,s\\
+    Claude Sonnet 5.5 & 0.571 & 0.817 & 0.688 & 0.662 & \$0.281 & 3.5\,s\\
+    Claude Opus 5.5 & 0.604 & 0.907 & 0.792 & 0.727 & \$0.699 & 6.2\,s\\
+    Claude Sonnet 4.6 & 0.530 & 0.288 & 0.769 & 0.529 & \$0.432 & 9.8\,s\\
+    GPT-6 Luna & 0.455 & 0.279 & 0.790 & 0.495 & \$0.013 & 4.8\,s\\
+    GPT-6.1 Sol & 0.544 & 0.891 & 0.791 & 0.693 & \$0.228 & --\\
+    GPT-4o & 0.467 & 0.247 & 0.301 & 0.371 & \$0.194 & 3.3\,s\\
+    Gemini 3.8 Flash & 0.623 & 0.997 & 0.777 & 0.755 & \$0.194 & 20.2\,s\\
+    Gemini 3.1 Pro & 0.583 & 0.418 & 0.667 & 0.563 & \$0.779 & 13.8\,s\\
+    Rule baseline & 0.314 & 0.469 & 0.515 & 0.403 & \$0 & --\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:selection} shows the comparison. Claude Haiku~5.5 is selected: its combined score (0.730) is
+within 0.05 of the best, it returned valid JSON in every call, and it is the cheapest eligible model, about 33
+times cheaper per dataset than Claude Opus~5.5 (0.727). Every FM except GPT-4o beats the rule baseline on
+grouping drug names (0.515), because recognising that a brand name and a generic name are the same drug needs
+knowledge rather than string similarity. The difference is clearest on the 44 openFDA drug names that differ from their group's most common spelling by meaning (brand versus generic name, salt forms): the FMs place 43--100\% of them in the correct group (Claude Haiku~5.5: 82\%), the rule baseline 1 of 44. Detection itself can be split only where errors carry exact types. On synthetic vet-visit records with injected errors (303 records as a table and as nested JSON; 45 and 53 semantic errors such as synonyms, misplaced values and mixed units, and 160 and 148 syntactic ones), Claude Haiku~5.5 and Claude Opus~5.5 find the same share of semantic errors, 76\% (table) and 98\% (JSON), against 40\% for the rule baseline; on syntactic errors Haiku finds 93\%, Opus 94--100\% and the baseline 69--79\%. Both models group 95\% and 90\% of the semantic category variants correctly, the baseline 14\% and 10\% (prompt v16, one run each, 0 failed calls). For detection, the larger model adds little; its advantage is in writing fixes (Section~5.2). These scores are higher than on the benchmarks because the errors were made by our own injector, use the same types the tool looks for and can all be found from the data itself; they show which kinds of error the FM catches, not how well the tool cleans real data.
+
+\subsection{Cleaning on the held-out test splits}
+
+\begin{table}[t]
+  \caption{Strict cleaning F1 on the test splits (600 rows per dataset, prompt v16, one run per model, every
+  recommended change accepted; 0 failed calls). Dev = the same measure on the development splits, where the
+  prompts were developed. Cost is for all five datasets.}
+  \label{tab:test}
+  \centering\small
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Model & Hospital & Flights & Beers & Movies & Hosp.-JSON & \textbf{Mean} & Dev & Cost\\
+    \midrule
+    Claude Opus 5.5 & \textbf{0.850} & \textbf{0.605} & \textbf{0.855} & \textbf{0.820} & \textbf{0.845} & \textbf{0.795} & 0.807 & \$7.75\\
+    Claude Sonnet 4.6 & 0.628 & 0.567 & 0.396 & 0.769 & 0.363 & 0.545 & 0.598 & \$4.94\\
+    Claude Haiku 5.5 & 0.657 & 0.391 & 0.180 & 0.012 & 0.820 & 0.412 & 0.606 & \$0.24\\
+    GPT-4o & 0.364 & 0.553 & 0.063 & 0.525 & 0.538 & 0.409 & 0.473 & \$2.31\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:test} gives the final results. Claude Opus~5.5 cleans best on every dataset, with a mean of
+0.795, close to its development mean (0.807); the prompts were not overfitted to the development splits. The
+other models lose between 0.05 and 0.19 from development to test.
+
+\paragraph{Finding is easier than fixing.}
+The cheaper models' low scores come mostly from the fixes they write, not from the errors they find. On Movies,
+Claude Haiku~5.5 detects the affected cells well (detection F1 0.85) and correctly identifies the thousands
+separators in \texttt{rating\_count} (\texttt{62,359}), but the pattern replacement it writes returns each match
+unchanged, so no cell changes and its cleaning F1 is 0.012; on the development split the same issue was fixed
+correctly (226 cells, F1 0.80). On Beers, Haiku and GPT-4o reach 0.18 and 0.06 while their detection F1 stays at
+0.85 and 0.75. \todo{analyse the Beers fixes of Haiku and GPT-4o in the same way} This is the case the analyst
+review is designed for: a preview shows that a fix changes nothing, or changes values wrongly, before it is
+applied.
+
+\paragraph{Recall by kind of error.}
+Benchmark errors carry no type; only missing values and whitespace or case differences can be recognised from a
+dirty/clean pair, and 82\% of the 3{,}529 test errors fall outside these kinds. Missing values are never
+invented: the 54--58\% of Flights' 582 missing times that Opus, Sonnet and GPT-4o fill (42\% for Haiku), and
+11 of Beers' 29, come from dependency fixes that copy the value from other records about the same entity; the
+10 missing values in Movies have no such record and stay empty. On the remaining errors the models' recall
+follows their overall scores (\texttt{eval/results/cleaning\_test\_by\_kind.md}).
+
+\paragraph{Trusted sources on Flights.}
+Flights combines departure and arrival times for the same flights from many websites that often disagree;
+3{,}680 of 7{,}104 time cells in the development and rest records differ from the clean value. A majority vote
+cannot resolve such conflicts, but the clean values agree with each airline's own site (source accuracy 1.00
+for \texttt{CO}, 0.99 for \texttt{aa}, against 0.16 for the least reliable aggregator). When the FM named the
+airlines' own sites as trusted for their own flights and Python accepted the proposal, development F1 on
+Flights rose from 0.392 to 0.465 for Opus and from 0.337 to 0.424 for GPT-4o; on the test splits all four models
+score higher on Flights than on development. For Haiku and Sonnet the proposal was rejected by the check (too
+few trusted values, or lower agreement than ordinary sources), and their scores did not change.
+
+\paragraph{Comparison with published results.}
+For reference only, \citet{zhang2024cleaning} report cleaning F1 of 0.57 for Cocoon and 0.70 for Raha+Baran on
+Flights. These numbers are not directly comparable to ours: they were obtained on the full tables with
+different scoring rules, and Raha+Baran uses labelled tuples. \todo{state their numbers for Hospital, Beers and
+Movies from their Table 1, with the same caveat}
+
+% =====================================================================================================
+\section{The Rayyan ground truth}
+\label{sec:rayyan}
+
+Rayyan is one of the five standard Raha benchmarks. We audited its development and rest records (400 of
+1{,}000; the test records were not read): 383 of 4{,}400 cells differ between the dirty and the clean file.
+\begin{itemize}
+  \item 290 of the differences (76\%) are creation dates, and all 400 dates follow one rule: the dirty text
+        \texttt{a/b/c} was read as year/month/day and printed back as month/day/year whenever that gives a
+        valid date. For example, \texttt{1/1/13} (1 January 2013, written month first like the field's other
+        dates) becomes \texttt{1/13/01} (13 January 2001). In these cells the dirty value is correct and the
+        clean value is wrong.
+  \item Most other differences follow conventions the data never shows: empty issue numbers become
+        \texttt{-1}, broken characters are deleted or replaced by \texttt{\_} instead of restored, and page
+        ranges are mangled by a spreadsheet (\texttt{94-9} $\to$ \texttt{Sep-94}).
+\end{itemize}
+Without labelled examples, the best a cleaner can reach on Rayyan is a cleaning F1 of 0.19. We therefore
+leave Rayyan out of our results and means. \citet{zhang2024cleaning} report 0.86 for Cocoon on Rayyan but do
+not describe a change to the ground truth or their Rayyan scoring, and no code is available, so we could not
+reproduce that figure.
+
+% =====================================================================================================
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+\paragraph{Which model to use.}
+The selection rule and the cleaning evaluation point to different models. Haiku is the sensible default for
+\emph{finding} issues (good detection at a fraction of the cost), while Opus writes much more reliable
+\emph{fixes}. A practical configuration is to use a cheap model for detection and a stronger one only for the
+recommendations the analyst asks for.
+
+\paragraph{Limitations.}
+(1) The cleaning evaluation accepts every recommendation; it measures the FM, not the analyst-in-the-loop
+workflow, and the effort the tool saves an analyst is not yet measured. \todo{a small user study, or the
+accept/modify/reject rates from the decision logs}
+(2) Each test result is a single run; FM answers vary between runs \citep{ouyang2025nondeterminism}.
+(3) Benchmark errors carry no type, so the syntactic/semantic split is only partial: semantic ability is measured by grouping, not by cleaning.
+(4) Only tabular and JSON data are evaluated; HTML and plain text are supported by the loaders but not
+evaluated.
+(5) A simple check that rejects a fix changing no cells would have caught Haiku's Movies error; we did not add
+it after seeing the test results, to keep the test evaluation clean.
+
+% =====================================================================================================
+\section{Conclusion}
+
+An FM that only interprets, with Python verifying every claim and the analyst approving every change, cleans
+held-out benchmark data with a mean F1 of 0.795 using the strongest model we tested. Meaning-based steps that
+Python can check without labels, such as trusted sources, help where majority repair cannot. The hard part for
+cheaper models is writing a correct fix, not finding the error. Finally, benchmark ground truth deserves the
+same scrutiny as model output: Rayyan's clean file is wrong in most of the cells it labels as errors.
+
+\paragraph{Code and data availability.}
+Code, prompts, evaluation scripts and results: \url{https://github.com/heyitsmil/cs795-fm-data-cleaning}
+(CC BY 4.0). \todo{make the repository public before submission}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

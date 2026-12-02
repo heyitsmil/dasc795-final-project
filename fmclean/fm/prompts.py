@@ -15,7 +15,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v15"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
+PROMPT_VERSION = "v16"  # v2: domain knowledge in every stage; v3: neutral examples, analyst feedback, categories;
 #                        v4: domain-neutral wording in the category prompt
 #                        v5: output schemas use anyOf for nullable enums (Claude rejected enum + type list)
 #                        v6: category prompt no longer excludes product names (v4 wording made every model
@@ -45,6 +45,10 @@ PROMPT_VERSION = "v15"  # v2: domain knowledge in every stage; v3: neutral examp
 #                            determines which; Python checks each against the data. Statistics alone miss real
 #                            dependencies that the data breaks often (several sources disagreeing). All other
 #                            prompts are unchanged
+#                        v16: one new call (B:authority), only when dependency fixes exist: the FM says which
+#                            sources are authoritative for which entities (an organisation's own site about its
+#                            own products); Python checks it against the other sources. All other prompts are
+#                            unchanged
 
 
 def _feedback(feedback: str | None) -> str:
@@ -365,3 +369,23 @@ first, each with a one-sentence reason and a confidence 0-1. An empty list is a 
 def user_p(fields: list[dict], kind: str, knowledge: str | None = None, feedback: str | None = None) -> str:
     return (_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}\n\n"
             f"Fields (meaning from profiling; counts from the data):\n{_j(fields)}")
+
+
+SYSTEM_S = """Some datasets combine records from several sources that report on the same entities, and the sources
+disagree. Decide from what the fields and their values mean whether one field names each record's source, and
+whether some sources are authoritative for some entities: the entity's own owner, operator, issuer or maker
+reporting about its own entity (its own website, registry or system), which others copy, estimate or report later.
+Answer with the source field, the entity field (one of the given determinant fields: the one identifying the
+entity), and rules: each rule lists source values (exactly as they appear in the source field's values) and a
+regular expression matched against the entity field's values, selecting the entities those sources are
+authoritative for ('.*' only if they are authoritative for every entity). Use only what the values themselves
+show (a name or code shared by a source and its entities); do not guess a source's general reputation. If no
+field names a source, or no source is authoritative, answer with an empty source_field and no rules. Give a
+one-sentence reason per rule."""
+
+
+def user_s(fields: list[dict], determinants: list[str], kind: str, knowledge: str | None = None,
+           feedback: str | None = None) -> str:
+    return (_knowledge(knowledge) + _feedback(feedback) + f"Format: {kind}\n\n"
+            f"Determinant fields (each identifies the entity that other fields' values depend on): {_j(determinants)}\n\n"
+            f"Fields (meaning from profiling; values with counts, or examples):\n{_j(fields)}")

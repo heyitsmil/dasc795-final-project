@@ -274,3 +274,24 @@ DEPENDENCY_PROPOSALS = {
         }
     },
 }
+
+
+SOURCE_AUTHORITY = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["source_field", "entity_field", "rules"],
+    "properties": {
+        "source_field": {"type": "string"},
+        "entity_field": {"type": "string"},
+        "rules": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["sources", "entity_pattern", "reason"],
+                "properties": {"sources": {"type": "array", "items": {"type": "string"}},
+                               "entity_pattern": {"type": "string"}, "reason": {"type": "string"}},
+            },
+        },
+    },
+}

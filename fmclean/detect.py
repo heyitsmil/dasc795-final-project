@@ -4,6 +4,8 @@
   -> B: per field, the FM judges the candidates the statistics found and may add issues they missed
   -> B-deps: the FM judges dependencies between fields and duplicate records (if the statistics found any)
   -> B-propose: the FM proposes dependencies from what the fields mean; Python checks each against the data
+  -> B-authority: if there are dependency issues, the FM names sources authoritative for some entities;
+     Python checks it against the other sources and the dependency fixes then trust those sources
   -> B-cross: relationships/duplicates (FM, only if A found relationships)
   -> verify (Python): selector runs on the full data, evidence ids must exist and match.
 Accepted candidates get their selector from Python (fmclean/candidates.py), not from the FM.
@@ -57,6 +59,7 @@ class DetectionResult:
     semantic: dict | None
     issues: list[Issue]
     calls: list[FMResult]
+    authority: dict | None = None  # {"accepted": Authority as dict or None, "notes": [...]} (B:authority)
 
     @property
     def verified(self) -> list[Issue]:
@@ -249,7 +252,7 @@ def semantic_profile(ds: Dataset, client: FMClient, run: int = 0, knowledge: str
 def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = True,
            fields: list[str] | None = None, progress=None, knowledge: str | None = None,
            feedback: str | None = None, examples=None, k_examples: int = 8,
-           propose_dependencies: bool = True) -> DetectionResult:
+           propose_dependencies: bool = True, source_authority: bool = True) -> DetectionResult:
     """knowledge: optional documentation of the data (data dictionary, survey questions, code tables),
     given to every FM stage. Must contain source documentation only, never ground-truth labels.
     feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize()).
@@ -305,6 +308,21 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
         found, rejected = proposed_dependencies(ds, res, covered)
         issues += found
 
+    authority_info = None
+    dep_issues = [i for i in issues if i.selector.get("kind") == "dependency_violation"]
+    if source_authority and semantic and not fields and dep_issues:
+        from fmclean import authority as auth
+        pairs = [(i.selector.get("other_field"), i.field) for i in dep_issues]
+        res = auth.suggest(ds, client, semantic, pairs, run, knowledge, feedback)
+        calls.append(res)
+        accepted, notes = auth.check(ds, res, pairs)
+        authority_info = {"accepted": asdict(accepted) if accepted else None, "notes": notes,
+                          "summary": accepted.describe() if accepted else None}
+        if accepted:
+            for i in dep_issues:
+                if i.selector.get("other_field") == accepted.entity_field and i.field != accepted.source_field:
+                    i.selector["authority"] = accepted.as_selector()
+
     if relationships:
         res = client.complete_json(
             prompts.SYSTEM_B_CROSS,
@@ -317,9 +335,10 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
     for i in issues:
         verify(ds, i)
     issues += rejected  # shown with their reason among the dropped issues
-    return DetectionResult(dataset=ds.name, semantic=semantic, issues=issues, calls=calls)
+    return DetectionResult(dataset=ds.name, semantic=semantic, issues=issues, calls=calls, authority=authority_info)
 
 
 def to_json(result: DetectionResult) -> str:
     return json.dumps({"dataset": result.dataset, "semantic": result.semantic,
-                       "issues": [i.summary() for i in result.issues], "stats": result.stats()}, indent=1, default=str)
+                       "issues": [i.summary() for i in result.issues], "authority": result.authority,
+                       "stats": result.stats()}, indent=1, default=str)

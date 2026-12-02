@@ -45,6 +45,7 @@ eval/
   models.json       candidate models and prices
 scripts/            fetch_openfda, make_injected, make_splits, make_benchmark_json, make_label_sheets
                     audit_rayyan (the Rayyan ground truth audit -> eval/results/rayyan_audit.md)
+                    audit_flights (Flights: errors, source accuracy, voting -> eval/results/flights_audit.md)
 knowledge/          source documentation per dataset, given to the FM (petnames, openfda, vet_visits)
 data/               raw/ (+ raw/raha: benchmark dirty/clean pairs, raw/docs: openFDA field reference),
                     samples/ (broken_contacts.json: synthetic broken JSON for the repair/format demo),
@@ -87,6 +88,8 @@ Every decision is appended to `logs/decisions.jsonl` (acceptance / modification 
 | Narayan et al. | few-shot demonstrations | `examples.py`; app: "Learn from my decisions"; eval: `--few-shot K` |
 | CleanAgent (Qi, Miao & Wang) | type-specific standardisers chosen by the FM | `formats.py`; app tab "Standardise formats" |
 | Mondal et al. | one-shot repair of broken semi-structured data | `json_repair.py`; app: shown when a JSON file doesn't parse |
+| (ours, v15) | dependencies proposed from what the fields mean, checked against the data | `detect.proposed_dependencies`, `B:propose` call |
+| (ours, v16) | sources authoritative for their own entities (e.g. a maker's own site), checked against the other sources; dependency fixes trust them | `authority.py`, `B:authority` call |
 
 In every case the FM only chooses or proposes; Python checks the result over the full data (the
 standardisers rewrite values themselves and leave unreadable values unchanged; a JSON repair must parse

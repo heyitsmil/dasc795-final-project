@@ -157,7 +157,7 @@ def run_selector(ds: Dataset, sel: dict) -> list[CellKey]:
         other = sel.get("other_field") or ""
         if other not in ds.fields or other == f or scope_of(other) != scope_of(f):
             raise SelectorError("dependency_violation needs another field in the same record or array")
-        return dependency_violations(ds, other, f)
+        return dependency_violations(ds, other, f, authority=sel.get("authority"))
 
     if kind == "duplicate_records":
         keys = sel.get("key_fields") or []

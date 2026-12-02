@@ -146,7 +146,7 @@ def clean_one(spec: ModelSpec, name: str, ds, run: int, use_knowledge: bool = Tr
            "cost_usd": round(sum(costs), 4) if all(c is not None for c in costs) else "",
            "median_latency_s": round(statistics.median(latencies), 2) if latencies else "",
            "wall_s": round(time.perf_counter() - t0, 1)}
-    details = {"row": row, "changes": log.entries,
+    details = {"row": row, "changes": log.entries, "authority": res.authority,
                "recommendations": [{"issue": i.id, "field": i.field, "issue_type": i.issue_type,
                                     "op": r.action.op if r.action else None, "explanation": r.explanation,
                                     "error": r.error} for i, r in zip(res.verified, recs)]}

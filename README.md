@@ -191,7 +191,22 @@ instead of restoring them and keeps spreadsheet-mangled page ranges, so a cleane
 examples can reach at most F1 0.19 (`eval/results/rayyan_audit.md`). It can still be run with
 `--datasets rayyan`; its rows stay in the runs CSV.
 
-Current dev results (strict cleaning F1, 300 records per dataset):
+**Final results: test split** (strict cleaning F1, 600 records per dataset, prompt v16, one run per
+model, run once with `--final`; 0 call errors; `eval/results/cleaning_test_summary.md`):
+
+| Model | Hospital | Flights | Beers | Movies | Hospital-JSON | Mean | Cost (USD) |
+|---|---|---|---|---|---|---|---|
+| Claude Opus 5.5 | 0.850 | 0.605 | 0.855 | 0.820 | 0.845 | **0.795** | 7.75 |
+| Claude Sonnet 4.6 | 0.628 | 0.567 | 0.396 | 0.769 | 0.363 | 0.545 | 4.94 |
+| Claude Haiku 5.5 | 0.657 | 0.391 | 0.180 | 0.012 | 0.820 | 0.412 | 0.24 |
+| GPT-4o | 0.364 | 0.553 | 0.063 | 0.525 | 0.538 | 0.409 | 2.31 |
+
+Lenient F1 and detection F1 are in the summary file. Haiku's Movies score is a fix-writing error, not a
+detection one: it found the thousands separators in `rating_count` (detection F1 0.85) but wrote a
+replacement that returns each match unchanged, so no cell changed (on dev the same fix was written
+correctly and changed 226 cells).
+
+Development results on dev (strict cleaning F1, 300 records per dataset; prompts were tuned on these):
 
 | Model | Hospital | Flights | Beers | Movies | Hospital-JSON | Mean |
 |---|---|---|---|---|---|---|

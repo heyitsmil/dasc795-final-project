@@ -138,9 +138,10 @@ def write_run(cfg: str, name: str, run: int, res) -> None:
 
 
 def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int, grouping: bool = True,
-            few_shot: int = 0) -> dict:
+            few_shot: int = 0, proposals: bool = True) -> dict:
     """few_shot: k demonstrations per field from labelled records outside the sample (eval/few_shot.py);
-    datasets without such records run zero-shot (the row's few_shot column says 0)."""
+    datasets without such records run zero-shot (the row's few_shot column says 0).
+    proposals: False skips the calls added in v15/v16 (B:propose, B:authority), reproducing earlier pilots."""
     client = make_client(spec)
     if spec.provider == "fake":
         client.dataset = ds
@@ -150,7 +151,8 @@ def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int,
     cfg = config_name(spec, use_knowledge, few_shot)
     t0 = time.perf_counter()
     res = None if grouping_only(name) else detect(ds, client, run=run, knowledge=knowledge, examples=examples,
-                                                  k_examples=k or 8)
+                                                  k_examples=k or 8, propose_dependencies=proposals,
+                                                  source_authority=proposals)
     group_metrics, group_calls = ({}, [])
     if grouping and name in GROUPING_FIELDS:
         group_metrics, group_calls = evaluate_grouping(name, ds, client, knowledge, run)
@@ -360,6 +362,9 @@ def main() -> None:
     ap.add_argument("--tag", default="selection", help="prefix for the result files")
     ap.add_argument("--few-shot", type=int, default=0, metavar="K",
                     help="K labelled demonstrations per field from records outside the sample (default 0: zero-shot)")
+    ap.add_argument("--no-proposals", action="store_true",
+                    help="skip the v15/v16 calls (proposed dependencies, trusted sources): reproduces the "
+                         "v12/v13 pilots, whose saved answers are in colab/fm_cache.zip")
     args = ap.parse_args()
     if args.few_shot and args.split == "rest":
         sys.exit("--few-shot takes its demonstrations from the rest split; evaluate on dev or test")
@@ -412,7 +417,7 @@ def main() -> None:
                     continue
                 for run in range(plan.runs):
                     row = run_one(spec, use_k, name, ds, gold, run, grouping=not args.no_grouping,
-                                  few_shot=args.few_shot)
+                                  few_shot=args.few_shot, proposals=not args.no_proposals)
                     row["plan"] = plan.describe()
                     print(f"  {row['config']:>32} {name:<14} run {run}: F1={row.get('f1', '–')} "
                           f"grouping={row.get('grouping_semantic', '–')} "

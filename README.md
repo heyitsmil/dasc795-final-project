@@ -175,6 +175,30 @@ from the run: real errors, what the FM found and recommended, and whether the re
 
 The rule baseline (`rule-baseline` row) is included automatically for comparison.
 
+## Cleaning evaluation
+
+`python -m eval.run_cleaning --models <names>` accepts every suggested change and scores the result
+against the clean file (cleaning F1: a cell counts only if it was changed to the clean value; strict and
+lenient, the latter with Cocoon's exceptions). Results go to `eval/results/<tag>_summary.md`.
+
+Reported benchmarks: Hospital, Flights, Beers, Movies and Hospital-JSON. **Rayyan is left out** of the
+reported results and means: its clean file reverses day and month in every changed creation date
+(the dirty value is the right one), fills missing issue numbers with `-1`, deletes broken characters
+instead of restoring them and keeps spreadsheet-mangled page ranges, so a cleaner without labelled
+examples can reach at most F1 0.19 (`eval/results/rayyan_audit.md`). It can still be run with
+`--datasets rayyan`; its rows stay in the runs CSV.
+
+Current dev results (strict cleaning F1, 300 records per dataset):
+
+| Model | Hospital | Flights | Beers | Movies | Hospital-JSON | Mean |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.5 (v14; Flights v16) | 0.916 | 0.465 | 0.957 | 0.786 | 0.913 | 0.807 |
+| Claude Haiku 5.5 (v15) | 0.862 | 0.323 | 0.389 | 0.798 | 0.659 | 0.606 |
+| Claude Sonnet 4.6 (v15) | 0.842 | 0.311 | 0.408 | 0.721 | 0.707 | 0.598 |
+| GPT-4o (v15; Flights v16) | 0.504 | 0.424 | 0.396 | 0.694 | 0.345 | 0.473 |
+
+Sources: `cleaning_dev_summary.md` (v14), `cleaning_dev_v15_*_summary.md`, `cleaning_dev_v16_flights_summary.md`.
+
 ## Licence
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see `LICENSE`): code, prompts, evaluation

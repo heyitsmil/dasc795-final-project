@@ -46,7 +46,11 @@ from fmclean.profile import as_text
 from fmclean.recommend import recommend
 from fmclean.records import cell_id
 
-DATASETS = ["hospital", "flights", "beers", "rayyan", "movies", "hospital_json"]
+DATASETS = ["hospital", "flights", "beers", "movies", "hospital_json"]
+# Benchmarks left out of the reported results (still runnable with --datasets; their rows stay in the runs CSV).
+EXCLUDED = {"rayyan": "its clean file reverses day and month in the changed dates and uses conventions the data "
+                      "never shows, so a cleaner without labels can reach at most F1 0.19 "
+                      "(eval/results/rayyan_audit.md)"}
 NULL_LIKE = {"", "n/a", "na", "null", "none", "nan", "-", "--", "empty", "unknown", "{null}"}
 NO_CHANGE_OPS = {"flag_only", "drop_records"}
 
@@ -181,13 +185,16 @@ def summarize(rows: list[dict]) -> str:
         return "–" if x is None else f"{x:.3f}" + (f" ± {sd:.3f}" if sd else "")
 
     configs = list(dict.fromkeys(r["config"] for r in rows))
-    datasets = list(dict.fromkeys(r["dataset"] for r in rows))
+    datasets = [d for d in dict.fromkeys(r["dataset"] for r in rows) if d not in EXCLUDED]
+    left_out = [d for d in dict.fromkeys(r["dataset"] for r in rows) if d in EXCLUDED]
     split = {r["records"] for r in rows}
     lines = ["# Cleaning evaluation", "",
              f"Prompt version `{PROMPT_VERSION}` · {len({r['run'] for r in rows})} run(s) · policy: accept every "
              f"suggested change · generated {time.strftime('%Y-%m-%d %H:%M')}", "",
              "Cleaning F1: a cell counts only if it was changed to the clean value. Strict compares values exactly; "
              "lenient applies Cocoon's exceptions (case, same number, missing-value placeholders).", ""]
+    lines += [f"Not reported: {d}, because {EXCLUDED[d]}. Its rows stay in the runs CSV." for d in left_out]
+    lines += [""] if left_out else []
     for metric, label in [("clean_f1", "Cleaning F1 (strict)"), ("lenient_f1", "Cleaning F1 (lenient, Cocoon's rules)"),
                           ("detect_f1", "Detection F1")]:
         lines += [f"## {label}", "", "| Configuration | " + " | ".join(datasets) + " | Mean |",

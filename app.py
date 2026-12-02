@@ -381,6 +381,13 @@ c1.metric("Issues found", len(issues))
 c2.metric("Values affected", f"{len({c for i in issues for c in i.cells}):,}")
 c3.metric("Dropped by verification", len(res.dropped), help="Model-reported issues whose evidence didn't check out")
 c4.metric("Reviewed", f"{reviewed} / {len(issues)}")
+auth = getattr(res, "authority", None) or {}
+if auth.get("accepted"):
+    a = auth["accepted"]
+    st.info(f"Several sources report on the same {a['entity_field']}. Fixes from other records trust the "
+            f"model's {auth['summary']}. Checked against the data: their values agree with the other sources in "
+            f"{a['agreement']:.0%} of cases, an ordinary source in {a['baseline']:.0%}. "
+            + " ".join(f"{r['sources']}: {r['reason']}" for r in a["rules"]))
 
 pending = [i for i in issues if i.id not in ss.decisions]
 new_feedback = len(ss.feedback) - ss.get("recs_feedback_n", 0)

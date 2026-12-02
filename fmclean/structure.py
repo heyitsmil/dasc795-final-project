@@ -348,22 +348,39 @@ def _majority(group: list[tuple[CellKey, str]]) -> tuple[str, int, int] | None:
     return (majority, m, len(values)) if m > len(values) / 2 and m >= 2 else None
 
 
-def dependency_majorities(ds: Dataset, a: str, b: str, fill_empty: bool = True) -> dict[CellKey, str]:
+def dependency_majorities(ds: Dataset, a: str, b: str, fill_empty: bool = True,
+                          authority: dict | None = None) -> dict[CellKey, str]:
     """Each cell of B that breaks 'A determines B' -> the value of B that most units sharing its value of A
     have. With fill_empty, empty cells of B in such a group get that value too (imputation from the other
-    records, as in Baran). Groups without a clear majority are left alone."""
+    records, as in Baran). Groups without a clear majority are left alone.
+    authority (fmclean.authority.Authority.as_selector, for entity field A): in a group where a trusted source
+    gives a value, that value is used instead of the majority."""
     out = {}
-    for g in dependency_groups(ds, a, b, include_empty=fill_empty).values():
-        maj = _majority(g)
-        if maj is not None:
-            out.update({k: maj[0] for k, v in g if v != maj[0]})
+    trusted_units: dict[str, dict] = {}
+    if authority and authority.get("entity_field") == a and authority.get("source_field") in ds.fields:
+        from fmclean.authority import trusted_sources
+        sources = _units(ds, authority["source_field"])
+    else:
+        authority = None
+    for av, g in dependency_groups(ds, a, b, include_empty=fill_empty).items():
+        target = None
+        if authority:
+            trusted = trusted_sources(authority, av)
+            own = [v for k, v in g if v and sources.get((k[0], tuple(_INDEX.findall(k[1]))), (None, ""))[1] in trusted]
+            if own:
+                target = Counter(own).most_common(1)[0][0]
+        if target is None:
+            maj = _majority(g)
+            target = maj[0] if maj is not None else None
+        if target is not None:
+            out.update({k: target for k, v in g if v != target})
     return out
 
 
-def dependency_violations(ds: Dataset, a: str, b: str) -> list[CellKey]:
+def dependency_violations(ds: Dataset, a: str, b: str, authority: dict | None = None) -> list[CellKey]:
     """Cells of B that differ from (or, empty, could be filled with) the majority value of B among units
-    sharing their value of A."""
-    return list(dependency_majorities(ds, a, b))
+    sharing their value of A (or the trusted source's value, with authority)."""
+    return list(dependency_majorities(ds, a, b, authority=authority))
 
 
 def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int = 3, max_constant_share: float = 0.95,

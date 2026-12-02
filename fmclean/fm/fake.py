@@ -140,6 +140,8 @@ class FakeClient(FMClient):
             out = self._format_plan(user)
         elif schema_name == "dependency_proposals":
             out = {"dependencies": self.spec.params.get("propose", [])}  # the demo proposes none unless told to
+        elif schema_name == "source_authority":  # the demo trusts no source unless told to
+            out = self.spec.params.get("authority") or {"source_field": "", "entity_field": "", "rules": []}
         elif schema_name == "json_repair":
             out = self._repair(user)
         elif schema_name == "issue_judgements":

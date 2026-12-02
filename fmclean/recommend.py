@@ -35,14 +35,19 @@ def majority_fix(ds: Dataset, issue: Issue) -> Recommendation:
     empty value, becomes the one that the other records sharing its determining value agree on. Set per cell,
     since the same wrong value can need different fixes in different groups."""
     other = issue.selector.get("other_field") or ""
-    targets = dependency_majorities(ds, other, issue.field)
+    authority = issue.selector.get("authority")
+    targets = dependency_majorities(ds, other, issue.field, authority=authority)
     cell_values = {cell_id(k): targets[k] for k in issue.cells if k in targets}
     action = Action(op="map_values", cell_values=cell_values)
     n_empty = sum(1 for k in issue.cells if k in targets and not as_text(ds.cells.get(k)).strip())
     explanation = (f"Each value becomes the one that the other records with the same {other} have"
+                   + (f" (or, where one comes from a trusted source in {authority['source_field']}, that "
+                      f"source's value)" if authority else "")
                    + (f"; {n_empty} empty value(s) are filled the same way." if n_empty else "."))
-    return Recommendation(issue.id, action if cell_values else None, explanation,
-                          f"Assumes {other} is correct; if {other} itself is wrong, the change spreads its error.",
+    risk = f"Assumes {other} is correct; if {other} itself is wrong, the change spreads its error."
+    if authority:
+        risk += " Trusts the sources the model named as authoritative; check them in the analysis summary."
+    return Recommendation(issue.id, action if cell_values else None, explanation, risk,
                           preview(ds, issue.cells, action) if cell_values else [], None,
                           None if cell_values else "no value has a clear fix")
 

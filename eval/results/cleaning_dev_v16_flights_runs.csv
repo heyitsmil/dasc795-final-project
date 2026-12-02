@@ -1,0 +1,5 @@
+config,model,model_id,prompt_version,few_shot,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v16,0,flights,300,0,13,13,11,0.401,0.7688,0.2047,0.3233,601,160,123,0.7987,0.2047,0.3258,23,0,1.0,0.0188,,0.1
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v16,0,flights,300,0,14,14,14,0.5671,0.7643,0.3344,0.4653,601,263,201,0.7821,0.3344,0.4685,22,0,1.0,0.5522,,0.1
+claude-sonnet-4-6,claude-sonnet-4-6,claude-sonnet-4-6,v16,0,flights,300,0,22,21,20,0.5031,0.7301,0.198,0.3115,601,163,119,0.758,0.198,0.314,31,0,1.0,0.3949,,0.1
+gpt-4o,gpt-4o,gpt-4o-2024-08-06,v16,0,flights,300,0,15,15,14,0.5652,0.7287,0.2995,0.4245,601,247,180,0.7287,0.2995,0.4245,22,0,1.0,0.1594,,0.1

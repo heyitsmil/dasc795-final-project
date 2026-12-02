@@ -31,6 +31,10 @@ OPENFDA_FIELDS = [
 RAHA = DATA / "raw/raha"
 BENCHMARKS = {"hospital": "hospital", "flights": "flights", "beers": "beers", "rayyan": "rayyan",
               "movies": "movies_1"}
+# Benchmarks left out of reported results and means (still runnable with --datasets; rows stay in the runs CSVs).
+EXCLUDED = {"rayyan": "its clean file reverses day and month in the changed dates and uses conventions the data "
+                      "never shows, so a cleaner without labels can reach at most F1 0.19 "
+                      "(eval/results/rayyan_audit.md)"}
 
 SPECS = {
     **{name: dict(path=RAHA / d / "dirty.csv", clean=RAHA / d / "clean.csv", kind="tabular", gold="benchmark")

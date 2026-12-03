@@ -270,22 +270,27 @@ knowledge rather than string similarity. The difference is clearest on the 44 op
 
 \subsection{Cleaning on the held-out test splits}
 
-The cleaning evaluation covers four models, each with a role: the model the selection rule chose (Claude Haiku~5.5),
-the top model (Claude Opus~5.5), and the models used by the papers we compare with, Claude Sonnet~4.6 (the closest
-model still available to Cocoon's Claude~3.5) and GPT-4o (CleanAgent). GPT-6.1 Sol and Gemini 3.8 Flash, the
-strongest at finding issues (Table~\ref{tab:selection}), were not part of this run (Section~\ref{sec:discussion}).
+The cleaning evaluation covers six models, each with a role: the model the selection rule chose (Claude Haiku~5.5),
+the top model (Claude Opus~5.5), the models used by the papers we compare with, Claude Sonnet~4.6 (the closest
+model still available to Cocoon's Claude~3.5) and GPT-4o (CleanAgent), and the two strongest at finding issues
+(Table~\ref{tab:selection}): GPT-6.1 Sol, which the rule chose for JSON, and Gemini 3.8 Flash. The first four were
+run on 2026-12-02; Sol and Flash were added on 2026-12-03, after the first results were known, with the same frozen
+prompts and test records and no other change.
 
 \begin{table}[t]
   \caption{Strict cleaning F1 on the test splits (600 rows per dataset, prompt v16, one run per model, every
   recommended change accepted; 0 failed calls). Dev = the same measure on the development splits, where the
-  prompts were developed. Cost is for all five datasets.}
+  prompts were developed (Sol and Flash had no development cleaning run). $^\dagger$Added after the main test run.
+  Cost is for all five datasets.}
   \label{tab:test}
   \centering\small
   \begin{tabular}{@{}lrrrrrrrr@{}}
     \toprule
     Model & Hospital & Flights & Beers & Movies & Hosp.-JSON & \textbf{Mean} & Dev & Cost\\
     \midrule
-    Claude Opus 5.5 & \textbf{0.850} & \textbf{0.605} & \textbf{0.855} & \textbf{0.820} & \textbf{0.845} & \textbf{0.795} & 0.807 & \$7.75\\
+    Claude Opus 5.5 & 0.850 & \textbf{0.605} & \textbf{0.855} & 0.820 & \textbf{0.845} & \textbf{0.795} & 0.807 & \$7.75\\
+    Gemini 3.8 Flash$^\dagger$ & \textbf{0.852} & 0.589 & 0.396 & \textbf{0.835} & 0.829 & 0.700 & -- & \$2.04\\
+    GPT-6.1 Sol$^\dagger$ & 0.824 & 0.065 & 0.294 & 0.835 & 0.797 & 0.563 & -- & \$2.23\\
     Claude Sonnet 4.6 & 0.628 & 0.567 & 0.396 & 0.769 & 0.363 & 0.545 & 0.598 & \$4.94\\
     Claude Haiku 5.5 & 0.657 & 0.391 & 0.180 & 0.012 & 0.820 & 0.412 & 0.606 & \$0.24\\
     GPT-4o & 0.364 & 0.553 & 0.063 & 0.525 & 0.538 & 0.409 & 0.473 & \$2.31\\
@@ -293,9 +298,12 @@ strongest at finding issues (Table~\ref{tab:selection}), were not part of this r
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:test} gives the final results. Claude Opus~5.5 cleans best on every dataset, with a mean of
-0.795, close to its development mean (0.807); the prompts were not overfitted to the development splits. The
-other models lose between 0.05 and 0.19 from development to test.
+Table~\ref{tab:test} gives the final results. Claude Opus~5.5 cleans best overall, with a mean of 0.795, close to its
+development mean (0.807); the prompts were not overfitted to the development splits. The other models of the main
+run lose between 0.05 and 0.19 from development to test. Gemini 3.8 Flash comes second (0.700) at about a quarter of
+Opus's cost and matches it on Hospital, Movies and Hospital-JSON; it falls behind on Beers (0.396). GPT-6.1 Sol
+(0.563) fixes Hospital, Movies and Hospital-JSON well but finds few Flights errors (detection F1 0.18, cleaning F1
+0.065).
 
 \paragraph{Finding is easier than fixing.}
 The cheaper models' low scores come mostly from the fixes they write, not from the errors they find. On Movies,
@@ -321,7 +329,7 @@ Flights combines departure and arrival times for the same flights from many webs
 cannot resolve such conflicts, but the clean values agree with each airline's own site (source accuracy 1.00
 for \texttt{CO}, 0.99 for \texttt{aa}, against 0.16 for the least reliable aggregator). When the FM named the
 airlines' own sites as trusted for their own flights and Python accepted the proposal, development F1 on
-Flights rose from 0.392 to 0.465 for Opus and from 0.337 to 0.424 for GPT-4o; on the test splits all four models
+Flights rose from 0.392 to 0.465 for Opus and from 0.337 to 0.424 for GPT-4o; on the test splits all four models of the main run
 score higher on Flights than on development. For Haiku and Sonnet the proposal was rejected by the check (too
 few trusted values, or lower agreement than ordinary sources), and their scores did not change.
 
@@ -362,7 +370,8 @@ reproduce that figure.
 The selection rule and the cleaning evaluation point to different models. Haiku is the sensible default for
 \emph{finding} issues (good detection at a fraction of the cost), while Opus writes much more reliable
 \emph{fixes}. A practical configuration is to use a cheap model for detection and a stronger one only for the
-recommendations the analyst asks for.
+recommendations the analyst asks for. Gemini 3.8 Flash suggests a cheaper fixer: second on cleaning (0.700) at about a
+quarter of Opus's cost, though too slow for interactive use.
 
 \paragraph{Limitations.}
 (1) The cleaning evaluation accepts every recommendation; it measures the FM, not the analyst-in-the-loop
@@ -374,10 +383,12 @@ accept/modify/reject rates from the decision logs}
 evaluated.
 (5) A simple check that rejects a fix changing no cells would have caught Haiku's Movies error; we did not add
 it after seeing the test results, to keep the test evaluation clean.
-(6) The cleaning test does not include GPT-6.1 Sol, which the selection rule chose for JSON, or Gemini 3.8 Flash, the
-best at finding issues but too slow for the 10\,s limit. Both are to be run on the test splits with the same frozen
-prompts (v16) and reported as an addition made after the main test run. \todo{run GPT-6.1 Sol and Gemini 3.8 Flash
-on the test splits (prompt v16) and add them to Table~\ref{tab:test}}
+(6) GPT-6.1 Sol and Gemini 3.8 Flash were added to the test evaluation a day after the main run, once its results
+were known; prompts, settings and test records were unchanged, but the choice to add them was made after seeing
+results. Flash is also too slow for the tool's 10\,s limit (20\,s median).
+(7) The score is exact match: a fix counts only if it equals the clean value as text. The lenient score accepts
+case, number-format and placeholder differences, but a fix that means the same (e.g. a date in another format)
+still counts as wrong; a meaning-aware score is future work.
 
 % =====================================================================================================
 \section{Conclusion}

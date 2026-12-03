@@ -76,11 +76,15 @@ def audit(records: set[str]) -> dict:
     explained = sum(misparse(v) == (diff[k][1] if k in diff else v) for k, v in dates)
     kinds = collections.Counter(kind(k[1], d, c) for k, (d, c) in diff.items())
     examples: dict[str, list] = collections.defaultdict(list)
-    for k, (d, c) in diff.items():
+    for k, (d, c) in sorted(diff.items()):
         kd = kind(k[1], d, c)
         if len(examples[kd]) < 3:
             examples[kd].append((k[1], *_around_difference(d, c)))
     per_field = collections.Counter(k[1] for k in diff)
+    changed_dates = [(d, c) for k, (d, c) in diff.items() if k[1] == DATE]
+    month_as_year = sum(1 for d, c in changed_dates
+                        if len(d.split("/")) == 3 and len(c.split("/")) == 3 and int(c.split("/")[2]) == int(d.split("/")[0]))
+    in_2001 = sum(1 for _, c in changed_dates if c.split("/")[-1] == "01")
     minus_one = sum(1 for k, v in cells.items() if k[1] in ("article_jissue", "article_jvolumn") and v == "-1")
     agree = [k for k in cells if k not in diff]
     suspicious = {
@@ -90,6 +94,7 @@ def audit(records: set[str]) -> dict:
     return {"records": len(records), "cells": len(cells), "wrong": len(diff), "per_field": per_field, "kinds": kinds,
             "examples": examples, "dates": len(dates), "dates_explained": explained,
             "dates_changed": sum(1 for k, _ in dates if k in diff), "minus_one_in_dirty": minus_one,
+            "month_as_year": month_as_year, "in_2001": in_2001,
             "suspicious_clean": suspicious, "diff": diff}
 
 
@@ -133,6 +138,26 @@ def report() -> str:
               f"So {a['dates_changed']} \"errors\" ({a['dates_changed'] / a['wrong']:.0%} of all differences) are cells where "
               "the **dirty value is correct and the clean value is wrong**. Nothing in the data points to the rule; a "
               "cleaner can only reproduce it by learning it from labelled examples.", "",
+              f"A consequence that shows the rule is a bug: in **{a['month_as_year']} of {a['dates_changed']}** changed "
+              f"dates the clean year is the dirty month (`8/1/14`, August 2014, becomes `1/14/08`, 2008), so "
+              f"{a['in_2001']} of the {a['dates_changed']} articles are dated to 2001, the year of every dirty date in January.", "",
+              "### Checks outside the data (2026-12-02)", "",
+              "- **Publication years (Crossref).** Six titles with changed dates were looked up in the Crossref API "
+              "(api.crossref.org/works, title search); four were found with matching titles, two lookups failed (rate "
+              "limit). All four match the dirty year, none the clean year:", "",
+              "  | Title (start) | Dirty | Clean | Crossref |",
+              "  |---|---|---|---|",
+              "  | Clinical course of patients with aspirin-exacerbated respiratory disease | 1/1/14 (2014) | 1/14/01 (2001) | 2014 |",
+              "  | An internet-based program to enhance motivation to change in females with symptoms of an eating disorder | 1/1/14 (2014) | 1/14/01 (2001) | 2013 (online before print) |",
+              "  | Timely access to specialist medical oncology services closer to home for rural patients | 8/1/14 (2014) | 1/14/08 (2008) | 2014 |",
+              "  | Reporting methods in studies developing prognostic models in cancer: a review | 1/1/10 (2010) | 1/10/01 (2001) | 2010 |", "",
+              "- **The files are the official ones.** `dirty.csv` and `clean.csv` are byte-identical (git blob hashes "
+              "`161b58a8…`, `bf5bd10e…`) to `datasets/rayyan/` in github.com/BigDaMa/raha, both at the cited commit "
+              "`7be1334b` and at `master`. Since they were added (commit `8c1c5d6b`, 2019-11-12) they changed once "
+              "(`ac66835e`, 2019-11-15), and only in the header (`article_languange` → `article_language`): the date "
+              "rule has been in the clean file from the start.",
+              "- **Not reported before (as far as we can tell).** None of the repository's issues or pull requests "
+              "(checked 2026-12-02) mentions Rayyan, dates or the ground truth.", "",
               "## Finding 2: the other differences follow conventions the data does not show", "",
               f"- Missing issue and volume numbers become `-1` in the clean file. `-1` appears **{a['minus_one_in_dirty']} "
               "times** in the dirty data, so no cleaner can discover it.",

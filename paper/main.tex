@@ -171,7 +171,7 @@ Issues that fail are dropped and counted as hallucinated.
 
 \paragraph{Dependencies proposed from meaning.}
 Besides dependencies discovered from the data \citep{chiang2008discovering}, the FM proposes dependencies that
-should hold given what the fields mean (for example, a brewery's id determines its name). Python keeps a
+should hold given what the fields mean (for example, a flight number determines its actual departure and arrival times). Python keeps a
 proposal only if it holds in most groups of the data; violations are reported as issues whose fix sets each
 group to its clear majority value, as in Baran and HoloClean.
 
@@ -337,12 +337,14 @@ Rayyan is one of the five standard Raha benchmarks. We audited its development a
         \texttt{a/b/c} was read as year/month/day and printed back as month/day/year whenever that gives a
         valid date. For example, \texttt{1/1/13} (1 January 2013, written month first like the field's other
         dates) becomes \texttt{1/13/01} (13 January 2001). In these cells the dirty value is correct and the
-        clean value is wrong.
+        clean value is wrong. In every changed date the clean year is the dirty month, so 178 of the 290
+        articles are dated to 2001. Outside the data, all four titles we could find in Crossref have the dirty
+        file's publication year and none the clean file's (for example, a 2014 study dated 2001).
   \item Most other differences follow conventions the data never shows: empty issue numbers become
         \texttt{-1}, broken characters are deleted or replaced by \texttt{\_} instead of restored, and page
         ranges are mangled by a spreadsheet (\texttt{94-9} $\to$ \texttt{Sep-94}).
 \end{itemize}
-Without labelled examples, the best a cleaner can reach on Rayyan is a cleaning F1 of 0.19. We therefore
+Our files are byte-identical to those in the Raha repository \citep{raha2025repo}, where the clean file has kept this date rule since it was added in 2019; none of the repository's issues mentions it. Without labelled examples, the best a cleaner can reach on Rayyan is a cleaning F1 of 0.19. We therefore
 leave Rayyan out of our results and means. \citet{zhang2024cleaning} report 0.86 for Cocoon on Rayyan but do
 not describe a change to the ground truth or their Rayyan scoring, and no code is available, so we could not
 reproduce that figure.

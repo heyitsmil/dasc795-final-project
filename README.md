@@ -197,7 +197,13 @@ examples can reach at most F1 0.19 (`eval/results/rayyan_audit.md`). It can stil
 `--datasets rayyan`; its rows stay in the runs CSV.
 
 **Final results: test split** (strict cleaning F1, 600 records per dataset, prompt v16, one run per
-model, run once with `--final`; 0 call errors; `eval/results/cleaning_test_summary.md`):
+model, run once with `--final`; 0 call errors; `eval/results/cleaning_test_summary.md`).
+The four models each have a role: the selected model (Haiku), the top model (Opus), and the models the
+papers we compare with used (Sonnet 4.6 as the closest available to Cocoon's Claude 3.5, and GPT-4o from
+CleanAgent). **To do:** GPT-6.1 Sol (selected for JSON) and Gemini 3.8 Flash (best at finding issues, but
+over the 10 s limit) are still to be run on the test split with the same frozen v16 prompts, reported as an
+addition after the main run.
+
 
 | Model | Hospital | Flights | Beers | Movies | Hospital-JSON | Mean | Cost (USD) |
 |---|---|---|---|---|---|---|---|

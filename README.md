@@ -80,7 +80,8 @@ Locally:
 Pick a sample or upload a file, click **Find issues**, then Accept / Modify / Reject / Why? each issue
 and **Apply** the approved ones (Undo restores the previous version; the cleaned file and a change log can
 be downloaded). Without API keys the app uses the **Offline demo** model, a rule-based stand-in for trying
-the interface. With keys in `.env`, the models from `eval/models.json` appear under *Advanced settings*.
+the interface. With keys in `.env`, the models from `eval/models.json` appear under *Advanced settings*; the default is
+Claude Opus 5.5, the best at writing fixes in the final test (and the most expensive).
 Every decision is appended to `logs/decisions.jsonl` (acceptance / modification / rejection rates).
 
 ## Techniques from the reference papers
@@ -198,16 +199,17 @@ examples can reach at most F1 0.19 (`eval/results/rayyan_audit.md`). It can stil
 
 **Final results: test split** (strict cleaning F1, 600 records per dataset, prompt v16, one run per
 model, run once with `--final`; 0 call errors; `eval/results/cleaning_test_summary.md`).
-The four models each have a role: the selected model (Haiku), the top model (Opus), and the models the
-papers we compare with used (Sonnet 4.6 as the closest available to Cocoon's Claude 3.5, and GPT-4o from
-CleanAgent). **To do:** GPT-6.1 Sol (selected for JSON) and Gemini 3.8 Flash (best at finding issues, but
-over the 10 s limit) are still to be run on the test split with the same frozen v16 prompts, reported as an
-addition after the main run.
-
+Each model has a role: the selected model (Haiku), the top model (Opus), the models the papers we compare
+with used (Sonnet 4.6 as the closest available to Cocoon's Claude 3.5, and GPT-4o from CleanAgent), and the
+two best at finding issues: GPT-6.1 Sol (selected for JSON) and Gemini 3.8 Flash (over the 10 s limit). Sol
+and Flash (†) were added on 2026-12-03, after the main run, with the same frozen v16 prompts and test records
+(`eval/results/cleaning_test_addition_summary.md`).
 
 | Model | Hospital | Flights | Beers | Movies | Hospital-JSON | Mean | Cost (USD) |
 |---|---|---|---|---|---|---|---|
 | Claude Opus 5.5 | 0.850 | 0.605 | 0.855 | 0.820 | 0.845 | **0.795** | 7.75 |
+| Gemini 3.8 Flash † | 0.852 | 0.589 | 0.396 | 0.835 | 0.829 | 0.700 | 2.04 |
+| GPT-6.1 Sol † | 0.824 | 0.065 | 0.294 | 0.835 | 0.797 | 0.563 | 2.23 |
 | Claude Sonnet 4.6 | 0.628 | 0.567 | 0.396 | 0.769 | 0.363 | 0.545 | 4.94 |
 | Claude Haiku 5.5 | 0.657 | 0.391 | 0.180 | 0.012 | 0.820 | 0.412 | 0.24 |
 | GPT-4o | 0.364 | 0.553 | 0.063 | 0.525 | 0.538 | 0.409 | 2.31 |

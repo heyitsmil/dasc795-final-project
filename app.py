@@ -36,6 +36,9 @@ ROOT = Path(__file__).resolve().parent
 DECISION_LOG = Path(os.environ.get("FMCLEAN_DECISION_LOG", ROOT / "logs" / "decisions.jsonl"))
 KNOWLEDGE = ROOT / "knowledge"
 SELECTED = ROOT / "eval" / "results" / "selected_models.json"
+# Default FM: best at writing fixes in the final test (strict cleaning F1 0.795, eval/results/cleaning_test_summary.md).
+# It costs the most; the FM selection study's cheaper pick per format is shown next to it.
+DEFAULT_MODEL = "claude-opus-5-5"
 SAMPLES = {  # name -> (file, loader options, knowledge file)
     "Debug set (vet visits, CSV)": (ROOT / "data/injected/debug_dirty.csv", {"id_column": "visit_id"}, "vet_visits.md"),
     "Vet visits (nested JSON)": (ROOT / "data/injected/vet_visits_dirty.json", {"id_key": "visit_id"}, "vet_visits.md"),
@@ -249,16 +252,16 @@ with st.sidebar:
     with st.expander("Advanced settings"):
         options = models()
         names = [m.name for m in options]
-        # the selected FM if its key is set; otherwise the offline demo (a local model is slow; pick it on purpose)
-        default = names.index(picked["model"]) if picked.get("model") in names else names.index(FAKE.name)
-        choice = st.selectbox("Foundation model", names, index=default, key=f"model-{fmt}",
-                              help="Chosen per data format by the FM selection study. Change it only for a reason, "
-                                   "e.g. a local model so data never leaves your computer.")
-        if picked.get("model"):
-            st.caption(f"Selected for {fmt} data by the FM study: {picked['model']}"
-                       + ("" if picked["model"] in names else " (not available: no API key)"))
-        else:
-            st.caption("No FM selection result yet (eval/results/selected_models.json).")
+        # Opus if its key is set, else the FM study's pick for this format, else the offline demo
+        # (a local model is slow; pick it on purpose)
+        first = next((m for m in (DEFAULT_MODEL, picked.get("model")) if m in names), FAKE.name)
+        choice = st.selectbox("Foundation model", names, index=names.index(first), key=f"model-{fmt}",
+                              help="Default: the model that wrote the best fixes in the final test. Change it for a "
+                                   "reason, e.g. a cheaper model, or a local one so data never leaves your computer.")
+        st.caption(f"Default: {DEFAULT_MODEL}, best at fixing in the final test (highest cost)"
+                   + ("" if DEFAULT_MODEL in names else " (not available: no API key)") + ". "
+                   + (f"Cheapest near the best at finding issues in {fmt} data: {picked['model']}."
+                      if picked.get("model") else ""))
         spec = options[names.index(choice)]
         if ss.get("spec") is None or ss.spec.name != spec.name:
             ss.spec = spec

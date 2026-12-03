@@ -68,6 +68,11 @@ cp .env.example .env   # then add your API keys to .env (never commit it)
 
 ## Run the app
 
+**Online demo:** https://dasc795-fm-cleaner.streamlit.app/ (offline demo model only: it has no API keys,
+so it shows the workflow, not real model answers; it may take a minute to wake up).
+
+Locally:
+
 ```bash
 ~/.venvs/cs795/bin/streamlit run app.py
 ```

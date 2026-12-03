@@ -270,6 +270,11 @@ knowledge rather than string similarity. The difference is clearest on the 44 op
 
 \subsection{Cleaning on the held-out test splits}
 
+The cleaning evaluation covers four models, each with a role: the model the selection rule chose (Claude Haiku~5.5),
+the top model (Claude Opus~5.5), and the models used by the papers we compare with, Claude Sonnet~4.6 (the closest
+model still available to Cocoon's Claude~3.5) and GPT-4o (CleanAgent). GPT-6.1 Sol and Gemini 3.8 Flash, the
+strongest at finding issues (Table~\ref{tab:selection}), were not part of this run (Section~\ref{sec:discussion}).
+
 \begin{table}[t]
   \caption{Strict cleaning F1 on the test splits (600 rows per dataset, prompt v16, one run per model, every
   recommended change accepted; 0 failed calls). Dev = the same measure on the development splits, where the
@@ -369,6 +374,10 @@ accept/modify/reject rates from the decision logs}
 evaluated.
 (5) A simple check that rejects a fix changing no cells would have caught Haiku's Movies error; we did not add
 it after seeing the test results, to keep the test evaluation clean.
+(6) The cleaning test does not include GPT-6.1 Sol, which the selection rule chose for JSON, or Gemini 3.8 Flash, the
+best at finding issues but too slow for the 10\,s limit. Both are to be run on the test splits with the same frozen
+prompts (v16) and reported as an addition made after the main test run. \todo{run GPT-6.1 Sol and Gemini 3.8 Flash
+on the test splits (prompt v16) and add them to Table~\ref{tab:test}}
 
 % =====================================================================================================
 \section{Conclusion}

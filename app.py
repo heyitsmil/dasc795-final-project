@@ -30,7 +30,7 @@ from fmclean.profile import as_text
 from fmclean.recommend import explain, recommend
 from fmclean.selectors import describe
 from fmclean.standardize import apply_plan, candidate_fields, map_all, propose
-from eval.datasets import OPENFDA_FIELDS
+from eval.datasets import OPENFDA_FIELDS, load_split
 
 ROOT = Path(__file__).resolve().parent
 DECISION_LOG = Path(os.environ.get("FMCLEAN_DECISION_LOG", ROOT / "logs" / "decisions.jsonl"))
@@ -45,6 +45,8 @@ SAMPLES = {  # name -> (file, loader options, knowledge file)
                                "openfda.md"),
     "Contacts (broken JSON)": (ROOT / "data/samples/broken_contacts.json", {"id_key": "id"}, None),
 }
+# Benchmark splits, loaded exactly as the evaluation loads them (same record ids, so the same prompts and cached answers).
+SPLIT_SAMPLES = {"Beers (benchmark, dev records)": ("beers", "dev")}
 FAKE = ModelSpec("Offline demo (no API)", "fake", "fake")
 STATUS_STYLE = {"accepted": ("✅", "green"), "modified": ("✏️", "orange"), "rejected": ("✖", "red")}
 
@@ -204,7 +206,7 @@ with st.sidebar:
     st.title("🧹 FM data cleaner")
     st.caption("The model recommends. You decide.")
     upload = st.file_uploader("Upload a dataset", type=["csv", "tsv", "xlsx", "json", "jsonl", "html", "htm", "txt"])
-    sample = st.selectbox("…or try a sample", ["—", *SAMPLES], index=0 if upload else 1)
+    sample = st.selectbox("…or try a sample", ["—", *SAMPLES, *SPLIT_SAMPLES], index=0 if upload else 1)
 
     json_opts: dict = {}
     if upload is not None:
@@ -219,7 +221,14 @@ with st.sidebar:
             load_input(f"up:{tmp.name}:{json.dumps(json_opts)}", tmp, json_opts, Path(upload.name).stem)
         except Exception as e:
             st.error(f"Couldn't read this file: {e}")
-    elif sample != "—":
+    elif sample in SPLIT_SAMPLES and ss.get("src_key") != f"sample:{sample}":
+        name, split = SPLIT_SAMPLES[sample]
+        ss.src_key, ss.ds, ss.history, ss.calls = f"sample:{sample}", load_split(name, split), [], []
+        ss.pop("broken", None)
+        ss.knowledge_text = ""
+        ss.feedback, ss.examples = Feedback(), Examples()
+        reset_review()
+    elif sample != "—" and sample in SAMPLES:
         path, opts, kfile = SAMPLES[sample]
         load_input(f"sample:{sample}", path, opts, path.stem, kfile)
 

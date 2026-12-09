@@ -106,6 +106,12 @@ Results go to `eval/results/`. Model answers are cached, so rerunning a finished
 | Ours | dependencies proposed from meaning | B | `detect.py` |
 | Ours | trusted sources | B | `authority.py` |
 
+## Acknowledgments
+
+This project was built with the help of Claude (Anthropic), used through Claude Code for writing and
+reviewing code, tests and documentation. The design, the evaluation choices and the results were decided
+and checked by the author.
+
 ## Licence
 
 Code, prompts and documentation: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`LICENSE`).

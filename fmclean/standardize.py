@@ -1,13 +1,7 @@
 """Grouping: put free-text values that mean the same thing into one category.
 
-This step needs what the FM knows about the world (abbreviations, synonyms, brand vs. generic names).
-
-  candidate_fields()  Python: text fields whose values repeat (look like categories)
-  propose()           FM:     a list of categories (and optional attributes) for one field; the analyst edits it
-  map_all()           FM:     each distinct value -> one category, in batches; Python checks the answers
-  apply_plan()        Python: adds a new "<field>_standardized" column (default) or replaces the values
-
-Values that differ only in capitals, spaces or punctuation are merged before the FM sees them.
+The FM proposes the categories (the analyst edits them) and maps each value; rule-based code checks the
+answers and adds a "<field>_standardized" column.
 """
 from __future__ import annotations
 

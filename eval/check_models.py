@@ -1,13 +1,7 @@
-"""Check every candidate model before spending money: one tiny structured-output request each.
+"""Check every model before spending money: one tiny request each (about a cent per model).
 
-  python -m eval.check_models                 # all models in eval/models.json
-  python -m eval.check_models --list          # model ids your keys can use, per provider (to fill models.json)
-  python -m eval.check_models --models claude-haiku-5-5 gpt-small
-
-For each model it reports whether the id is set, the provider key is present, the id exists for your
-account, a ~50-token request returns JSON matching a simple schema, and the provider accepts every
-real stage schema (providers differ in which JSON-schema features they allow). Cost is about a cent per
-model. Keys are read from .env and never printed.
+    python -m eval.check_models          # all models in eval/models.json
+    python -m eval.check_models --list   # model ids your keys can use
 """
 from __future__ import annotations
 
@@ -29,8 +23,9 @@ STAGE_SCHEMAS = {"semantic_profile": schemas.SEMANTIC_PROFILE, "issues": schemas
 
 
 def check(spec: ModelSpec, known_ids: list[str] | None = None, stage_schemas: bool = True) -> dict:
-    """One model's readiness. known_ids: ids the provider reports for this account (None = unknown).
-    stage_schemas: also send every real stage schema (catches schema features a provider rejects)."""
+    """Whether one model is ready. known_ids: ids the provider lists for this account (None = unknown).
+    stage_schemas: also send every real stage schema, to catch features a provider rejects.
+    """
     row = {"name": spec.name, "provider": spec.provider, "model": spec.model, "ok": False, "note": ""}
     if spec.model == "TODO":
         row["note"] = "model id not set in eval/models.json"
@@ -51,7 +46,7 @@ def check(spec: ModelSpec, known_ids: list[str] | None = None, stage_schemas: bo
         row["note"] += f"answered, but not in the required JSON format: {res.raw_text[:120]!r}"
     else:
         rejected = []
-        # the stage schemas test the provider's API; the offline demo model has none
+        # the schemas test the provider's API; the demo model has none
         for name, sch in (STAGE_SCHEMAS.items() if stage_schemas and spec.provider != "fake" else []):
             r = client.complete_json(PING_SYSTEM, "Return a minimal valid example.", sch, schema_name=name,
                                      stage="check")
@@ -85,7 +80,7 @@ def main() -> None:
             continue
         try:
             known[p] = list_models(p)
-        except Exception as e:  # no network, Ollama not running, key without list permission
+        except Exception as e:  # no network, Ollama not running, or a key that can't list models
             known[p] = None
             if args.list:
                 print(f"{p}: could not list models ({type(e).__name__}: {str(e)[:120]})")

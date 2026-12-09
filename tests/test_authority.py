@@ -1,4 +1,4 @@
-"""Source authority (prompt v16): the FM names sources to trust for some entities; Python checks and applies it."""
+"""Trusted sources: the FM says which source to trust for some entities; rule-based code checks it and applies it."""
 from fmclean.authority import check, trusted_sources
 from fmclean.fm.client import FMResult, ModelSpec, make_client
 from fmclean.records import Dataset
@@ -6,8 +6,9 @@ from fmclean.structure import dependency_majorities
 
 
 def _data():
-    """15 items of maker A (ids 'A-n'), each reported by the maker's own source 'a' and three copies.
-    Items 1-12: everyone but c3 is right. Items 13-15: c1 and c2 copy the same wrong value, the maker is right."""
+    """15 items of maker A (ids 'A-n'), each reported by the maker's own source 'a' and by three others.
+    Items 1-12: all but c3 are right. Items 13-15: c1 and c2 share the same wrong value; the maker is right.
+    """
     rows = []
     for n in range(1, 16):
         right, wrong = f"v{n}", f"w{n}"

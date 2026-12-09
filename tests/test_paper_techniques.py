@@ -1,6 +1,6 @@
-"""The three techniques taken from the reference papers (offline, with the fake model):
-type-specific format standardisers (CleanAgent), few-shot demonstrations (Narayan et al.) and one-shot JSON
-structure repair (Mondal et al.)."""
+"""The techniques taken from the reference papers, with the demo model: format standardisers (CleanAgent),
+labelled examples (Narayan et al.) and one-shot repair of broken JSON (Mondal et al.).
+"""
 import json
 from collections import Counter
 
@@ -101,7 +101,7 @@ def test_json_booleans_stay_booleans(tmp_path):
     assert plan.changes == {"2:a": True, "3:a": False} and plan.n_already == 1
 
 
-# ------------------------------------------------------------------ few-shot demonstrations (Narayan et al.)
+# ------------------------------------------------------------------ labelled examples (Narayan et al.)
 def test_prompts_are_unchanged_without_examples():
     args = ({"field": "x"}, None, [], "tabular", None, None, [])
     assert prompts.user_b(*args) == prompts.user_b(*args, examples=None)
@@ -127,7 +127,7 @@ def test_examples_are_balanced_deduplicated_and_per_field():
 
 
 class Recorder(FMClient):
-    """Fake model that keeps the prompts it receives."""
+    """A demo model that keeps the prompts it receives."""
     def __init__(self, inner, ds):
         super().__init__(inner.spec, inner.cache_dir, inner.log_path, use_cache=False)
         self.inner, self.prompts = inner, []
@@ -226,7 +226,7 @@ def test_repair_jsonl_line_by_line(fake):
 
 
 class Editor(FMClient):
-    """A model that 'repairs' by also changing a value: verification must catch it."""
+    """A model that 'repairs' JSON but also changes a value: the check must catch it."""
     def _call(self, system, user, schema, schema_name):
         return {"text": json.dumps({"repaired": '[{"id": 1, "name": "Anna"}]', "changes": ["fixed"]}),
                 "input_tokens": 1, "output_tokens": 1}

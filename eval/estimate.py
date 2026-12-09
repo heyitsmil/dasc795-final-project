@@ -1,12 +1,7 @@
-"""Pre-run cost estimate for the FM selection: no model is called.
+"""Cost estimate before a run; no model is called.
 
-The real prompts are built for every dataset (with the offline demo model standing in for the FM, so
-the number of calls follows the same pipeline), and their size gives the input tokens. Output tokens
-can't be known in advance: they come from your earlier calls in logs/fm_calls.jsonl when there are any
-for that model (calibrated), otherwise from conservative per-stage defaults that allow for reasoning
-tokens (billed as output). Run the debug check once per model first and the estimate becomes calibrated.
-
-Token counts differ between providers' tokenizers (roughly +/-30%); treat the result as a range.
+The real prompts are built with the demo model, so the call count is real. Output tokens are guessed from
+earlier calls or defaults, so read the result as a range (about +/-30%).
 """
 from __future__ import annotations
 
@@ -22,8 +17,8 @@ from fmclean.detect import detect
 from fmclean.fm.client import ModelSpec
 from fmclean.fm.fake import FakeClient
 
-CHARS_PER_TOKEN = 3.5  # compact JSON is token-dense; errs on the high side
-# Output tokens per call by stage, including reasoning tokens. Deliberately generous.
+CHARS_PER_TOKEN = 3.5  # compact JSON has many tokens per character; this errs high
+# Output tokens per call, by stage, including reasoning tokens. Generous on purpose.
 DEFAULT_OUTPUT = {"A": 3000, "B": 1500, "B:cross": 1500, "B:deps": 1500, "S1": 2500, "S2": 4000, "C": 800, "B:propose": 600, "B:authority": 500}
 LOG = ROOT / "logs" / "fm_calls.jsonl"
 
@@ -41,7 +36,7 @@ def stage_kind(stage: str) -> str:
 
 
 class EstimatingClient(FakeClient):
-    """Runs the pipeline with demo answers and records each call's stage and prompt size."""
+    """Runs the pipeline with demo answers and records each call's stage and prompt length."""
 
     def __init__(self):
         super().__init__(ModelSpec("estimate", "fake", "fake"), use_cache=False, log_path=os.devnull)
@@ -53,14 +48,14 @@ class EstimatingClient(FakeClient):
 
 
 def pipeline_calls(name: str, ds, use_knowledge: bool, grouping: bool = True) -> list[tuple[str, int]]:
-    """(stage kind, input tokens) for one run of one dataset."""
+    """(stage, input tokens) for every call of one run on one dataset."""
     client = EstimatingClient()
     client.dataset = ds
     knowledge = load_knowledge(name) if use_knowledge else None
-    if SPECS[name]["gold"] != "grouping":  # grouping-only datasets skip detection
+    if SPECS[name]["gold"] != "grouping":  # grouping-only datasets have no finding step
         detect(ds, client, knowledge=knowledge)
     b = [t for k, t in client.calls if k == "B"]
-    if b:  # a real FM usually finds relationships -> one cross-field call (the demo never does)
+    if b:  # a real FM usually finds a dependency, which adds one call (the demo model never does)
         client.calls.append(("B:cross", max(b)))
     if grouping and name in GROUPING_FIELDS:
         evaluate_grouping(name, ds, client, knowledge)
@@ -68,7 +63,7 @@ def pipeline_calls(name: str, ds, use_knowledge: bool, grouping: bool = True) ->
 
 
 def calibration(model_name: str, log_path: Path = LOG) -> tuple[dict[str, float], int]:
-    """Mean output tokens per stage kind from earlier successful calls of this model."""
+    """Mean output tokens per stage from this model's earlier successful calls."""
     if not Path(log_path).exists():
         return {}, 0
     seen: dict[str, list[int]] = defaultdict(list)
@@ -84,8 +79,9 @@ def calibration(model_name: str, log_path: Path = LOG) -> tuple[dict[str, float]
 
 def estimate(specs: list[ModelSpec], calls: dict[tuple[str, bool], list[tuple[str, int]]], plans: dict,
              log_path: Path = LOG) -> list[dict]:
-    """calls: (dataset, knowledge on/off) -> the calls of one run. plans: model name -> Plan (runs,
-    knowledge settings, formats), as in eval/run_selection.py."""
+    """calls: (dataset, knowledge on/off) -> the calls of one run. plans: model name -> Plan (runs, knowledge
+    settings, formats), as in eval/run_selection.py.
+    """
     rows = []
     for spec in specs:
         plan = plans[spec.name]
@@ -97,7 +93,7 @@ def estimate(specs: list[ModelSpec], calls: dict[tuple[str, bool], list[tuple[st
             for kind, t in dataset_calls:
                 n_calls += plan.runs
                 in_tok += t * plan.runs
-                # a recommendation (C) not yet calibrated for this model: like its Stage B answers
+                # no earlier Stage C calls for this model: use its Stage B answers instead
                 fallback = cal.get("B") if kind == "C" and "B" in cal else DEFAULT_OUTPUT.get(kind, 1500)
                 out_tok += cal.get(kind, fallback) * plan.runs
         cost = None

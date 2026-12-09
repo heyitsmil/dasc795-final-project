@@ -1,5 +1,6 @@
-"""The FM decision rule: per-format scores, a combined score with tabular and JSON weighted equally, then
-the cheapest configuration within the margin of the best wins."""
+"""The screening rule: a score per format, a combined score with tables and JSON weighted equally, and the
+cheapest model within the margin of the best.
+"""
 from eval.run_selection import DEFAULT_DATASETS, MARGIN, aggregate, run_one, select, summarize
 
 
@@ -82,7 +83,7 @@ def test_run_one_reports_accuracy_on_a_benchmark():
 
 
 def test_no_proposals_reproduces_the_earlier_pilots(monkeypatch):
-    """--no-proposals skips the v15/v16 calls, so cache-only re-runs of the v12/v13 pilots find every answer."""
+    """--no-proposals skips the v15/v16 calls, so cached re-runs of the v12/v13 pilots find every answer."""
     import eval.run_selection as rs
     from eval.datasets import load_split
     from eval.score import load_gold

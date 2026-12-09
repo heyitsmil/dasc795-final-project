@@ -1,17 +1,8 @@
-"""Audit of the Flights benchmark: what its errors are, how reliable each source is, and what voting can fix.
+"""Audit of the Flights benchmark: what its errors are and how reliable each source is.
 
-    python -m scripts.audit_flights           # writes eval/results/flights_audit.md
+    python -m scripts.audit_flights    # -> eval/results/flights_audit.md
 
-Only the dev and rest records are read (the test records stay unseen until the final evaluation).
-Findings:
-  * unlike Rayyan, the clean file is one consistent truth: every flight has one value per time field;
-  * the errors are sources disagreeing (a different time, an empty time), plus a few format errors
-    (a date stuck to the time, a note, text instead of a time);
-  * sources differ hugely in accuracy, and the airlines' own websites are almost always right;
-  * "trust the flight's own airline site, else the plurality of sources" beats the published cleaners
-    without any labels, but only when enough records about each flight are available.
-The airline-site rule here is hand-written for the audit (source name = airline code); the tool itself
-asks the FM which sources are authoritative and lets Python check it (fmclean/authority.py).
+Reads dev and rest records only.
 """
 from __future__ import annotations
 
@@ -48,13 +39,14 @@ def kind(dirty: str, clean: str) -> str:
 
 
 def own_airline(src: str, flight: str) -> bool:
-    """The audit's hand-written authority rule: the source is the website of the airline flying the flight."""
+    """The audit's hand-written rule: the source is the website of the airline that flies the flight."""
     return src.lower() == flight.split("-", 1)[0].lower()
 
 
 def vote(ds, records: set[str], authority: bool) -> dict[tuple, str]:
-    """(flight, field) -> the value chosen from the given records: the own airline's value if one of them is
-    from that airline's site (with authority), else the plurality of non-empty values."""
+    """(flight, field) -> the chosen value: the airline's own value if one of the records is from its site
+    (with_authority), else the most common non-empty value.
+    """
     by_flight = collections.defaultdict(list)
     for r in records:
         by_flight[as_text(ds.cells[(r, "flight")])].append(r)
@@ -74,7 +66,7 @@ def vote(ds, records: set[str], authority: bool) -> dict[tuple, str]:
 
 
 def score(ds, diff, scored: set[str], chosen: dict) -> dict:
-    """Cleaning precision/recall/F1 on the scored records' time cells if each takes the chosen value."""
+    """Cleaning precision, recall and F1 on the time cells, if each takes the chosen value."""
     changed = correct = 0
     for r in scored:
         flight = as_text(ds.cells[(r, "flight")])
@@ -137,7 +129,7 @@ def audit() -> dict:
 
 
 def model_actions(ds, diff: dict, dev: set) -> list[dict]:
-    """What each model changed on Flights' dev split (eval/run_cleaning.py run files, if present)."""
+    """What each model changed on Flights' dev split (from the run_cleaning run files, if present)."""
     rows = []
     for path in sorted(RUNS.glob("*/*/flights/run0.json")):
         if path.parent.parent.parent.name in DUPLICATE_RUNS:

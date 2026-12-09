@@ -1,12 +1,7 @@
-"""One interface for every foundation model; one small adapter per provider.
+"""One interface for every foundation model, with one small adapter per provider.
 
-Every model gets the same instructions, data and JSON schema. The answer comes back as an FMResult: the
-parsed JSON, whether it fits the schema, token counts and time taken.
-
-Answers are saved on disk (key: provider, model, settings, prompts, schema and run number), so running an
-evaluation again is free and gives the same result. Every call is also added to a log file.
-
-API keys come from environment variables (or the .env file) and are never logged.
+Answers are cached on disk, so a rerun is free and gives the same result. API keys come from .env and are
+never logged.
 """
 from __future__ import annotations
 

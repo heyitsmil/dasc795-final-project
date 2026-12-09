@@ -1,13 +1,10 @@
 # Labelling guide
 
-Version 1 (draft). Write down every new decision while labelling the **dev** split; freeze this guide
-before labelling the **test** split, and do not change it afterwards.
+What counts as an issue, and how each kind is named. It is used to judge the model's suggestions by hand
+where there is no clean file: the pet names case study (and, if needed, openFDA). The benchmarks need no
+labelling: their clean files are the ground truth.
 
-> **Status (2026-10-20):** full labelling is no longer needed for FM selection or the final evaluation:
-> they use datasets with existing ground truth (README, *Evaluation data*). Pet names is a case study
-> checked with `eval/check_sheet.py`: judge only the flagged cells in `data/labels/petnames_dev_check.csv`
-> (`correct` = yes if the cell has any of the issue types below, otherwise no). The rest of this guide
-> still defines what counts as an issue.
+Write down every new decision under *Decisions so far* as it is made, before seeing more suggestions.
 
 ## What you label
 

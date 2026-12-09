@@ -1,9 +1,9 @@
-"""Analyst interface: upload data, review FM-recommended cleaning actions, apply only what you approve.
+"""The analyst's app: upload data, review the suggested fixes, and apply only the ones you approve.
 
-    ~/.venvs/cs795/bin/streamlit run app.py
+    streamlit run app.py
 
-Works offline with the "Offline demo" model (no API key needed). Every decision is appended to
-logs/decisions.jsonl for the recommendation-usefulness evaluation.
+Without an API key it runs the offline demo model. Every decision is saved to logs/decisions.jsonl
+(see eval/decisions.py).
 """
 from __future__ import annotations
 
@@ -36,10 +36,10 @@ ROOT = Path(__file__).resolve().parent
 DECISION_LOG = Path(os.environ.get("FMCLEAN_DECISION_LOG", ROOT / "logs" / "decisions.jsonl"))
 KNOWLEDGE = ROOT / "knowledge"
 SELECTED = ROOT / "eval" / "results" / "selected_models.json"
-# Default FM: best at writing fixes in the final test (strict cleaning F1 0.795, eval/results/cleaning_test_summary.md).
-# It costs the most; the FM selection study's cheaper pick per format is shown next to it.
+# The default model: the best at writing fixes in the final evaluation (see README). A cheaper option per
+# format, from the model screening, is shown next to it.
 DEFAULT_MODEL = "claude-opus-5-5"
-SAMPLES = {  # name -> (file, loader options, knowledge file)
+SAMPLES = {  # name -> (file, loader options, documentation file)
     "Debug set (vet visits, CSV)": (ROOT / "data/injected/debug_dirty.csv", {"id_column": "visit_id"}, "vet_visits.md"),
     "Vet visits (nested JSON)": (ROOT / "data/injected/vet_visits_dirty.json", {"id_key": "visit_id"}, "vet_visits.md"),
     "Pet names (TSV)": (ROOT / "data/raw/PetNames.tsv", {}, "petnames.md"),
@@ -48,7 +48,7 @@ SAMPLES = {  # name -> (file, loader options, knowledge file)
                                "openfda.md"),
     "Contacts (broken JSON)": (ROOT / "data/samples/broken_contacts.json", {"id_key": "id"}, None),
 }
-# Benchmark splits, loaded exactly as the evaluation loads them (same record ids, so the same prompts and cached answers).
+# Benchmark splits, loaded as the evaluation loads them (same record ids, so the same prompts and cached answers).
 SPLIT_SAMPLES = {"Beers (benchmark, dev records)": ("beers", "dev")}
 FAKE = ModelSpec("Offline demo (no API)", "fake", "fake")
 STATUS_STYLE = {"accepted": ("✅", "green"), "modified": ("✏️", "orange"), "rejected": ("✖", "red")}
@@ -73,10 +73,10 @@ def reset_review() -> None:
 def load_input(src_key: str, path: Path, opts: dict, name: str, knowledge_file: str | None = None) -> None:
     if ss.get("src_key") == src_key:
         return
-    path = ss.get("repaired_files", {}).get(src_key, path)  # a broken JSON file the analyst had repaired
+    path = ss.get("repaired_files", {}).get(src_key, path)  # a broken JSON file the analyst has repaired
     try:
         ds = load(path, **opts)
-    except json.JSONDecodeError as e:  # broken JSON structure: offer the one-shot repair (main area)
+    except json.JSONDecodeError as e:  # broken JSON: offer the one-shot repair (main area)
         for k in ("ds", "result"):
             ss.pop(k, None)
         ss.src_key = src_key
@@ -89,8 +89,8 @@ def load_input(src_key: str, path: Path, opts: dict, name: str, knowledge_file: 
     ss.src_key, ss.ds, ss.history, ss.calls = src_key, ds, [], []
     kf = KNOWLEDGE / knowledge_file if knowledge_file else None
     ss.knowledge_text = kf.read_text() if kf and kf.exists() else ""
-    ss.feedback = Feedback()  # feedback belongs to one dataset's session
-    ss.examples = Examples()  # so do the few-shot examples taken from the analyst's decisions
+    ss.feedback = Feedback()  # feedback belongs to this dataset's session only
+    ss.examples = Examples()  # and so do the labelled examples from the analyst's decisions
     reset_review()
 
 
@@ -101,7 +101,7 @@ def fb_text(field: str | None = None) -> str | None:
 
 
 def examples() -> Examples | None:
-    """Few-shot examples from the analyst's decisions in this session (Narayan et al.), if switched on."""
+    """Labelled examples from the analyst's decisions in this session (after Narayan et al.), if switched on."""
     ex = ss.get("examples")
     return ex if ss.get("use_examples", True) and ex is not None and len(ex) else None
 
@@ -125,7 +125,7 @@ def log_event(entry: dict) -> None:
 
 
 def data_format(ds) -> str:
-    """Which FM-selection result applies: JSON data, or everything table/text-like."""
+    """Which screening pick applies: JSON data, or tables and text."""
     return "json" if ds.kind == "json" else "tabular"
 
 
@@ -159,7 +159,7 @@ def decide(issue, decision: str, action: Action | None = None, reason: str = "")
 
 
 def refresh_recommendations(pending: list) -> None:
-    """Re-run Stage C for issues not yet reviewed, now with the analyst's feedback."""
+    """Suggest fixes again for the issues not yet reviewed, now with the analyst's feedback."""
     client = client_for(ss.ds)
     sem = {f.get("field"): f for f in (ss.result.semantic or {}).get("fields", [])}
     for issue in pending:
@@ -177,7 +177,7 @@ def session_cost() -> float | None:
 
 
 def show(v) -> str:
-    """Make invisible differences visible: quote values with leading/trailing or double spaces."""
+    """Make invisible differences visible: quote values with spaces at the ends or double spaces."""
     t = as_text(v)
     if v is None:
         return "(empty)"
@@ -191,7 +191,7 @@ def as_frame(rows: list[dict]) -> pd.DataFrame:
 
 
 def data_table(d, n_records: int, n_fields: int = 12) -> pd.DataFrame:
-    """One row per record; array fields (JSON lists) show their values joined with ' | '."""
+    """One row per record; list fields (JSON arrays) show their values joined with ' | '."""
     keep = set(list(d.records)[:n_records])
     fields = list(d.fields)[:n_fields]
     rows: dict[str, dict] = {r: {"record": r} for r in keep}
@@ -252,8 +252,8 @@ with st.sidebar:
     with st.expander("Advanced settings"):
         options = models()
         names = [m.name for m in options]
-        # Opus if its key is set, else the FM study's pick for this format, else the offline demo
-        # (a local model is slow; pick it on purpose)
+        # the default model if its key is set, else the screening's pick for this format, else the offline demo
+        # (a local model is slow; choose it on purpose)
         first = next((m for m in (DEFAULT_MODEL, picked.get("model")) if m in names), FAKE.name)
         choice = st.selectbox("Foundation model", names, index=names.index(first), key=f"model-{fmt}",
                               help="Default: the model that wrote the best fixes in the final test. Change it for a "

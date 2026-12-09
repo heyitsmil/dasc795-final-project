@@ -1,4 +1,4 @@
-"""Cleaning evaluation (eval/run_cleaning.py): scoring rules, guards and an offline end-to-end run."""
+"""The cleaning evaluation (eval/run_cleaning.py): scoring rules, safety checks and one end-to-end run."""
 import sys
 
 import pytest

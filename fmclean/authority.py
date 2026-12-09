@@ -1,14 +1,8 @@
-"""Trusted sources: which source to believe when several sources disagree about the same thing.
+"""Trusted sources: which source to believe when sources disagree about the same thing.
 
-A dependency fix normally takes the majority value, as if every source were equally reliable. But some
-sources know best about some things, e.g. an organisation's own website about its own products. That is a
-question of meaning, so the FM proposes: the field that names the source, the field that names the thing
-(the entity), and rules saying which sources to trust for which entities.
-
-Python then checks the proposal against the data, without labels: the sources must exist, each rule must
-match some entities, and the trusted values must agree with the other sources at least as often as an
-ordinary source does. A rule that clearly does worse is dropped. If the proposal is accepted, the
-dependency fix uses the trusted source's value instead of the majority (structure.dependency_majorities).
+The FM proposes which sources to trust for which entities (e.g. a maker's own site about its products).
+Rule-based code checks this against the other sources and drops rules that do worse; if kept, dependency
+fixes use the trusted value instead of the majority.
 """
 from __future__ import annotations
 

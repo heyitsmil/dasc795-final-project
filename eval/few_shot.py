@@ -1,9 +1,8 @@
-"""Few-shot demonstrations for the evaluation (after Narayan et al. 2022), from labelled records OUTSIDE the
-evaluation sample: the "rest" split of a benchmark (records in neither dev nor test), with the benchmark's
-clean values as the corrections. The dev and test records are never used as demonstrations.
+"""Labelled examples (few-shot) for the evaluation, after Narayan et al. (2022).
 
-Narayan et al. use k labelled examples per task; Baran asks the user to label 20 tuples. This is the same
-setting: a small labelled sample is assumed, which the zero-shot runs do not need.
+They come only from the rest split (records in neither dev nor test), with the clean file's values as the
+corrections, so the records being scored are never used as examples. A small labelled sample is assumed,
+as in Narayan et al. (k examples per task) and Baran (20 labelled rows).
 """
 from __future__ import annotations
 
@@ -15,11 +14,11 @@ from fmclean.examples import Example, Examples
 from fmclean.profile import as_text
 from fmclean.records import field_of
 
-POOL = 40  # demonstrations kept per field and verdict; Examples.for_field picks k of them
+POOL = 40  # examples kept per field and verdict; Examples.for_field picks k of them
 
 
 def available(name: str) -> bool:
-    """Few-shot needs a dirty/clean benchmark with records outside dev and test."""
+    """Labelled examples need a benchmark with a clean file and records outside dev and test."""
     if SPECS[name]["gold"] != "benchmark":
         return False
     try:

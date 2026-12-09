@@ -38,11 +38,11 @@ taken from a paper; they were made on the dev split, with the references below a
 |---|---|---|
 | 17 | Z. Abedjan, X. Chu, D. Deng, R. C. Fernandez, I. F. Ilyas, M. Ouzzani, P. Papotti, M. Stonebraker and N. Tang. Detecting data errors: Where are we and what needs to be done? *PVLDB* 9(12):993–1004, 2016. doi:10.14778/2994509.2994518 | Evaluating error detection on datasets with known ground truth; cell-level precision/recall |
 | 18 | C. J. van Rijsbergen. *Information Retrieval*, 2nd ed. Butterworths, London, 1979 | Precision, recall and the F-measure (F1) |
-| 19 | Z. Ji, N. Lee, R. Frieske, T. Yu, D. Su, Y. Xu, E. Ishii, Y. J. Bang, A. Madotto and P. Fung. Survey of hallucination in natural language generation. *ACM Computing Surveys* 55(12):1–38, 2023. doi:10.1145/3571730 | Why the FM's claims are verified in Python (evidence ids, selectors) before an issue is shown |
+| 19 | Z. Ji, N. Lee, R. Frieske, T. Yu, D. Su, Y. Xu, E. Ishii, Y. J. Bang, A. Madotto and P. Fung. Survey of hallucination in natural language generation. *ACM Computing Surveys* 55(12):1–38, 2023. doi:10.1145/3571730 | Why every FM claim is checked by rule-based verification (cited cells, selectors) before an issue is shown |
 | 20 | S. Ouyang, J. M. Zhang, M. Harman and M. Wang. An empirical study of the non-determinism of ChatGPT in code generation. *ACM TOSEM* 34(2):1–28, 2025. doi:10.1145/3697010 | Why models are run more than once (same prompt, different answers) |
-| 21 | L. Chen, M. Zaharia and J. Zou. FrugalGPT: How to use large language models while reducing cost and improving performance. *TMLR*, 2024. arXiv:2305.05176 | Large price differences between LLM APIs; cost–quality trade-off behind the "cheapest model within 0.05 of the best" rule and the budget plan |
-| 22 | Anthropic. Structured outputs. platform.claude.com/docs/en/build-with-claude/structured-outputs. OpenAI. Structured outputs. platform.openai.com/docs/guides/structured-outputs. Google. Structured output (Gemini API). ai.google.dev/gemini-api/docs/structured-output. Accessed 2026-10-22 | Forcing every answer into a JSON schema (valid-JSON rate) |
-| 23 | Anthropic. Pricing. platform.claude.com/docs/en/about-claude/pricing. OpenAI. API pricing. openai.com/api/pricing. Google. Gemini API pricing. ai.google.dev/gemini-api/docs/pricing. Accessed 2026-10-22 | Prices per million tokens in `eval/models.json`, the cost estimate and the cost per run. **To do:** OpenAI and Gemini prices were taken from third-party summaries; confirm them on these official pages and update the access date |
+| 21 | L. Chen, M. Zaharia and J. Zou. FrugalGPT: How to use large language models while reducing cost and improving performance. *TMLR*, 2024. arXiv:2305.05176 | Large price differences between LLM APIs; cost–quality trade-off: a cheaper model is worth using when it comes close to the best |
+| 22 | Anthropic. Structured outputs. platform.claude.com/docs/en/build-with-claude/structured-outputs. OpenAI. Structured outputs. platform.openai.com/docs/guides/structured-outputs. Google. Structured output (Gemini API). ai.google.dev/gemini-api/docs/structured-output. Accessed 2026-10-22 | Making every answer follow a JSON schema |
+| 23 | Anthropic. Pricing. platform.claude.com/docs/en/about-claude/pricing. OpenAI. API pricing. openai.com/api/pricing. Google. Gemini API pricing. ai.google.dev/gemini-api/docs/pricing. Accessed 2026-12-09 | Prices per million tokens in `eval/models.json`, the cost estimate and the cost per run. All ten checked on these official pages on 2026-12-09 and unchanged. Gemini 3.8 Flash's price ($0.75 / $3.75) is valid through 2026-12-31 and doubles on 2027-01-01; every run here is before that. |
 
 ## Software
 
@@ -50,17 +50,3 @@ taken from a paper; they were made on the dev split, with the references below a
 |---|---|---|
 | 24 | W. McKinney. Data structures for statistical computing in Python. *Proc. 9th Python in Science Conference*, pp. 56–61, 2010. doi:10.25080/Majora-92bf1922-00a | pandas: loading and comparing the data |
 | 25 | Streamlit, docs.streamlit.io | The prototype's user interface |
-
-## Where each reference goes in the midterm slides
-
-| Slide | Cite |
-|---|---|
-| Recap / motivation | [1]–[6] |
-| Data (CSV, JSON) | [7], [8]; Hospital [10], Flights [11], Beers [12], Rayyan [13], Movies [14]; openFDA [15], [16] |
-| Candidate models, budget | [21], [23] |
-| Prompt design | [3] (semantic profiling), [22] (structured outputs) |
-| Step 2 identification (verification) | [19] |
-| Procedure and decision rule | [20] (repeated runs), [21] (cost trade-off) |
-| Metrics | [17], [18] |
-| Results | [4] uses the same five datasets |
-| Case 3 (openFDA grouping) | [16] (`generic_name` reference), [5] |

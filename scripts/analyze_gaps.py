@@ -1,11 +1,6 @@
-"""Where each model loses cleaning F1 on the test split: a breakdown of its changes against the clean data.
+"""Where each model loses cleaning F1 on the test split, from its saved runs (no model is called).
 
-Reads the saved test runs (eval/results/cleaning_runs/cleaning_test*/<model>/<dataset>/run0.json); no model is
-called. For every wrong cell (dirty != clean): fixed exactly, fixed up to format (Cocoon's lenient rules), changed
-to another wrong value, or left untouched. For every correct cell that was changed: over-cleaning, split into
-format-only and real changes. The top field of each loss is listed with an example.
-
-  ~/.venvs/cs795/bin/python -m scripts.analyze_gaps   # writes eval/results/cleaning_test_gaps.md
+    python -m scripts.analyze_gaps    # -> eval/results/cleaning_test_gaps.md
 """
 from __future__ import annotations
 

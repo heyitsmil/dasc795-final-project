@@ -1,14 +1,6 @@
-"""Split the real datasets into dev (FM selection + prompt work), test (final evaluation, used once)
-and rest (unlabelled; full-dataset case study). Fixed seed, stratified, written to data/splits/.
+"""Split the datasets into dev, test and rest (seed 795, stratified) -> data/splits/.
 
-  petnames:   stratified by pet type (dog / cat / other, after lowercasing and trimming)
-  openfda:    stratified by number of drugs in the report (1 / 2-3 / 4+)
-  benchmarks: (Raha: hospital, flights, beers, rayyan, movies) stratified by the number of erroneous
-              cells in the row (0 / 1 / 2+), so dev and test have similar error rates; dev 300 / test 600 /
-              rest. Hospital-JSON uses Hospital's split.
-
-  python scripts/make_splits.py                    # all
-  python scripts/make_splits.py --only hospital    # one dataset (others untouched)
+    python scripts/make_splits.py
 """
 import argparse
 import csv

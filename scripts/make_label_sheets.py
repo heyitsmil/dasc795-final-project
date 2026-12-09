@@ -1,11 +1,6 @@
-"""Create blank labelling sheets for the dev (or test) split of the real datasets.
+"""Make empty labelling sheets for the pet names and openFDA splits (see docs/labelling_guide.md).
 
-One row per cell, sorted by field and then value, so identical values sit together and get the
-same label. Fill `issue_type` (blank = no issue; several types separated by ';') and `note`.
-See docs/labelling_guide.md. Never pre-fill these with model output.
-
-  data/labels/petnames_<split>.csv
-  data/labels/openfda_<split>.csv
+Never fill them in with model output.
 """
 import argparse
 import csv
@@ -21,7 +16,7 @@ COLUMNS = ["record_id", "field", "path", "value", "context", "issue_type", "note
 
 
 def context(name: str, ds, rid: str, path: str) -> str:
-    """A little surrounding information the labeller needs."""
+    """A little of the record around the cell, for the labeller."""
     if name == "petnames":
         return f"type={as_text(ds.cells.get((rid, 'what_kind_of_pet'))).strip()}"
     if "drug[" in path:

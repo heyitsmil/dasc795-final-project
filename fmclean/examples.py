@@ -1,18 +1,9 @@
-"""Few-shot demonstrations (after Narayan, Chami, Orr & Ré 2022, "Can foundation models wrangle your data?").
+"""Labelled examples (few-shot, after Narayan et al. 2022): values of a field with a person's verdict.
 
-Narayan et al. show the FM a few labelled values (is this value an error? yes or no, and the correction)
-before asking about a new one. Here an example is one value of a field with a person's verdict:
+  {"value": "Labrador retriver", "verdict": "error", "corrected": "Labrador Retriever"}
 
-  {"value": "Labrador retriver", "verdict": "error", "issue_type": "typo_variant", "corrected": "Labrador Retriever"}
-  {"value": "Beagle", "verdict": "correct"}
-
-Examples come from one of two places, never from the values being judged:
-  * the analyst's decisions in this session (from_decisions): an accepted or modified change is an error with
-    its correction; a rejected issue shows correct values. Like feedback, they never move to another dataset.
-  * labelled records outside the evaluation sample (eval/few_shot.py: the "rest" split of a benchmark).
-
-The Stage B and C prompts include the examples for the field they are about; without examples the prompts
-are unchanged.
+They come from the analyst's decisions in this session, or from records outside dev and test
+(eval/few_shot.py), never from the values being judged.
 """
 from __future__ import annotations
 

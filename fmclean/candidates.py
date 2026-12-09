@@ -1,12 +1,7 @@
 """Candidates: the statistics from structure.py turned into questions for the FM.
 
-A candidate is a group of values the statistics single out, for example values of the wrong type, one way of
-writing a unit, rare spellings close to a common value, a placeholder for missing, a rare pattern, a repeated
-id, values that break a dependency, or duplicate records. The FM only judges each one: is it a real problem,
-of which type, and why? Python then selects exactly those values in the full data.
-
-Each value goes into one candidate only, in this order: encoding, missing, variant, off-type, separator,
-unit, pattern. A value already covered by an earlier candidate is not asked about again.
+The FM judges each candidate (a real problem? which type? why?); rule-based code then selects those
+values in the full data. Each value is asked about once.
 """
 from __future__ import annotations
 

@@ -1,28 +1,10 @@
-"""Cleaning evaluation: detect, recommend, accept every suggested change, then compare with the clean data.
+"""Cleaning evaluation: find issues, accept every suggested fix, and compare the result with the clean file.
 
-The papers we compare with (Cocoon, Raha+Baran, HoloClean; Zhang, Huang & Wu 2024, Table 1) report CLEANING F1
-on the full benchmark tables: a cell counts only if the system changed it to the correct value. This script
-measures the same thing for our pipeline, so the numbers can be put next to theirs.
+    python -m eval.run_cleaning --estimate                       # cost only, no model called
+    python -m eval.run_cleaning --models fake --datasets beers   # offline check on dev
+    python -m eval.run_cleaning --models <name> --split test --final
 
-  python -m eval.run_cleaning --estimate                              # cost, no model is called
-  python -m eval.run_cleaning --models fake --datasets beers           # offline check (dev split)
-  python -m eval.run_cleaning --models claude-haiku-5-5 --split full --final --tag final_cleaning
-
-Policy: the analyst is replaced by "accept every suggested change" (Cocoon also skips human review). Flag-only
-and drop-records suggestions change no value. Dependency violations get Python's majority fix, as in the app.
-
-Cell-level scores, per dataset and run (Baran / Cocoon definitions):
-  precision = cells changed to the correct value / cells changed
-  recall    = cells changed to the correct value / cells that are wrong (dirty != clean)
-  strict    every difference counts, values compared exactly as text
-  lenient   Cocoon's exceptions (their Sec. 3.1): case-only differences, the same number written differently
-            ("7.0" vs "7") and missing-value placeholders ("N/A" vs empty) are neither errors to fix nor wrong
-            changes, and a value equal to the clean one up to these counts as correct
-Detection F1 (flagged cells vs wrong cells) is reported too, for the link with the selection results.
-
-Splits: dev (default), test, or full (every record). test and full include the test records, which are used
-once, for the final evaluation with frozen prompts: they need --final. Few-shot needs records outside the
-evaluated ones, so it cannot run on full.
+Scores: strict and lenient cleaning F1 (as Cocoon), and detection F1. The test split needs --final.
 """
 from __future__ import annotations
 
@@ -60,7 +42,7 @@ def _number(t: str) -> float | None:
 
 
 def equivalent(a: str, b: str) -> bool:
-    """Equal up to Cocoon's exceptions: case, the same number, or both a missing-value placeholder."""
+    """Equal under Cocoon's rules: same text ignoring case, the same number, or both a placeholder."""
     a, b = a.strip(), b.strip()
     if a.casefold() == b.casefold():
         return True
@@ -77,7 +59,7 @@ def _prf(correct: int, changed: int, wrong: int) -> dict:
 
 
 def cleaning_scores(before: dict, after: dict, clean: dict) -> dict:
-    """before / after / clean: cell -> value, over the evaluated records. Returns strict and lenient scores."""
+    """Strict and lenient scores. before, after and clean map each evaluated cell to its value."""
     text = lambda d, k: as_text(d.get(k))
     keys = before.keys() | clean.keys()
     wrong = {k for k in keys if text(before, k) != text(clean, k)}
@@ -93,9 +75,9 @@ def cleaning_scores(before: dict, after: dict, clean: dict) -> dict:
 
 
 def recall_by_kind(before: dict, after: dict, clean: dict) -> dict[str, tuple[int, int]]:
-    """Strict cleaning recall per kind of error: kind -> (cells changed to the clean value, error cells).
-    Kinds are those decidable from a dirty/clean pair (eval/score.py benchmark_type, fixed before any
-    results): missing_value, whitespace_or_case, and unclassified for everything else."""
+    """Strict recall per kind of error: kind -> (cells fixed, cells that were wrong).
+    Kinds: missing_value, whitespace_or_case, and unclassified for the rest (see score.benchmark_type).
+    """
     text = lambda d, k: as_text(d.get(k))
     out: dict[str, list[int]] = {}
     for k in before.keys() | clean.keys():
@@ -127,8 +109,9 @@ def load_eval(name: str, split: str):
 
 def clean_one(spec: ModelSpec, name: str, ds, run: int, use_knowledge: bool = True, few_shot: int = 0,
               workers: int = 4, few_shot_stages: str = "both") -> tuple[dict, dict]:
-    """Returns (result row, run details for the runs/ folder).
-    few_shot_stages: which stage gets the examples: "both", "find" (Stage B only) or "fix" (Stage C only)."""
+    """One model on one dataset: returns the result row and the details saved in runs/.
+    few_shot_stages: where the labelled examples go: "both", "find" (Stage B) or "fix" (Stage C).
+    """
     client = make_client(spec)
     if spec.provider == "fake":
         client.dataset = ds
@@ -178,8 +161,9 @@ def clean_one(spec: ModelSpec, name: str, ds, run: int, use_knowledge: bool = Tr
 
 # ---------------------------------------------------------------------------------- estimate
 def estimate_rows(specs: list[ModelSpec], names: list[str], split: str, runs: int) -> list[dict]:
-    """Detection + one recommendation per verified issue, with demo answers standing in for the model's.
-    The demo verifies more issues than a real model on some data, so Stage C is an upper estimate."""
+    """Cost estimate: runs finding and fixing with the demo model in place of the real one.
+    The demo model finds more issues than a real one on some data, so the fixing part is an upper estimate.
+    """
     from eval.estimate import EstimatingClient, estimate
     from eval.run_selection import Plan
     calls = {}

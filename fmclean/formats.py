@@ -1,17 +1,7 @@
-"""Format standardisers: rewrite dates, phone numbers, e-mails and similar values into one format
-(after CleanAgent, Qi, Miao & Wang 2024).
+"""Format standardisers for dates, phone numbers, e-mails and similar (after CleanAgent, Qi et al. 2024).
 
-As in CleanAgent, the FM only chooses; a fixed library of functions rewrites the values:
-
-  suggest()  FM:     for each field, which standardiser fits (or none), the target format and options
-                     (day/month order, default country code, decimal mark)
-  build()    Python: runs it on every value of the field; values it cannot read stay as they are and are
-                     listed, never guessed
-  action()   Python: the changes as one fix, shown and applied only after the analyst approves
-
-A standardiser changes how a value is written, never what it says. A value that would need information it
-does not contain (a date without a year, a phone number with no country code when none is given) is
-reported as unreadable.
+The FM only chooses the standardiser and target format; fixed functions rewrite the values. Values that
+can't be read are left as they are and listed, never guessed.
 """
 from __future__ import annotations
 

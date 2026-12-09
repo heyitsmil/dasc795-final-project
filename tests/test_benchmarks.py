@@ -1,4 +1,4 @@
-"""Evaluation data with existing ground truth: Raha benchmarks, Hospital-JSON, openFDA grouping, check sheets (offline)."""
+"""The evaluation data with ground truth: Raha benchmarks, Hospital-JSON, openFDA grouping and check sheets."""
 import csv
 import json
 import sys
@@ -20,7 +20,7 @@ import make_splits  # noqa: E402
 
 @pytest.fixture
 def tiny_benchmark(tmp_path, monkeypatch):
-    """A dirty/clean pair with different headers, a quoted value, a whitespace-only difference."""
+    """A dirty/clean pair with different headers, a quoted value and a difference only in spaces."""
     (tmp_path / "dirty.csv").write_text('id,city,note\n1,"Norfolk, VA",ok\n2,Richmnd,a  b\n3,,x\n')
     (tmp_path / "clean.csv").write_text('ID,City,Note\n1,"Norfolk, VA",ok\n2,Richmond,a b\n3,Hampton,x\n')
     name = f"tiny_{tmp_path.name}"
@@ -176,7 +176,7 @@ def test_check_sheet_union_blind_merge_and_precision(tmp_path):
 
 
 def test_rayyan_clean_dates_follow_one_parsing_rule():
-    """scripts/audit_rayyan.py: the clean file's dates are the dirty text misread as YY/MM/DD (dev records)."""
+    """scripts/audit_rayyan.py: the clean file's dates are the dirty text read as YY/MM/DD (dev records)."""
     from eval.datasets import split_ids
     from scripts.audit_rayyan import audit, misparse
     assert misparse("1/1/13") == "1/13/01" and misparse("6/1/08") == "1/8/06"

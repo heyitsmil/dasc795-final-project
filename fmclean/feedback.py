@@ -1,10 +1,7 @@
-"""Session feedback: what the analyst accepted, rejected, changed, asked or said, passed on to later suggestions.
+"""Session feedback: what the analyst accepted, rejected, changed, asked or said.
 
-Each of these becomes an entry. summarize() turns the entries into a short text that is added to later FM
-prompts, so a correction such as "keep mixed breeds as their own category" shapes what comes next.
-
-Feedback lasts for one session (one dataset) and is never carried to another dataset: in the evaluation
-that would leak information from dev to test.
+summarize() turns it into short text for later prompts. It lasts one session and is never carried to
+another dataset.
 """
 from __future__ import annotations
 

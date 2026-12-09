@@ -1,21 +1,7 @@
-"""Ground truth loading and cell-level scoring.
+"""Ground truth and cell-level scores.
 
-Three kinds of ground truth (SPECS[name]["gold"]):
-  labels     hand-labelled sheets, data/labels/<name>_<split>.csv
-  injected   the injector's exact log of every error (data/injected/*_gold.csv)
-  benchmark  a dirty/clean pair (Raha benchmark, Hospital-JSON): a cell is an issue where the dirty value
-             differs from the clean one, compared as strings (CSV quoting removed by the parser, whitespace
-             kept). Benchmarks don't say what kind of error a cell has; only two kinds are decidable
-             mechanically (missing_value: dirty empty, clean not; whitespace_or_case: equal after
-             case-folding and collapsing spaces), every other cell is typed UNTYPED and counts in neither
-             the syntactic nor the semantic recall.
-
-A cell counts as found if any verified issue flags it, whatever the issue type; issue-type accuracy
-is reported separately (share of found cells where a predicted type matches a gold type).
-
-Issue types are split (fixed before any results) into SYNTACTIC ones that generic rules can catch and
-SEMANTIC ones that need to know what the data means. Recall is reported for each group: the semantic
-group is where an FM's prior knowledge should matter.
+Ground truth is a hand-labelled sheet, the injector's log, or a dirty/clean pair (a cell is an error where
+they differ). Recall is reported separately for syntactic and semantic issue types.
 """
 from __future__ import annotations
 
@@ -39,7 +25,7 @@ SYNTACTIC = {"missing_value", "disguised_missing", "whitespace_or_case", "typo_v
              "type_mismatch", "outlier", "duplicate_record"}
 SEMANTIC = {"synonym_variant", "invalid_domain_value", "misplaced_value", "imprecise_value", "unit_inconsistency",
             "cross_field_violation", "multiple_values", "structural_inconsistency", "other"}
-UNTYPED = "unclassified"  # benchmark cells whose kind of error isn't known
+UNTYPED = "unclassified"  # benchmark errors of unknown kind
 
 
 class NotLabelled(Exception):
@@ -56,12 +42,12 @@ def benchmark_type(dirty: str, clean: str) -> str:
 
 @lru_cache(maxsize=None)
 def benchmark_diff(name: str) -> dict[CellKey, tuple[str, str]]:
-    """Every cell (all records) whose dirty value differs from the clean one -> (dirty, clean)."""
+    """Every cell (all records) where the dirty and clean files differ -> (dirty, clean)."""
     dirty, clean = load_dataset(name), load_clean(name)
     if set(dirty.records) != set(clean.records):
         raise ValueError(f"{name}: dirty and clean files have different records")
     clean_cells = clean.cells
-    if dirty.kind == "tabular":  # headers differ between the files: match columns by position
+    if dirty.kind == "tabular":  # the two files have different headers: match columns by position
         d_cols, c_cols = list(dirty.meta["columns"]), list(clean.meta["columns"])
         if len(d_cols) != len(c_cols):
             raise ValueError(f"{name}: dirty has {len(d_cols)} columns, clean {len(c_cols)}")
@@ -104,14 +90,15 @@ def load_gold(name: str, split: str = "dev") -> dict[CellKey, set[str]]:
 
 
 def score(pred: dict[CellKey, set[str]], gold: dict[CellKey, set[str]], n_cells: int | None = None) -> dict:
-    """Cell-level scores. n_cells (all values judged) is needed for accuracy = (TP + TN) / n_cells; accuracy
-    is reported but inflated when most values are correct, so F1 ranks the models."""
+    """Cell-level scores. n_cells (all values judged) gives accuracy = (TP + TN) / n_cells. Accuracy is
+    high when most values are correct anyway, so models are ranked by F1.
+    """
     p, g = set(pred), set(gold)
     tp = p & g
     precision = len(tp) / len(p) if p else 0.0
     recall = len(tp) / len(g) if g else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    typed = [c for c in tp if gold[c] - {UNTYPED}]  # type accuracy only where the gold type is known
+    typed = [c for c in tp if gold[c] - {UNTYPED}]  # score the type only where the true type is known
     type_ok = sum(1 for c in typed if pred[c] & gold[c])
     by_type: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     for c, types in gold.items():
@@ -136,7 +123,7 @@ def score(pred: dict[CellKey, set[str]], gold: dict[CellKey, set[str]], n_cells:
 
 
 def false_positives(pred: dict[CellKey, set[str]], gold: dict[CellKey, set[str]]) -> list[CellKey]:
-    """For the manual check of 'false' positives that are real issues missing from the labels."""
+    """Flagged cells the labels call correct, to check by hand whether they are real issues."""
     return sorted(set(pred) - set(gold))
 
 

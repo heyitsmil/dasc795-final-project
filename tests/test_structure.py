@@ -1,4 +1,4 @@
-"""Structural profiling (fmclean/structure.py): offline, tables and nested JSON."""
+"""The statistics (fmclean/structure.py), on tables and nested JSON."""
 import json
 
 import pytest

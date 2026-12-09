@@ -1,4 +1,4 @@
-"""Connection check and pre-run cost estimate (offline)."""
+"""The model check and the cost estimate (offline)."""
 import json
 from pathlib import Path
 

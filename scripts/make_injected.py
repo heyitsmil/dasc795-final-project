@@ -1,9 +1,6 @@
-"""Generate the injected datasets (exact ground truth):
+"""Make the injected vet-visit datasets (CSV, JSON and a small debug set) with their error logs.
 
-  data/injected/vet_visits_dirty.csv   + vet_visits_csv_gold.csv    (300 visits, ~6% of cells dirty)
-  data/injected/vet_visits_dirty.json  + vet_visits_json_gold.csv   (same clean visits, independent errors)
-  data/injected/debug_dirty.csv        + debug_gold.csv             (50 visits, every issue type at least twice)
-  data/injected/vet_visits_clean.csv                                 (the clean source, for reference)
+    python scripts/make_injected.py    # -> data/injected/
 """
 import csv
 import sys

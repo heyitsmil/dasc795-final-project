@@ -1,13 +1,7 @@
-"""The demo model: a stand-in for a real FM that gives fixed answers, so everything runs offline and for free.
+"""The demo model: fixed rule-based answers, so everything runs offline and for free.
 
-How it answers:
-  - Stage A: a minimal description of each field.
-  - Stage B: accepts the usual kinds of candidates (not rare patterns, and not the most common unit), plus
-    what the rule-based baseline finds that no candidate covers. With params {"hallucinate": true} it adds one
-    issue citing a cell that does not exist (to test the check).
-  - Dependencies: accepts every candidate. Stage C: a safe fix.
-  - Format standardisers: the first one that can read most of a field's values.
-  - JSON repair: a few simple fixes (quotes, True/None, missing or extra commas, unclosed brackets).
+With params {"hallucinate": true} it adds one issue citing a cell that does not exist (to test
+verification).
 """
 from __future__ import annotations
 

@@ -1,19 +1,9 @@
-"""Recommendation usefulness from the analyst's decisions in the app (logs/decisions.jsonl).
+"""How useful the suggestions were, from the analyst's decisions in the app (logs/decisions.jsonl).
 
-    python -m eval.decisions                      # all logged sessions with a real FM
-    python -m eval.decisions --dataset petnames   # one dataset
-    python -m eval.decisions --include-demo       # also sessions with the offline demo model
+    python -m eval.decisions --dataset petnames
 
-Reports, from what the analyst actually did (nothing is re-run, no model is called):
-  * usefulness of recommendations: accepted as suggested / modified / rejected, overall, per model, per issue
-    type and per dataset, plus how modifications changed the suggestion (other operation vs other values)
-  * learning from feedback: the same rates for suggestions made with no earlier feedback in the session vs
-    suggestions made after it (feedback_items_used > 0). This is observational, not a controlled experiment:
-    later suggestions are also about different issues.
-  * the other review steps: questions, comments, re-analyses with feedback, category grouping (mappings the
-    analyst corrected), format standardisers (applied vs skipped) and JSON repairs.
-
-Writes eval/results/decisions_summary.md (or --out).
+Reports the share accepted, modified or rejected (overall, per model and per issue type) and the other
+steps taken. Writes eval/results/decisions_summary.md.
 """
 from __future__ import annotations
 
@@ -46,7 +36,7 @@ def read(path: Path, include_demo: bool = False, dataset: str | None = None) -> 
 
 
 def rates(events: list[dict]) -> dict:
-    """Shares of accepted / modified / rejected among issue decisions."""
+    """Shares of accepted / modified / rejected among the issue decisions."""
     c = Counter(e["decision"] for e in events if e.get("decision") in ISSUE_DECISIONS)
     n = sum(c.values())
     out = {"n": n, **{k: c[k] for k in ISSUE_DECISIONS}}

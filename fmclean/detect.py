@@ -1,16 +1,8 @@
-"""Finding issues (Stages A and B) and checking them: data in, verified issues out.
+"""Finding issues (Stages A and B) and verifying them: data in, verified issues out.
 
-In order:
-  1. Python counts: profile and statistics (profile.py, structure.py).
-  2. A: the FM says what each field means.
-  3. B: for each field, the FM judges the candidates the statistics found, and may add issues they missed.
-  4. B-deps: the FM judges dependencies and duplicate records, if the statistics found any.
-  5. B-propose: the FM suggests dependencies from what the fields mean; Python checks each one in the data.
-  6. B-authority: if there are dependency issues, the FM says which sources to trust for which entities;
-     Python checks this against the other sources (authority.py).
-  7. B-cross: relationships between fields and duplicates, only if A found relationships.
-  8. Verify (Python): each issue's selector is run on the full data, and the cited cells must exist and match.
-For an accepted candidate, Python builds the selector (candidates.py), not the FM.
+Statistics first, then Stage A (field meanings), then Stage B (the FM judges candidates, may add issues,
+and proposes dependencies and trusted sources). Last, every issue is run on the full data, and issues
+whose cited cells don't exist are dropped.
 """
 from __future__ import annotations
 
@@ -259,11 +251,10 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
            feedback: str | None = None, examples=None, k_examples: int = 8,
            propose_dependencies: bool = True, source_authority: bool = True) -> DetectionResult:
     """Find and verify the issues in a dataset.
-    knowledge: optional documentation of the data (data dictionary, survey questions, code tables), given to
-        every FM stage. Only the source's own documentation, never the answers.
-    feedback: the analyst's earlier decisions and comments in this session (Feedback.summarize()).
-    examples: optional few-shot examples (examples.Examples), up to k_examples per field in Stage B. They
-        must come from other records than the ones being judged."""
+
+    knowledge: the data's documentation; feedback: the analyst's decisions in this session; examples:
+    labelled examples from other records (up to k_examples per field).
+    """
     calls: list[FMResult] = []
     semantic: dict[str, Any] | None = None
     relationships: list[dict] = []

@@ -1,24 +1,8 @@
-"""Scoring category grouping (shared by run_selection and run_standardize).
+"""Scoring category grouping (used by run_selection and run_standardize).
 
-Two sources of the correct groups:
-  injected data   the injector's log gives the clean value of every altered cell (exact)
-  openFDA         silver standard: FDA's harmonised name for each drug entry (patient.drug[].openfda.
-                  generic_name) says which raw medicinalproduct spellings belong together, e.g. PROLIA and
-                  XGEVA -> DENOSUMAB. Entries with no harmonised name, or several (combination products),
-                  are not scored. Within each generic name the most frequent raw spelling is the reference;
-                  every other spelling is a variant, typed by string similarity: whitespace_or_case (equal
-                  after normalising), typo_variant (one edit apart), otherwise synonym_variant (brand vs
-                  generic name, salt forms, ...).
-
-For each category field we know which clean value every cell belongs to. A grouping is scored by
-whether ALTERED cells (typo, case, synonym, format variant, misplaced value) land in the same category
-as the unaltered cells of their clean value ("recovery").
-
-Variant groups, fixed before any results:
-  SYNTACTIC_VARIANTS  typo / case-space variants: string similarity alone recovers these
-  SEMANTIC_VARIANTS   synonyms and abbreviations ("Lab", "GSD", "Va."), alternative forms
-                      ("Virginia" for "VA"), misplaced values: recovering them needs knowledge of meaning
-The FM-selection rule uses semantic recovery: it is the grouping ability the FM is chosen for.
+The correct groups come from the injector's log (injected data) or from FDA's standard drug name
+(openFDA). A changed cell counts as recovered if it lands in the category of its clean value.
+Results are split into syntactic variants (typos, case) and semantic ones (synonyms, abbreviations).
 """
 from __future__ import annotations
 
@@ -36,7 +20,7 @@ from fmclean.standardize import map_all, norm_key, propose
 
 INJECTED_FIELDS = {"injected_csv": ["species", "breed", "clinic", "state"],
                    "injected_json": ["pet.species", "pet.breed", "clinic", "owner.state"]}
-# Silver-standard grouping: field -> path (relative to the field's parent object) of a harmonised name.
+# openFDA: field -> path of its standard name (relative to the field's parent object).
 SILVER_FIELDS = {"openfda_grouping": {"patient.drug[].medicinalproduct": "openfda.generic_name"}}
 GROUPING_FIELDS = {**INJECTED_FIELDS, **{n: list(f) for n, f in SILVER_FIELDS.items()}}
 UNRECOVERABLE = {"missing_value", "disguised_missing", "invalid_domain_value"}
@@ -45,8 +29,9 @@ SEMANTIC_VARIANTS = {"synonym_variant", "format_inconsistency", "misplaced_value
 
 
 def injected_truth(name: str, ds, f: str) -> tuple[dict[tuple, str | None], dict[tuple, str]]:
-    """(cell -> clean value it should be grouped with (None = can't be known: should go to unknown),
-        cell -> injected error type for altered but recoverable cells)."""
+    """(cell -> the clean value it belongs with, or None when it can't be known and should go to unknown;
+    cell -> injected error type, for changed cells that can be recovered).
+    """
     gold = {}
     with GOLD_FILES[name].open() as fh:
         for r in csv.DictReader(fh):
@@ -63,7 +48,7 @@ def injected_truth(name: str, ds, f: str) -> tuple[dict[tuple, str | None], dict
 
 
 def _resolve(obj, path: str):
-    """Follow a cell path like "patient.drug[3].openfda" into a record; None if absent."""
+    """Follow a path like "patient.drug[3].openfda" into a record; None if it isn't there."""
     for part in re.findall(r"[^.\[\]]+|\[\d+\]", path):
         if part.startswith("["):
             i = int(part[1:-1])
@@ -83,7 +68,7 @@ def variant_kind(value: str, reference: str) -> str:
 
 
 def silver_truth(name: str, ds, f: str) -> tuple[dict[tuple, str], dict[tuple, str]]:
-    """(cell -> harmonised name, cell -> variant kind for cells that aren't their group's reference spelling)."""
+    """(cell -> standard name, cell -> variant kind for cells that aren't their group's reference spelling)."""
     rel = SILVER_FIELDS[name][f]
     truth: dict[tuple, str] = {}
     for key, v in ds.values(f):
@@ -107,8 +92,9 @@ def grouping_truth(name: str, ds, f: str) -> tuple[dict[tuple, str | None], dict
 
 
 def recovery_hits(pred: dict, truth: dict, unknown_label: str, altered: dict) -> dict[str, list[int]]:
-    """error type -> [recovered, total] for altered cells. A cell is recovered when it lands in the
-    category holding its clean value's unaltered cells (and that category is not the unknown label)."""
+    """error type -> [recovered, total] for changed cells. A cell is recovered when it lands in the category
+    that holds the unchanged cells of its clean value (and that category isn't the unknown label).
+    """
     home: dict[str, Counter] = defaultdict(Counter)
     for c, t in truth.items():
         if t is not None and c not in altered:
@@ -123,9 +109,10 @@ def recovery_hits(pred: dict, truth: dict, unknown_label: str, altered: dict) ->
 
 
 def grouping_correct(pred: dict, truth: dict, unknown_label: str) -> tuple[int, int]:
-    """(correct, total) over cells with a known group. A cell is correct when its category is the one
-    most of its group went to, that category's majority is its own group (no merging of different
-    things), and it isn't the unknown label."""
+    """(correct, total) over cells with a known group. A cell is correct when its category is the one most of
+    its group went to, that category mostly holds its own group (different things not merged), and it isn't
+    the unknown label.
+    """
     known = {c: t for c, t in truth.items() if t is not None}
     by_group: dict[str, Counter] = defaultdict(Counter)
     by_cat: dict[str, Counter] = defaultdict(Counter)
@@ -169,7 +156,7 @@ def cluster_scores(pred: dict, truth: dict, unknown_label: str, altered: dict | 
 
 def evaluate_grouping(name: str, ds, client: FMClient, knowledge: str | None = None,
                       run: int = 0) -> tuple[dict, list[FMResult]]:
-    """Group every category field of a dataset with known groups; recovery is pooled over all its fields."""
+    """Group every category field of a dataset with known groups; recovery is summed over its fields."""
     pooled: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     unk, unk_total, cluster_f1s, calls = 0, 0, [], []
     correct = total = 0

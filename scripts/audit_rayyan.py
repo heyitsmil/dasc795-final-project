@@ -1,17 +1,8 @@
-"""Audit of the Rayyan benchmark's ground truth: what its "errors" are, and what any cleaner could fix.
+"""Audit of the Rayyan benchmark's clean file, which turns out to be unreliable (e.g. its dates were misread).
 
-    python -m scripts.audit_rayyan            # writes eval/results/rayyan_audit.md
+    python -m scripts.audit_rayyan    # -> eval/results/rayyan_audit.md
 
-Only the dev and rest records are read (the test records stay unseen until the final evaluation).
-Findings:
-  * every creation date the clean file changes follows one rule: the dirty text "a/b/c" was read as
-    YY/MM/DD and printed back as M/D/YY (1/1/13 = 1 Jan 2013 became 1/13/01 = 13 Jan 2001); dates that are
-    not valid that way were left alone. The dirty dates are right; the clean ones are a parsing bug.
-  * missing issue/volume numbers become "-1", a code that never appears in the dirty data;
-  * broken characters are deleted or replaced by "_" in the clean file, never restored;
-  * page ranges and ISSNs in the clean file are spreadsheet-mangled ("93-7" -> "Jul-93").
-It also reports what our models changed on Rayyan (if the cleaning run files are present) and the best recall
-a cleaner could reach from the data alone.
+Reads dev and rest records only.
 """
 from __future__ import annotations
 
@@ -36,7 +27,7 @@ ISSN = re.compile(r"^\d{4}-\d{3}[\dX]$")
 
 
 def misparse(text: str) -> str:
-    """The clean file's date rule: 'a/b/c' read as YY/MM/DD and printed as M/D/YY, if that is a valid date."""
+    """The clean file's date rule: 'a/b/c' read as YY/MM/DD and written as M/D/YY, if that is a valid date."""
     m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{1,2})", text)
     if not m:
         return text
@@ -61,7 +52,7 @@ def kind(field: str, dirty: str, clean: str) -> str:
 
 
 def _around_difference(a: str, b: str, width: int = 14) -> tuple[str, str]:
-    """Short excerpts of two texts around their first difference."""
+    """Short pieces of two texts around their first difference."""
     i = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
     lo = max(i - width, 0)
     cut = lambda t: ("…" if lo else "") + t[lo:i + width] + ("…" if len(t) > i + width else "")
@@ -99,7 +90,7 @@ def audit(records: set[str]) -> dict:
 
 
 def model_actions(diff: dict) -> list[dict]:
-    """What each model changed on Rayyan's dev split (from eval/run_cleaning.py run files, if present)."""
+    """What each model changed on Rayyan's dev split (from the run_cleaning run files, if present)."""
     rows = []
     for path in sorted(RUNS.glob("*/rayyan/run0.json")):
         run = json.loads(path.read_text())

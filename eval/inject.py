@@ -1,11 +1,7 @@
-"""Error injection: clean records in, dirty records + exact ground truth out.
+"""Error injection: clean records in, dirty records and the exact list of errors out.
 
-Every injected error is logged as (record_id, path, issue_type, clean_value, dirty_value), so
-precision and recall are exact. The same clean table is written as CSV and as nested JSON;
-JSON gets extra JSON-only errors (numbers stored as strings, missing keys, renamed keys).
-
-The clean source is a synthetic veterinary-visits table generated with a fixed seed (no real
-people). Any other clean table can be used by giving its records and a FIELD_TYPES mapping.
+The same synthetic vet-visit table is written as CSV and as nested JSON; the JSON also gets errors only
+JSON can have (numbers as text, missing or renamed keys).
 """
 from __future__ import annotations
 
@@ -27,7 +23,7 @@ LIFESPAN = {"Dog": 15, "Cat": 18, "Rabbit": 10, "Bird": 12}
 NAMES = ["Bella", "Max", "Luna", "Charlie", "Lucy", "Cooper", "Daisy", "Milo", "Sadie", "Oliver", "Rosie", "Bear",
          "Lily", "Teddy", "Molly", "Winston", "Pepper", "Ziggy", "Hazel", "Olive", "Murphy", "Nala", "Gus", "Penny"]
 STATES = {"VA": "Virginia", "NC": "North Carolina", "MD": "Maryland"}
-# Common real-world aliases: recognising these needs knowledge of meaning, not string similarity.
+# Common aliases: recognising them needs meaning, not string similarity.
 ALIASES = {
     "species": {"Dog": ["Canine", "Puppy", "Doggo"], "Cat": ["Feline", "Kitty", "Kitten"], "Rabbit": ["Bunny"],
                 "Bird": ["Avian", "Budgie"]},
@@ -42,7 +38,7 @@ ALIASES = {
     "state": {"VA": ["Va.", "Virg."], "NC": ["N.C.", "N. Carolina"], "MD": ["Md.", "Maryl."]},
 }
 
-# flat field -> (type, nested JSON path)
+# field -> (type, path in the nested JSON)
 FIELD_TYPES = {
     "visit_id": ("id", "visit_id"),
     "clinic": ("category", "clinic"),
@@ -98,7 +94,7 @@ def _date_fmt(iso: str, rng: random.Random) -> str:
 
 
 def generators(ftype: str, row: dict, field: str) -> list[tuple[str, callable]]:
-    """Applicable (issue_type, fn(value, rng) -> dirty value) pairs for a field type."""
+    """The (issue_type, function(value, rng) -> dirty value) pairs that fit a field type."""
     g: list[tuple[str, callable]] = []
     if ftype == "category":
         g += [("typo_variant", lambda v, r: _typo(v, r)),
@@ -151,8 +147,9 @@ def generators(ftype: str, row: dict, field: str) -> list[tuple[str, callable]]:
 
 def inject(clean: list[dict], rate: float, seed: int, fmt: str, min_per_type: int = 0,
            n_duplicates: int = 3) -> tuple[list[dict], list[dict]]:
-    """Returns (dirty records, gold). fmt "csv" -> flat string records; "json" -> nested records.
-    min_per_type: guarantee each issue type appears at least this often (for the debug set)."""
+    """Returns (dirty records, errors). fmt "csv" gives flat text records, "json" nested records.
+    min_per_type: each issue type appears at least this often (for the debug set).
+    """
     rng = random.Random(seed)
     rows = [dict(r) for r in clean]
     gold: list[dict] = []
@@ -180,7 +177,7 @@ def inject(clean: list[dict], rate: float, seed: int, fmt: str, min_per_type: in
             options = [o for o in options if o[0] == wanted]
             if not options:
                 return False
-        # empty/absent values are offered for every field; down-weight so they don't dominate
+        # missing values fit every field; make them rarer so they don't dominate
         weights = [0.3 if k in ("missing_value", "missing_key") else 1.0 for k, _ in options]
         kind, fn = rng.choices(options, weights=weights)[0]
         applied[(i, f)] = (kind, fn(rows[i][f], rng))
@@ -232,7 +229,7 @@ def inject(clean: list[dict], rate: float, seed: int, fmt: str, min_per_type: in
                 node[parts[-1]] = dirty
             out.append(nested)
 
-    for k in range(n_duplicates):  # same visit entered twice under a new id
+    for k in range(n_duplicates):  # the same visit entered twice, under a new id
         src = rng.randrange(len(out))
         dup = json.loads(json.dumps(out[src]))
         new_id = f"V{len(out) + 1:04d}"

@@ -1,4 +1,4 @@
-"""Headless test of the Streamlit app with the offline demo model: find issues, accept, reject, apply, undo."""
+"""The app, run without a browser and with the demo model: find issues, accept, reject, apply, undo."""
 import json
 
 import pytest

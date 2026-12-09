@@ -1,16 +1,7 @@
-"""One-shot repair of broken JSON structure (after Mondal, Audiffren, Dolamic, Bovet & Cudré-Mauroux 2024,
-"Cleaning semi-structured errors in open data using large language models").
+"""One-shot repair of broken JSON structure (after Mondal et al. 2024).
 
-As in Mondal et al., the FM gets one example of a broken record and its repair, then the broken text:
-
-  diagnose()  Python: where the file fails to read (each broken line of JSON Lines; the first error in JSON)
-  repair()    FM:     the broken part (one JSON Lines record, the whole file if small, otherwise the lines
-                      around the error) -> the repaired text
-              Python: puts the repair in place, reads the file again, and moves to the next error (a limited
-                      number of rounds)
-  verify      Python: checks that only the structure changed: the words and numbers must be the same before
-                      and after (except True -> true, None -> null). Any other difference is listed, and the
-                      analyst accepts or rejects the repaired file as a whole, with the differences shown.
+The FM gets one worked example, then the broken part. Rule-based code checks that the file parses and that
+every word and number is unchanged; the analyst accepts or rejects the repaired file.
 """
 from __future__ import annotations
 

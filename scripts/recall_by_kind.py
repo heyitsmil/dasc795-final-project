@@ -1,11 +1,6 @@
-"""Cleaning recall by kind of error, from the saved runs of a cleaning evaluation (no model is called).
+"""Cleaning recall by kind of error, from saved runs (no model is called).
 
-    python -m scripts.recall_by_kind                      # cleaning_test -> eval/results/cleaning_test_by_kind.md
     python -m scripts.recall_by_kind --tag cleaning_dev --split dev
-
-Benchmark errors carry no type; only missing values and whitespace/case differences are decidable from a
-dirty/clean pair (eval/score.py benchmark_type). Everything else is reported as unclassified: it mixes
-format errors, values that need meaning, and values that need another source.
 """
 from __future__ import annotations
 

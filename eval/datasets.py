@@ -1,4 +1,4 @@
-"""The evaluation datasets: how to load each one and which record ids belong to each split."""
+"""The evaluation datasets: how to load each one and which records belong to each split."""
 from __future__ import annotations
 
 import csv
@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 KNOWLEDGE = ROOT / "knowledge"
 
-# openFDA reports have ~70 fields, most of them codes or FDA-added enrichment. The study uses
-# these 10, which carry the messy, human-entered information (and keep labelling feasible).
+# openFDA reports have about 70 fields, mostly codes added by the FDA. We use these 10, which hold
+# the messy text people typed.
 OPENFDA_FIELDS = [
     "patient.patientonsetage",
     "patient.patientonsetageunit",
@@ -26,12 +26,12 @@ OPENFDA_FIELDS = [
     "patient.reaction[].reactionmeddrapt",
 ]
 
-# Raha benchmark (github.com/BigDaMa/raha, Apache-2.0): dirty/clean pairs, so every error is known.
-# Record ids are row numbers (1-based) in both files; columns are matched by position (headers differ).
+# Raha benchmark (github.com/BigDaMa/raha, Apache-2.0): a dirty and a clean file, so every error is known.
+# Record ids are row numbers (from 1); columns are matched by position, since the headers differ.
 RAHA = DATA / "raw/raha"
 BENCHMARKS = {"hospital": "hospital", "flights": "flights", "beers": "beers", "rayyan": "rayyan",
               "movies": "movies_1"}
-# Benchmarks left out of reported results and means (still runnable with --datasets; rows stay in the runs CSVs).
+# Left out of the reported results (can still be run with --datasets).
 EXCLUDED = {"rayyan": "its clean file reverses day and month in the changed dates and uses conventions the data "
                       "never shows, so a cleaner without labels can reach at most F1 0.19 "
                       "(eval/results/rayyan_audit.md)"}
@@ -39,12 +39,11 @@ EXCLUDED = {"rayyan": "its clean file reverses day and month in the changed date
 SPECS = {
     **{name: dict(path=RAHA / d / "dirty.csv", clean=RAHA / d / "clean.csv", kind="tabular", gold="benchmark")
        for name, d in BENCHMARKS.items()},
-    # Hospital as nested JSON records (scripts/make_benchmark_json.py); same rows, so it shares Hospital's split.
+    # Hospital as nested JSON (scripts/make_benchmark_json.py); same rows, so it uses Hospital's split.
     "hospital_json": dict(path=DATA / "benchmark/hospital_dirty.json", clean=DATA / "benchmark/hospital_clean.json",
                           kind="json", gold="benchmark", split_of="hospital", opts=dict(id_key="index")),
-    # openFDA scored for category grouping only (eval/grouping.py: FDA's harmonised generic names), no detection.
-    # Its "dev" also takes openFDA's unused "rest" records (dev alone has too few variant spellings); test
-    # stays untouched.
+    # openFDA is scored for category grouping only (eval/grouping.py), against FDA's standard drug names.
+    # Its dev also uses the rest records, since dev alone has too few spelling variants. Test is not used.
     "openfda_grouping": dict(path=DATA / "raw/openfda_events.json", kind="json", gold="grouping",
                              knowledge="openfda.md", split_of="openfda", dev_splits=("dev", "rest"),
                              opts=dict(records_key="results", id_key="safetyreportid", keep_fields=OPENFDA_FIELDS)),
@@ -76,7 +75,7 @@ def load_dataset(name: str) -> Dataset:
 
 
 def load_clean(name: str) -> Dataset:
-    """The clean version of a benchmark dataset, loaded exactly like the dirty one."""
+    """The clean version of a benchmark dataset, loaded the same way as the dirty one."""
     spec = SPECS[name]
     ds = load(spec["clean"], kind=spec["kind"], **spec.get("opts", {}))
     ds.name = f"{name}_clean"
@@ -84,7 +83,7 @@ def load_clean(name: str) -> Dataset:
 
 
 def split_ids(name: str, split: str) -> list[str]:
-    """Record ids of a split ("dev", "test", "rest"). Injected datasets have no splits: all records."""
+    """Record ids of a split (dev, test or rest). Injected datasets have no splits: all records."""
     path = DATA / "splits" / f"{SPECS[name].get('split_of', name)}.csv"
     if not path.exists():
         if SPECS[name]["gold"] == "injected":

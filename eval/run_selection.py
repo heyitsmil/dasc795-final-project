@@ -1,31 +1,10 @@
-"""FM selection: run every candidate model over the selection datasets, score, and choose one FM per format.
+"""Finding issues and grouping categories, scored for several models (fixing: run_cleaning.py).
+Used for the early model screening and for the injected vet visits and openFDA grouping.
 
-  python -m eval.run_selection                          # all usable models, all datasets, with knowledge
-  python -m eval.run_selection --knowledge both         # also without knowledge (ablation)
-  python -m eval.run_selection --models claude-haiku-5-5 fake --datasets debug --runs 1
-  python -m eval.run_selection --estimate              # cost estimate only: no model is called
-  python -m eval.run_selection --few-shot 8 --tag fewshot   # k demonstrations per field (eval/few_shot.py)
-  python -m eval.check_models                           # one tiny request per model before a real run
+    python -m eval.run_selection --estimate               # cost only, no model called
+    python -m eval.run_selection --datasets injected_csv injected_json openfda_grouping --knowledge docs
 
-Outputs (eval/results/):
-  <tag>_runs.csv          one row per model x knowledge x dataset x run
-  <tag>_summary.md        results table + the model the decision rule selects for each format
-  selected_models.json    {"tabular": ..., "json": ...}: the app's default model per format (tag "selection" only)
-  runs/<config>/<dataset>/run<k>.json   full detection output (issues, drop reasons, semantic profile,
-                                        flagged cells; used by eval/check_sheet.py)
-
-Default datasets (dev splits), all with existing ground truth:
-  tabular  Raha benchmarks (hospital, flights, beers, rayyan, movies; dirty vs clean) + injected CSV
-  json     Hospital as nested JSON (dirty vs clean) + injected JSON + openFDA grouping (FDA harmonised names)
-Pet names and openFDA detection need hand labels; they are case studies (eval/check_sheet.py), not defaults.
-
-Each run measures issue DETECTION (benchmark tables and Hospital-JSON, against their clean versions) and
-category GROUPING (openFDA drug names, against FDA's harmonised names; eval/grouping.py). Results are
-reported per dataset, per format (tabular vs JSON) and combined; the decision rule uses the combined score.
-"openfda_grouping" is scored for grouping only. Synthetic (injected) datasets are no longer in the defaults.
-
-Knowledge = the dataset's source documentation (knowledge/*.md): field meanings, survey questions,
-code tables. It never contains labelling decisions. Prompts (PROMPT_VERSION) must be frozen first.
+Writes eval/results/<tag>_runs.csv and <tag>_summary.md.
 """
 from __future__ import annotations
 
@@ -49,14 +28,14 @@ from fmclean.records import cell_id
 
 RESULTS = ROOT / "eval" / "results"
 SELECTED = RESULTS / "selected_models.json"
-# Only data whose ground truth is provided (no synthetic data, no manual labels).
+# Only data that comes with ground truth (no synthetic data, no hand labels).
 DEFAULT_DATASETS = [*(b for b in BENCHMARKS if b not in EXCLUDED), "hospital_json", "openfda_grouping"]
 NEEDS_OUTSIDE_SOURCES = {"flights", "movies"}  # many errors can't be verified from the data alone
 FORMAT = {name: spec["kind"] for name, spec in SPECS.items()}
 
-# Decision rule, fixed before running: the selected FM is the cheapest configuration whose COMBINED score
-# (tabular and JSON format scores weighted equally; see aggregate()) is within MARGIN of the best, with
-# >= MIN_VALID valid-JSON responses and median latency <= MAX_LATENCY s. The best per format is reported too.
+# Rule for the early screening, fixed before running: pick the cheapest model whose combined score (tables
+# and JSON weighted equally, see aggregate()) is within MARGIN of the best, with at least MIN_VALID valid
+# answers and a median time of at most MAX_LATENCY seconds. The best per format is reported too.
 MARGIN = 0.05
 MIN_VALID = 0.95
 MAX_LATENCY = 10.0
@@ -67,7 +46,7 @@ KNOWLEDGE_SETTINGS = {"docs": [True], "none": [False], "both": [True, False]}
 
 @dataclass
 class Plan:
-    """How much of the selection a model runs (from its "plan" in eval/models.json)."""
+    """How much of the run a model does (its "plan" in eval/models.json)."""
     runs: int = 3
     knowledge: list = field(default_factory=lambda: [True])  # True = with documentation
     formats: list | None = None  # None = every format
@@ -81,7 +60,7 @@ class Plan:
 
 
 def load_plans(runs: int | None = None, knowledge: str | None = None) -> dict[str, Plan]:
-    """Per-model plans; a command-line --runs or --knowledge overrides every model's plan."""
+    """Each model's plan; --runs or --knowledge on the command line overrides every plan."""
     cfg = json.loads((ROOT / "eval" / "models.json").read_text())
     plans = {}
     for m in [*cfg["models"], {"name": "fake"}]:
@@ -129,7 +108,7 @@ def run_dir(cfg: str, name: str):
 
 
 def write_run(cfg: str, name: str, run: int, res) -> None:
-    """Full detection output plus every flagged cell (for the check sheets of unlabelled data)."""
+    """Everything found in one run, with every flagged cell (for the check sheets of unlabelled data)."""
     out_dir = run_dir(cfg, name)
     out_dir.mkdir(parents=True, exist_ok=True)
     data = json.loads(to_json(res))
@@ -139,9 +118,10 @@ def write_run(cfg: str, name: str, run: int, res) -> None:
 
 def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int, grouping: bool = True,
             few_shot: int = 0, proposals: bool = True) -> dict:
-    """few_shot: k demonstrations per field from labelled records outside the sample (eval/few_shot.py);
-    datasets without such records run zero-shot (the row's few_shot column says 0).
-    proposals: False skips the calls added in v15/v16 (B:propose, B:authority), reproducing earlier pilots."""
+    """few_shot: k labelled examples per field from records outside the sample (eval/few_shot.py); datasets
+    without such records run zero-shot (the few_shot column then says 0).
+    proposals: False skips the calls added in v15 and v16 (B:propose, B:authority), as in earlier runs.
+    """
     client = make_client(spec)
     if spec.provider == "fake":
         client.dataset = ds
@@ -194,8 +174,7 @@ def run_one(spec: ModelSpec, use_knowledge: bool, name: str, ds, gold, run: int,
 
 
 def baseline_rows(datasets: dict, grouping: bool = True) -> list[dict]:
-    """Rule-based detection + string-similarity grouping (the offline demo model's grouping, which only
-    merges case/spacing variants and one-edit typos)."""
+    """The rule baseline: rule-based finding, and grouping by string similarity only (case, spacing, one-letter typos)."""
     rows = []
     for name, (ds, gold) in datasets.items():
         row = {"config": "rule-baseline", "model": "rule-baseline", "provider": "rules", "knowledge": "none",
@@ -232,11 +211,11 @@ def _mean_sd(xs: list[float]) -> str:
 
 
 def aggregate(rows: list[dict], formats: list[str]) -> dict[str, dict]:
-    """Per configuration: per-format means, a format score, and the combined score.
+    """Per model: the mean per format, a format score, and the combined score.
 
-    Format score: tabular = mean detection F1 over its datasets; JSON = mean of detection F1
-    (Hospital-JSON) and grouping accuracy (openFDA), whichever were measured. Combined = mean of the
-    format scores, tabular and JSON weighted equally (only when every format was run)."""
+    Tables: mean detection F1. JSON: mean of Hospital-JSON detection F1 and openFDA grouping accuracy, where
+    measured. Combined: mean of the two format scores (only when both were run).
+    """
     agg: dict[str, dict] = {}
     for cfg in dict.fromkeys(r["config"] for r in rows):
         cr = [r for r in rows if r["config"] == cfg]
@@ -264,9 +243,10 @@ def aggregate(rows: list[dict], formats: list[str]) -> dict[str, dict]:
 
 
 def select(agg: dict[str, dict], key: str) -> tuple[str | None, list[str], str]:
-    """Apply the decision rule to one format ("tabular", "json") or to the combined score ("combined"):
-    the cheapest configuration whose score is within MARGIN of the best, with valid-JSON rate >= MIN_VALID
-    and median latency <= MAX_LATENCY. Returns (selected config, eligible configs, note)."""
+    """Apply the rule to one format ("tabular", "json") or to the combined score ("combined"): the cheapest
+    model within MARGIN of the best, with valid answers >= MIN_VALID and median time <= MAX_LATENCY.
+    Returns (picked model, eligible models, note).
+    """
     cands = {c: a[key] for c, a in agg.items() if c != "rule-baseline" and a.get(key, {}).get("score") is not None}
     if not cands:
         return None, [], "no scored runs"
@@ -433,7 +413,7 @@ def main() -> None:
     for s in specs:
         by_provider.setdefault(s.provider, []).append(s)
     rows: list[dict] = []
-    # providers run in parallel; models of the same provider one after another (rate limits)
+    # providers run in parallel; one provider's models one after another (rate limits)
     with ThreadPoolExecutor(max_workers=len(by_provider)) as pool:
         for chunk in pool.map(lambda group: [r for s in group for r in job(s)], by_provider.values()):
             rows += chunk

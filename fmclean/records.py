@@ -1,12 +1,7 @@
-"""The common representation every loader produces: records -> fields -> values.
+"""The common form every loader produces: records -> fields -> values.
 
-A cell is one value, found by (record id, path):
-  - table: ("6", "pets_age")
-  - JSON:  ("10003307", "patient.drug[1].medicinalproduct")
-A field is the path without list positions ("patient.drug[].medicinalproduct"), so all values that mean the
-same thing are counted together.
-
-The FM sees cell ids written "<record id>:<path>". A whole record (for duplicates) uses the path "*".
+A cell is (record id, path), e.g. ("10003307", "patient.drug[1].medicinalproduct"). A field is the path
+without list positions. The FM sees cell ids as "<record id>:<path>"; a whole record uses "*".
 """
 from __future__ import annotations
 

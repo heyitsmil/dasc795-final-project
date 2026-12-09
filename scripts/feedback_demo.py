@@ -1,16 +1,8 @@
-"""Feedback demo: one analyst question and one rejection with a reason, and what they change.
+"""Feedback demo: one rejection with a reason, and how the other suggestions change.
 
-    python -m scripts.feedback_demo                # Beers dev, Claude Haiku 5.5 -> eval/results/feedback_demo_beers.md
+    python -m scripts.feedback_demo    # Beers dev -> eval/results/feedback_demo_beers.md
 
-What it does, as the app would in one session:
-  1. detect issues and recommend a fix for each (no feedback);
-  2. the analyst asks "Why?" on one recommendation and rejects it with a reason;
-  3. "Update suggestions": every recommendation is asked again, now with the session's feedback in the prompt;
-  4. both sets of recommendations are applied (every change accepted) and scored against the clean file,
-     for the field the feedback was about and for the whole dataset.
-
-This is a single-session demonstration on dev records, not part of the evaluation: the test run used no analyst,
-and feedback is never carried across sessions or datasets. Answers are cached, so a replay is free.
+A one-session demonstration, not part of the evaluation.
 """
 from __future__ import annotations
 

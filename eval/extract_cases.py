@@ -1,18 +1,8 @@
-"""Pull the presentation's example cases from a selection run: real errors, what the FM found, what it
-recommended, and whether the result matches the correct value.
+"""Example cases for the slides: real errors, what the FM found and suggested, and whether it was right.
 
-  python -m eval.extract_cases --model gpt-6-luna        # after: python -m eval.run_selection
-  -> eval/results/cases_<model>.md and .json
+    python -m eval.extract_cases --model gpt-6-luna    # -> eval/results/cases_<model>.md
 
-Detection and grouping reuse the run's cached answers (same prompts, run index and knowledge setting), so
-they cost nothing; only the recommendation for each case's issue is a new call (a few cents).
-
-Cases (fixed in advance, as on the slides):
-  Case 1  Beers     fields ounces, abv, ibu, city        detection -> recommendation
-  Case 2  Hospital  fields type, emergency_service, owner, score
-  Case 3  openFDA   drug names of three FDA groups       category grouping
-For each detection field the first real error (dev split, record order) that a verified issue covers is
-shown; if the FM missed every error in that field, the first error is shown as missed.
+Reuses a selection run's cached answers; only the fixes are new calls.
 """
 from __future__ import annotations
 

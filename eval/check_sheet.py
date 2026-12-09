@@ -1,19 +1,9 @@
-"""'Check what is flagged' for data without ground truth (pet names): precision only.
+"""Precision for data without ground truth (such as pet names): the analyst judges only the flagged cells.
 
-Instead of labelling every cell, the analyst judges only the cells that some configuration flagged.
-After the runs (eval/run_selection.py writes every flagged cell into runs/<config>/<dataset>/run<k>.json):
+    python -m eval.check_sheet make --dataset petnames     # flagged cells -> a blind sheet to judge
+    python -m eval.check_sheet score --dataset petnames    # precision per model
 
-  python -m eval.check_sheet make --dataset petnames      # union of flagged cells -> sheet to judge
-  python -m eval.check_sheet score --dataset petnames     # precision per configuration
-
-The sheet (data/labels/<dataset>_<split>_check.csv) is blind: it shows the cell, its value and a little
-context, sorted by field and value, never which configuration flagged it or what issue it reported. Fill
-`correct` with yes (a real issue) or no. Re-running `make` after more runs keeps every judgement already
-made and adds the new cells. Which configuration flagged which cell is kept apart in
-eval/results/<dataset>_<split>_flagged_by.csv.
-
-Precision of a configuration = yes / (yes + no) over the cells it flagged (union of its runs), with the
-share of its cells judged so far. Recall can't be measured this way (cells nobody flagged are never seen).
+Fill `correct` with yes or no. Recall can't be measured this way.
 """
 from __future__ import annotations
 
@@ -38,7 +28,7 @@ def sheet_path(name: str, split: str) -> Path:
 
 
 def flagged_by(name: str, split: str, runs_dir: Path = RUNS) -> dict[tuple, dict[str, int]]:
-    """cell -> {config dir: number of runs that flagged it}, for runs on this dataset split."""
+    """cell -> {model folder: number of runs that flagged it}, for runs on this dataset and split."""
     out: dict[tuple, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for f in sorted(Path(runs_dir).glob(f"*/{name}/run*.json")):
         data = json.loads(f.read_text())

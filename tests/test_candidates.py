@@ -1,4 +1,4 @@
-"""Prompt v7: structural candidates, the FM's judgements and Python-built selectors (offline)."""
+"""Stage B: candidates from the statistics, the FM's judgements of them, the selectors built from them, and prompt rules."""
 import json
 
 import pytest
@@ -31,7 +31,7 @@ def kinds(cands):
 
 
 def test_prompts_use_no_example_from_the_benchmarks():
-    """v18: prompt examples must not match benchmark data (Hospital, Beers, Movies)."""
+    """v18: no example in the prompts matches benchmark data (Hospital, Beers, Movies)."""
     import fmclean.fm.prompts as P
     text = "\n".join(v for k, v in vars(P).items() if k.startswith("SYSTEM_") and isinstance(v, str))
     for hint in ['"%"', "lower case", "66,807", '"N/A"', "postal code determines", '"9.9 A."']:
@@ -204,12 +204,12 @@ def test_issue_on_a_field_written_one_way_everywhere_is_dropped(tmp_path):
 
 
 def test_model_proposed_dependencies_are_checked_against_the_data(tmp_path):
-    """v15: the FM proposes 'A determines B' from meaning; Python keeps only what the data supports."""
+    """v15: the FM proposes 'A determines B' from meaning; only what the data supports is kept."""
     from fmclean.detect import detect
     from fmclean.fm.client import ModelSpec, make_client
     from fmclean.recommend import recommend
-    # flight -> time: 4 flights reported by several sources; one source disagrees in each (a real dependency
-    # broken more often than the statistics accept). flight -> gate: no majority anywhere (not supported).
+    # flight -> time: 4 flights, several sources each, one source disagrees each time (a real dependency,
+    # broken more often than the statistics allow). flight -> gate: no majority anywhere (not supported).
     rows = []
     for f, t in [("F1", "7:10"), ("F2", "8:20"), ("F3", "9:30"), ("F4", "10:40")]:
         rows += [(f, t, "s1", f"G{len(rows)}"), (f, t, "s2", f"G{len(rows) + 1}"), (f, "0:00", "s3", f"G{len(rows) + 2}")]
@@ -224,7 +224,7 @@ def test_model_proposed_dependencies_are_checked_against_the_data(tmp_path):
     assert any(c.stage == "B:propose" for c in res.calls)
     [kept] = [i for i in res.verified if i.id.startswith("P")]
     assert kept.selector["other_field"] == "flight" and len(kept.cells) == 4
-    fix = recommend(ds, kept, client)  # majority value per flight, by Python
+    fix = recommend(ds, kept, client)  # the majority value per flight, computed by rules
     assert fix.call is None and set(fix.action.cell_values.values()) == {"7:10", "8:20", "9:30", "10:40"}
     reasons = {i.selector["field"]: i.drop_reason for i in res.dropped if i.id.startswith("P")}
     assert "clear majority" in reasons["gate"] and "do not exist" in reasons["nope"]

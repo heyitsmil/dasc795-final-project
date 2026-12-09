@@ -1,20 +1,8 @@
-"""Statistics about the data, counted in Python before the FM is asked anything.
+"""Statistics about the data, counted before the FM is asked anything; the data is never changed.
 
-This file only counts and lists; it never changes the data. Its findings become the "candidates" that the FM
-judges in Stage B (is this group of values a real problem?).
-
-For each field it finds:
-  - values of the wrong type (a word in a field of numbers), and numbers written with a unit ("12.0 kg")
-  - how values are written (their pattern) and which patterns are rare
-  - rare values spelled almost like a common one (likely typos)
-  - values that probably mean "missing" ("none", -1, 999)
-  - repeats in a field that should be unique (an id)
-Across fields it finds:
-  - "A determines B" rules that almost hold (every ISBN has one title), and the values that break them
-  - duplicate records
-
-Based on Cocoon (Zhang, Huang & Wu, 2024), which does this for a table in SQL. Differences: it works on
-tables and nested JSON alike, and every finding lists the cells it comes from, so it can be checked.
+Per field: wrong types, units, rare patterns, likely typos, placeholders for missing, repeated ids.
+Across fields: "A determines B" rules that almost hold, and duplicate records. These become the
+candidates the FM judges in Stage B. Based on Cocoon (Zhang, Huang & Wu, 2024).
 """
 from __future__ import annotations
 
@@ -385,14 +373,8 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
                  n_violations: int = 10, n_results: int = 20, loose_rate: float = 0.25) -> list[dict]:
     """Rules "A determines B" that almost hold (every ISBN has one title), with the values that break them.
 
-    Records with the same value of A form a group; the rule holds if each group has one value of B.
-    Fields are only paired within the same record (or the same JSON list item).
-
-    A rule is kept if at most 15% of its values break it (max_violation_rate). If B has many different values,
-    up to 25% is allowed (loose_rate, less the more B is dominated by one value), because several sources
-    disagreeing can break a real rule often. If B is nearly always the same value (yes/no), anything seems to
-    "determine" it, so no extra room is given. Rules are listed fewest breaks first. The FM then judges which
-    rules are real."""
+    A rule is kept if at most 15% of its values break it (up to 25% when B has many different values).
+    """
     fields = list(ds.fields)
     units = {f: _units(ds, f) for f in fields}
     results = []

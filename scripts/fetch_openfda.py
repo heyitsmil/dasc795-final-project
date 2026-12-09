@@ -1,8 +1,7 @@
-"""Download a fixed snapshot of openFDA drug adverse event reports.
+"""Download a fixed snapshot of openFDA drug adverse-event reports.
 
-The API's contents change over time, so the snapshot saved by this script
-(data/raw/openfda_events.json) is the dataset of record. Re-running it may
-return different reports; the query and download date are stored with the data.
+The API's contents change over time, so the saved snapshot (data/raw/openfda_events.json) is the dataset
+we use. Running this again may return other reports; the query and download date are saved with the data.
 """
 import argparse
 import datetime as dt
@@ -25,7 +24,7 @@ def fetch(n: int, page: int = 100) -> list[dict]:
         )
         with urllib.request.urlopen(f"{API}?{query}", timeout=60) as resp:
             results.extend(json.load(resp)["results"])
-        time.sleep(1)  # stay well under the anonymous rate limit
+        time.sleep(1)  # stay well under the rate limit for users without a key
     return results
 
 

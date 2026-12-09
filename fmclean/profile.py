@@ -1,9 +1,6 @@
-"""Profiling: the facts the FM reads. Python does all the counting, so the FM never has to.
+"""Profiling: the counts the FM reads (patterns, common and rare values, placeholders, numbers, types).
 
-profile_field() collects the evidence for one field: value patterns with counts, the most common and rare
-values, values that look like placeholders, a numeric summary, values that differ only in spaces or capitals,
-and for JSON the mix of value types and how often the key is present. Every example has its cell id, so the
-FM can cite it.
+Every example carries its cell id, so the FM can cite it.
 """
 from __future__ import annotations
 

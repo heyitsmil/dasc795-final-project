@@ -1,4 +1,4 @@
-"""Analyst feedback reaches every stage (prompt v14) and the decision log becomes usefulness numbers."""
+"""Analyst feedback reaches every stage, and the decision log turns into usefulness numbers."""
 import json
 
 from eval.decisions import read, summarize

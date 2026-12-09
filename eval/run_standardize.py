@@ -1,24 +1,9 @@
-"""Evaluate category standardization (grouping values that mean the same thing).
+"""Evaluate category grouping (values that mean the same thing put in one category).
 
-Injected data (exact ground truth) and openFDA (silver standard: FDA's harmonised generic names group the
-raw drug names; see eval/grouping.py): for every cell of a category field we know the clean value it should
-belong to. A method's grouping is scored as a clustering against those clean values:
-  purity        share of cells whose category's majority clean value is their own clean value
-                (low = different things merged)
-  completeness  share of cells that sit in the category holding most of their clean value
-                (low = one thing split into several categories)
-  cluster F1    harmonic mean of the two
-  unknown rate  share of unrecoverable cells (placeholders, invalid values) sent to the unknown label
-  recovery      the headline: of the cells that were altered (typo, case, synonym, format...), the share
-                placed in the same category as the correct value's unaltered cells; also per error type
-Cells whose clean value can't be known (missing, placeholder, invalid) only count for the unknown rate.
+    python -m eval.run_standardize --models claude-haiku-5-5 fake --knowledge both
 
-Real data (no ground truth): writes a review sheet per field (eval/results/standardize_review/) with a
-blank `correct` column; mark y/n for a sample and report precision.
-
-  python -m eval.run_standardize --models claude-haiku-5-5 fake --knowledge both
-The "fake" model is the string-similarity baseline: it merges case/spacing variants and one-edit typos
-only, with no knowledge of meaning.
+Main score: recovery, the share of changed cells placed with the cells of their clean value (eval/grouping.py).
+The "fake" model is the string-similarity baseline.
 """
 from __future__ import annotations
 

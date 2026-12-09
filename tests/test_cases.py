@@ -1,4 +1,4 @@
-"""Case extraction for the slides (offline, demo model)."""
+"""Example cases for the slides (demo model)."""
 from eval.extract_cases import detection_cases, grouping_cases, to_markdown
 from fmclean.fm.client import ModelSpec
 

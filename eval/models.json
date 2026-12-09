@@ -1,5 +1,6 @@
 {
   "_note": "Candidate FMs. Model ids are from each provider's model list for this account (python -m eval.check_models --list). Prices are USD per 1M tokens; reasoning/thinking tokens are billed as output. Entries whose model is TODO are skipped. Re-check prices on the official pages on the day you run and record the date.",
+  "_prices_checked": "2026-12-09 on the official pricing pages (docs/references.md, ref 23)",
   "_plan_note": "Each model's 'plan': runs per dataset, knowledge = docs | none | both (both = with and without the documentation, the ablation), formats = which data formats it is run on (omit = all). Plan (2026-10-22): two models per provider, fast + strong. Fast models 3 runs (Gemini Flash 2) with and without knowledge where budget allows; strong models 1 run with knowledge. Entries with \"skip\": true are kept for reference but not run unless named explicitly. --runs / --knowledge on the command line override every plan.",
   "pricing_checked": "2026-12-01, official pages: platform.claude.com/docs/en/about-claude/pricing, developers.openai.com/api/docs/pricing, aistudio.google.com/docs/pricing (Gemini 3.1 Pro from a summary of that page, not verbatim). gpt-4o-2024-08-06 is not listed separately: the gpt-4o price is used. Gemini 3.8 Flash: $0.75/$3.75 until 2026-12-31, $1.50/$7.50 from 2027-01-01.",
   "models": [

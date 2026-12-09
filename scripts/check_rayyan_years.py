@@ -1,9 +1,6 @@
-"""Rayyan: do real publication years agree with the dirty or the clean creation dates?
+"""Rayyan: do the real publication years (from Crossref) agree with the dirty or the clean dates?
 
-Looks up each dev/rest record's title in Crossref (title search, no key) and keeps a hit only if its title matches
-closely. Test records are never read. Writes eval/results/rayyan_years.csv and prints a summary.
-
-  ~/.venvs/cs795/bin/python -m scripts.check_rayyan_years [--limit N]
+    python -m scripts.check_rayyan_years [--limit N]    # -> eval/results/rayyan_years.csv
 """
 from __future__ import annotations
 
@@ -85,7 +82,7 @@ def main() -> None:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    # Only dated records; changed dates whose year is the same either way (month == year) prove nothing.
+    # Only records with a date; a changed date with the same year either way (month == year) proves nothing.
     dated = [r for r in rows if r["dirty_year"]]
     for label, sel in [("changed dates, years differ", [r for r in dated if r["changed"] and r["dirty_year"] != r["clean_year"]]),
                        ("unchanged dates (control)", [r for r in dated if not r["changed"]])]:

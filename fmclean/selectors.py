@@ -1,22 +1,8 @@
 """Selectors: how the FM says which cells an issue affects, without listing them.
 
-The FM sees only a sample of the values; its selector is run here on all of them. That gives the exact
-cells affected, which can be counted, fixed and scored.
-
-A selector is a flat dict (so it fits a strict JSON schema):
-  kind          one of KINDS
-  field         the field it applies to
-  pattern       regex (Python `re.search`; write ^...$ anchors yourself)   [regex_match, regex_not_match]
-  values        list of exact values                                      [value_in, null_like (extra placeholders)]
-                JSON types to flag: string|number|boolean|null|array      [json_type]
-  min, max      numeric bounds (null = unbounded)                         [range_outside]
-  other_field   second field                                              [compare_fields]
-  op            <, <=, >, >=, ==, !=   "flag `field` where field OP other_field"   [compare_fields]
-  key_fields    fields that together identify a duplicate                 [duplicate_records]
-                value patterns, as written by structure.pattern ("(9) 9-9")  [pattern_in, in `values`]
-  other_field   for dependency_violation: the field that determines `field`; flags the values of `field`
-                that differ from the majority among records with the same value of other_field
-  include_empty whether "" counts as missing                              [null_like]
+The FM sees only a sample; its selector is run here on the full data, which gives the exact cells.
+A selector is a flat dict: `kind` (one of KINDS), `field`, and the options that kind needs (`pattern`,
+`values`, `min`/`max`, `other_field`, `op`, `key_fields`, `include_empty`); see KINDS below.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""The feedback demo passes the session's feedback to every recommendation after the rejection (offline)."""
+"""The feedback demo gives the session's feedback to every suggestion made after the rejection."""
 from eval.datasets import load_knowledge, load_split
 from eval.run_cleaning import clean_cells
 from fmclean.fm.client import ModelSpec, make_client

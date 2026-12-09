@@ -1,13 +1,13 @@
-"""Category standardization: group free-text values that mean the same thing into meaningful categories.
+"""Grouping: put free-text values that mean the same thing into one category.
 
-This is the step that needs the FM's prior knowledge (abbreviations, synonyms, brand vs. generic names).
+This step needs what the FM knows about the world (abbreviations, synonyms, brand vs. generic names).
 
-  candidate_fields()  Python: text fields whose values repeat (categorical-looking), with variant counts
-  propose()           FM:     a category list (+ optional attributes) for one field  -> analyst edits it
-  map_all()           FM:     every distinct value -> one category, in batches; Python verifies
-  apply_plan()        Python: writes a new "<field>_standardized" column (default) or replaces values
+  candidate_fields()  Python: text fields whose values repeat (look like categories)
+  propose()           FM:     a list of categories (and optional attributes) for one field; the analyst edits it
+  map_all()           FM:     each distinct value -> one category, in batches; Python checks the answers
+  apply_plan()        Python: adds a new "<field>_standardized" column (default) or replaces the values
 
-Case/spacing/punctuation variants are merged before the FM sees the values (they share one mapping).
+Values that differ only in capitals, spaces or punctuation are merged before the FM sees them.
 """
 from __future__ import annotations
 
@@ -26,14 +26,14 @@ SUFFIX = "_standardized"
 
 
 def norm_key(v: str) -> str:
-    """Key under which trivially different spellings are merged."""
+    """The value with capitals, spaces and punctuation ignored, so trivial variants are merged."""
     s = as_text(v).casefold().strip()
     s = re.sub(r"[^\w\s/&+-]", "", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
 def pregroup(ds: Dataset, f: str) -> dict[str, Counter]:
-    """norm_key -> Counter of raw variants (non-empty values only)."""
+    """Merged value -> how often each original spelling occurs (non-empty values only)."""
     groups: dict[str, Counter] = defaultdict(Counter)
     for _, v in ds.values(f):
         t = as_text(v)
@@ -43,8 +43,8 @@ def pregroup(ds: Dataset, f: str) -> dict[str, Counter]:
 
 
 def candidate_fields(ds: Dataset, min_distinct: int = 5, max_avg_len: int = 60) -> list[dict]:
-    """Text fields that look categorical: values repeat, are short, and are mostly not numbers.
-    The FM still decides (propose() may answer applicable=false)."""
+    """Text fields that look like categories: values repeat, are short, and are mostly not numbers.
+    The FM still decides (propose() may answer that grouping does not apply)."""
     out = []
     for f in ds.fields:
         if f.endswith(SUFFIX):
@@ -190,8 +190,8 @@ def derived_path(path: str, name: str = "") -> str:
 
 
 def apply_plan(ds: Dataset, plan: Plan, mode: str = "new_column") -> tuple[Dataset, list[dict]]:
-    """mode "new_column": add <field>_standardized (+ one column per attribute); originals kept.
-    mode "replace": overwrite the original values with their category. Returns (new dataset, change log)."""
+    """Apply the grouping. mode "new_column": add <field>_standardized (and one column per attribute) and keep
+    the original values. mode "replace": replace each value with its category. Returns (new data, change log)."""
     cells = dict(ds.cells)
     labels = dict(ds.labels)
     log = []

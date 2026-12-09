@@ -9,3 +9,10 @@ eval/results/runs/
 .DS_Store
 .claude/
 eval/results/cleaning_runs/
+
+# private, never in the public repo
+class_material/
+midterm_deck/
+colab/fm_cache.zip
+paper/
+slide_screenshots/

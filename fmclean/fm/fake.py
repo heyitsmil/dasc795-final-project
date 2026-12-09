@@ -1,11 +1,13 @@
-"""A deterministic stand-in for a real FM, so the whole pipeline can be tested offline for free.
+"""The demo model: a stand-in for a real FM that gives fixed answers, so everything runs offline and for free.
 
-It answers Stage A with a minimal profile, Stage B by accepting the statistical candidates of the usual kinds
-(not rare patterns, and not the most common way of writing a unit) plus the rule baseline's findings that no
-accepted candidate covers (and, with params {"hallucinate": true}, one issue citing an id that does not exist),
-the dependency call by accepting every candidate, and Stage C with a safe recommendation. Format standardisers:
-the first standardiser that reads most example values of a field. JSON repair: a few regex fixes (quotes,
-literals, trailing and missing commas, unclosed brackets), so the offline demo can repair simple files.
+How it answers:
+  - Stage A: a minimal description of each field.
+  - Stage B: accepts the usual kinds of candidates (not rare patterns, and not the most common unit), plus
+    what the rule-based baseline finds that no candidate covers. With params {"hallucinate": true} it adds one
+    issue citing a cell that does not exist (to test the check).
+  - Dependencies: accepts every candidate. Stage C: a safe fix.
+  - Format standardisers: the first one that can read most of a field's values.
+  - JSON repair: a few simple fixes (quotes, True/None, missing or extra commas, unclosed brackets).
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ class FakeClient(FMClient):
     dataset = None  # set by the caller: the Dataset being analysed
 
     def _closest(self, user: str, value: str) -> str:
-        """The most frequent value of the field that differs from `value` by case/spacing or one edit."""
+        """The most common value of the field that differs from `value` only in capitals or spaces, or by one letter."""
         from collections import Counter
 
         from fmclean.baseline import _edit1

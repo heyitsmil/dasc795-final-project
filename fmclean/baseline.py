@@ -1,8 +1,8 @@
 """Rule-based detector: the "no FM" baseline.
 
-Only generic rules that need no knowledge of what a field means, so the comparison shows what the
-FM's semantic understanding adds. Output uses the same Issue/selector format as the FM, so it goes
-through the same verification and scoring.
+It uses only simple rules that need no understanding of what a field means, so comparing it with the FM
+shows what that understanding adds. Its issues have the same form as the FM's, so they are checked and
+scored the same way.
 """
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ from fmclean.detect import DetectionResult, Issue, verify
 from fmclean.profile import NULL_LIKE, as_text, json_type, shape, to_number
 from fmclean.records import Dataset, cell_id
 
-MINORITY_SHARE = 0.05  # a shape used by <5% of values when one shape covers >=80%
+MINORITY_SHARE = 0.05  # a pattern is rare if under 5% of values use it while one pattern covers 80% or more
 DOMINANT_SHARE = 0.80
-MAX_CATEGORIES = 30  # fields with at most this many distinct values are treated as categorical
+MAX_CATEGORIES = 30  # a field with this many distinct values or fewer is treated as a list of categories
 
 
 def _edit1(a: str, b: str) -> bool:
-    """True if a and b differ by one insertion, deletion, substitution or adjacent swap."""
+    """True if a and b differ by one letter: added, removed, replaced, or two neighbours swapped."""
     if a == b or abs(len(a) - len(b)) > 1:
         return False
     if len(a) == len(b):

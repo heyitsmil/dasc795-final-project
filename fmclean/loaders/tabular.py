@@ -36,8 +36,8 @@ def frame_to_dataset(df: pd.DataFrame, name: str, kind: str = "tabular", id_colu
 
 
 def _delimiter(path: Path) -> str:
-    """The delimiter, guessed among real delimiters only (pandas' own guess can pick a letter of a
-    single-column header, e.g. "w" in "when")."""
+    """The column separator, chosen from , ; tab and | only (pandas' own guess can pick a letter, e.g. the
+    "w" of a single column called "when")."""
     sample = path.read_text(encoding="utf-8", errors="replace")[:20000]
     try:
         return csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter

@@ -31,9 +31,9 @@ def _issue_view(issue: Issue) -> dict:
 
 
 def majority_fix(ds: Dataset, issue: Issue) -> Recommendation:
-    """A dependency violation's fix needs no FM (after Baran's and Cocoon's dependency repair): each value, or
-    empty value, becomes the one that the other records sharing its determining value agree on. Set per cell,
-    since the same wrong value can need different fixes in different groups."""
+    """The fix for a dependency issue, made without the FM (as Baran and Cocoon do): each wrong or empty value
+    becomes the value the other records with the same A agree on. It is set cell by cell, because the same
+    wrong value can need different fixes in different groups."""
     other = issue.selector.get("other_field") or ""
     authority = issue.selector.get("authority")
     targets = dependency_majorities(ds, other, issue.field, authority=authority)
@@ -53,9 +53,9 @@ def majority_fix(ds: Dataset, issue: Issue) -> Recommendation:
 
 
 def emptied_values(prev: list[dict], action: Action) -> list[str]:
-    """Values the action would make empty although they are not placeholders for missing. Only set_null and an
-    explicit mapping to empty are meant to empty a value; anything else doing so is a broken suggestion (e.g. a
-    regex that matches the whole value), which would silently delete data."""
+    """Real values (not placeholders) that the fix would make empty. Only set_null, or a mapping to empty, is
+    meant to empty a value; any other fix that does so is broken (e.g. a regex that matches the whole value)
+    and would quietly delete data."""
     if action.op == "set_null":
         return []
     meant = {m.get("from") for m in action.mapping if m.get("to") in (None, "")} if action.op == "map_values" else set()
@@ -71,7 +71,7 @@ def emptied_values(prev: list[dict], action: Action) -> list[str]:
 def recommend(ds: Dataset, issue: Issue, client: FMClient, semantic_field: dict | None = None,
               run: int = 0, max_values: int = 60, knowledge: str | None = None,
               feedback: str | None = None, examples=None, k_examples: int = 8) -> Recommendation:
-    """examples: optional few-shot demonstrations (fmclean.examples.Examples) for the issue's field."""
+    """Stage C: ask the FM for one fix for a verified issue. examples: optional few-shot examples for its field."""
     if issue.selector.get("kind") == "dependency_violation":
         return majority_fix(ds, issue)
     counts = Counter(as_text(ds.cells.get(k)) if k[1] != RECORD_PATH else f"record {k[0]}" for k in issue.cells)
@@ -90,7 +90,7 @@ def recommend(ds: Dataset, issue: Issue, client: FMClient, semantic_field: dict 
         return Recommendation(issue.id, None, res.data.get("explanation", ""), res.data.get("risk", ""), [], res,
                               error=f"recommended action failed: {e}")
     lost = emptied_values(prev, action)
-    if lost:  # Python's guard: never offer a fix that deletes real values by accident
+    if lost:  # safety check: never offer a fix that deletes real values by accident
         return Recommendation(issue.id, None, res.data.get("explanation", ""), res.data.get("risk", ""), [], res,
                               error=f"the suggested {action.op} would empty {len(lost)} value(s) that are not "
                                     f"placeholders for missing (e.g. {lost[0]!r}), so it is not offered")

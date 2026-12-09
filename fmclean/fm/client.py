@@ -1,12 +1,12 @@
 """One interface for every foundation model; one small adapter per provider.
 
-Every call: same system prompt, same user prompt, same JSON schema. The adapter returns
-an FMResult with the parsed JSON, whether it matched the schema, token counts and latency.
+Every model gets the same instructions, data and JSON schema. The answer comes back as an FMResult: the
+parsed JSON, whether it fits the schema, token counts and time taken.
 
-Calls are cached on disk (key = provider, model, params, prompts, schema, run index), so
-re-running an evaluation is free and reproducible, and every call is appended to a JSONL log.
+Answers are saved on disk (key: provider, model, settings, prompts, schema and run number), so running an
+evaluation again is free and gives the same result. Every call is also added to a log file.
 
-API keys come from environment variables (or a .env file); they are never logged.
+API keys come from environment variables (or the .env file) and are never logged.
 """
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ class ModelSpec:
     name: str  # label used in results tables
     provider: str  # anthropic | openai | gemini | ollama | fake
     model: str  # provider's exact model id
-    params: dict = field(default_factory=dict)  # provider-specific settings, e.g. {"effort": "medium"}
+    params: dict = field(default_factory=dict)  # the provider's own settings, e.g. {"effort": "medium"}
     price_in: float | None = None  # USD per 1M input tokens (from the provider's pricing page)
-    price_out: float | None = None  # USD per 1M output tokens (thinking/reasoning tokens bill as output)
+    price_out: float | None = None  # USD per 1M output tokens (thinking tokens count as output)
 
     @classmethod
     def from_dict(cls, d: dict) -> "ModelSpec":
@@ -74,15 +74,15 @@ def _parse_json(text: str) -> Any:
 
 
 class FMClient:
-    """Base class: caching, logging, schema validation. Adapters implement _call()."""
+    """What every provider shares: saving answers, logging, checking the schema. Each adapter adds _call()."""
 
     def __init__(self, spec: ModelSpec, cache_dir: str | Path | None = None, log_path: str | Path = "logs/fm_calls.jsonl",
                  use_cache: bool = True, cache_only: bool | None = None):
-        """cache_only: answer only from the cache; a call that is not cached returns an error and is never sent
-        (no cost). Default: the FMCLEAN_CACHE_ONLY environment variable (e.g. for re-running saved results)."""
+        """cache_only: answer only from saved answers; anything not saved returns an error and is never sent,
+        so it costs nothing. Default: the FMCLEAN_CACHE_ONLY environment variable (to re-run saved results)."""
         self.spec = spec
         self.cache_only = bool(os.environ.get("FMCLEAN_CACHE_ONLY")) if cache_only is None else cache_only
-        # Default cache outside the project: a synced folder (e.g. iCloud Documents) can offload or slow it.
+        # Saved outside the project by default: a synced folder (e.g. iCloud Documents) can make it slow.
         self.cache_dir = Path(cache_dir or os.environ.get("FMCLEAN_CACHE_DIR") or Path.home() / ".cache" / "cs795" / "fm")
         self.log_path = Path(log_path)
         self.use_cache = use_cache
@@ -151,10 +151,10 @@ class FMClient:
 
 # ---------------------------------------------------------------------------- adapters
 class AnthropicClient(FMClient):
-    """params: effort ("low"|"medium"|"high"|...), max_tokens.
-    Current Claude models take no temperature; reasoning depth is set with effort.
-    Server-side refusal fallbacks are deliberately NOT enabled: they would silently answer with a
-    different model and confound the model comparison. A refusal is recorded as a failed call."""
+    """Claude. params: effort ("low", "medium", "high", ...), max_tokens.
+    Current Claude models take no temperature; how much they think is set with effort.
+    Automatic fallback to another model on a refusal is turned off on purpose: it would quietly answer with a
+    different model and spoil the comparison. A refusal counts as a failed call."""
 
     def __init__(self, spec: ModelSpec, **kw):
         super().__init__(spec, **kw)
@@ -176,7 +176,7 @@ class AnthropicClient(FMClient):
 
 
 class OpenAIClient(FMClient):
-    """params: reasoning_effort (reasoning models only), max_tokens."""
+    """OpenAI. params: reasoning_effort (reasoning models only), max_tokens."""
 
     def __init__(self, spec: ModelSpec, **kw):
         super().__init__(spec, **kw)
@@ -199,7 +199,7 @@ class OpenAIClient(FMClient):
 
 
 class GeminiClient(FMClient):
-    """params: thinking_budget (optional), max_tokens. Reads GEMINI_API_KEY (or GOOGLE_API_KEY)."""
+    """Gemini. params: thinking_budget (optional), max_tokens. Reads GEMINI_API_KEY (or GOOGLE_API_KEY)."""
 
     def __init__(self, spec: ModelSpec, **kw):
         super().__init__(spec, **kw)
@@ -261,13 +261,13 @@ def has_credentials(provider: str) -> bool:
 def make_client(spec: ModelSpec, **kw) -> FMClient:
     if spec.provider == "fake":
         from fmclean.fm.fake import FakeClient
-        # demo answers depend on the data, not the prompt; it is free, so cache-only mode never blocks it
+        # the demo model's answers depend on the data, not the prompt, and are free: never saved or blocked
         return FakeClient(spec, **{"use_cache": False, "cache_only": False, **kw})
     return ADAPTERS[spec.provider](spec, **kw)
 
 
 def list_models(provider: str, host: str = "http://localhost:11434") -> list[str]:
-    """Model ids this account (or local Ollama) can use, straight from the provider's API."""
+    """The model ids this account (or local Ollama) can use, as the provider lists them."""
     if provider == "anthropic":
         import anthropic
         return sorted(m.id for m in anthropic.Anthropic().models.list())

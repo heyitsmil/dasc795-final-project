@@ -30,8 +30,16 @@ def kinds(cands):
     return {c.kind: c for c in cands}
 
 
+def test_prompts_use_no_example_from_the_benchmarks():
+    """v18: prompt examples must not match benchmark data (Hospital, Beers, Movies)."""
+    import fmclean.fm.prompts as P
+    text = "\n".join(v for k, v in vars(P).items() if k.startswith("SYSTEM_") and isinstance(v, str))
+    for hint in ['"%"', "lower case", "66,807", '"N/A"', "postal code determines", '"9.9 A."']:
+        assert hint not in text, hint
+
+
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v17"
+    assert PROMPT_VERSION == "v18"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 

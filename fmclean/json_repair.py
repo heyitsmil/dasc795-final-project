@@ -1,16 +1,16 @@
 """One-shot repair of broken JSON structure (after Mondal, Audiffren, Dolamic, Bovet & Cudré-Mauroux 2024,
 "Cleaning semi-structured errors in open data using large language models").
 
-Mondal et al. give an LLM one example of a broken record and its repair, then the broken text. Here:
+As in Mondal et al., the FM gets one example of a broken record and its repair, then the broken text:
 
-  diagnose()  Python: where the parser fails (each broken line of JSON Lines; the first error of a JSON file)
-  repair()    FM:     the broken part (a JSON Lines record, the whole file if small, else a window of lines
-                      around the error) -> repaired text, with the one-shot example in the prompt
-              Python: splices the repair in, re-parses, repeats for the next error (bounded rounds)
-  verify      Python: the content is unchanged: the words and numbers of the file (everything except quotes,
-                      brackets, commas, colons and whitespace) must be the same before and after, apart from
-                      literals rewritten to JSON (True -> true, None -> null); any other difference is listed
-                      for the analyst, who accepts or rejects the repaired file as a whole (a diff is shown).
+  diagnose()  Python: where the file fails to read (each broken line of JSON Lines; the first error in JSON)
+  repair()    FM:     the broken part (one JSON Lines record, the whole file if small, otherwise the lines
+                      around the error) -> the repaired text
+              Python: puts the repair in place, reads the file again, and moves to the next error (a limited
+                      number of rounds)
+  verify      Python: checks that only the structure changed: the words and numbers must be the same before
+                      and after (except True -> true, None -> null). Any other difference is listed, and the
+                      analyst accepts or rejects the repaired file as a whole, with the differences shown.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ from fmclean.fm import prompts
 from fmclean.fm.client import FMClient, FMResult
 from fmclean.fm.schemas import JSON_REPAIR
 
-WHOLE_FILE_CHARS = 12_000  # files up to this size are sent whole; larger ones a window around each error
+WHOLE_FILE_CHARS = 12_000  # files up to this size are sent whole; larger ones only the lines around each error
 WINDOW_LINES = 15  # lines before and after the error line
 LITERALS = {"True": "true", "False": "false", "None": "null", "undefined": "null", "NaN": "null"}
 
@@ -57,13 +57,9 @@ class RepairResult:
                                             "broken", "repaired", n=context))
 
 
-def is_jsonl(text: str, name: str = "") -> bool:
-    return name.lower().endswith(".jsonl")
-
-
 def diagnose(text: str, jsonl: bool = False) -> list[Problem]:
-    """Every broken line of JSON Lines; the first parse error of a JSON document (later ones only show once it
-    is fixed). Empty list = it parses."""
+    """Where the file is broken: every broken line of JSON Lines, or the first error in a JSON file (later
+    errors only show once it is fixed). An empty list means the file reads fine."""
     if jsonl:
         out = []
         for n, line in enumerate(text.splitlines(), start=1):
@@ -84,7 +80,7 @@ _TOKEN = re.compile(r"""[^\s"'{}\[\],:]+""")
 
 
 def content_tokens(text: str) -> Counter:
-    """Words and numbers, ignoring JSON punctuation and quoting; literals normalised to JSON."""
+    """The words and numbers in the text, without JSON punctuation or quotes (True -> true, None -> null)."""
     unescaped = text.replace("\\n", " ").replace("\\t", " ").replace('\\"', " ").replace("\\\\", "\\")
     return Counter(LITERALS.get(t, t) for t in _TOKEN.findall(unescaped)
                    if not t.startswith("//") and not t.startswith("/*") and t != "*/")

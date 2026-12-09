@@ -1,14 +1,16 @@
-"""Stages A and B plus verification: dataset in, verified issues out.
+"""Finding issues (Stages A and B) and checking them: data in, verified issues out.
 
-  profile + structural statistics (Python) -> A: semantic profile (FM)
-  -> B: per field, the FM judges the candidates the statistics found and may add issues they missed
-  -> B-deps: the FM judges dependencies between fields and duplicate records (if the statistics found any)
-  -> B-propose: the FM proposes dependencies from what the fields mean; Python checks each against the data
-  -> B-authority: if there are dependency issues, the FM names sources authoritative for some entities;
-     Python checks it against the other sources and the dependency fixes then trust those sources
-  -> B-cross: relationships/duplicates (FM, only if A found relationships)
-  -> verify (Python): selector runs on the full data, evidence ids must exist and match.
-Accepted candidates get their selector from Python (fmclean/candidates.py), not from the FM.
+In order:
+  1. Python counts: profile and statistics (profile.py, structure.py).
+  2. A: the FM says what each field means.
+  3. B: for each field, the FM judges the candidates the statistics found, and may add issues they missed.
+  4. B-deps: the FM judges dependencies and duplicate records, if the statistics found any.
+  5. B-propose: the FM suggests dependencies from what the fields mean; Python checks each one in the data.
+  6. B-authority: if there are dependency issues, the FM says which sources to trust for which entities;
+     Python checks this against the other sources (authority.py).
+  7. B-cross: relationships between fields and duplicates, only if A found relationships.
+  8. Verify (Python): each issue's selector is run on the full data, and the cited cells must exist and match.
+For an accepted candidate, Python builds the selector (candidates.py), not the FM.
 """
 from __future__ import annotations
 
@@ -25,7 +27,7 @@ from fmclean.records import CellKey, Dataset, cell_id, parse_cell_id
 from fmclean.selectors import SelectorError, describe, run_selector
 from fmclean.structure import _majority, dependency_groups, dependency_violations, scope_of, structural_profile
 
-BROAD_SHARE = 0.5  # selectors matching more than this share of a field are flagged for the analyst
+BROAD_SHARE = 0.5  # an issue covering more than half of a field gets a warning for the analyst
 
 
 @dataclass
@@ -70,7 +72,7 @@ class DetectionResult:
         return [i for i in self.issues if i.status == "dropped"]
 
     def flagged_cells(self) -> dict[CellKey, set[str]]:
-        """cell -> issue types predicted for it (union over verified issues)."""
+        """For each cell, the issue types the verified issues give it."""
         out: dict[CellKey, set[str]] = {}
         for i in self.verified:
             for c in i.cells:
@@ -93,12 +95,13 @@ class DetectionResult:
         }
 
 
-FIELD_WIDE_KINDS = {"dependency_violation", "duplicate_records", "missing_key"}  # not about how a field is written
+FIELD_WIDE_KINDS = {"dependency_violation", "duplicate_records", "missing_key"}  # these are not about how a field's values are written
 
 
 def _whole_field_convention(ds: Dataset, issue: Issue, matched: set) -> bool:
-    """An issue that selects every non-empty value of its field, all written the same way (300 x 'empty'), is
-    the field's convention, not an issue: the prompt says so, and Python enforces it (prompt v12)."""
+    """True if an issue selects every non-empty value of its field and they are all written the same way
+    (e.g. every value 'kg'). That is the field's convention, not a problem: the prompt says so, and Python
+    makes sure."""
     if issue.selector.get("kind") in FIELD_WIDE_KINDS or not issue.field:
         return False
     values = [(k, as_text(v).strip()) for k, v in ds.values(issue.field)]
@@ -163,7 +166,7 @@ def _issues_from(res: FMResult, source: str, prefix: str, default_field: str | N
 
 
 def _judged(res: FMResult, candidates: list[Candidate]) -> list[Issue]:
-    """Accepted candidates as issues, with the selector and evidence Python built for them."""
+    """The candidates the FM accepted, turned into issues (Python builds their selector and evidence)."""
     if not isinstance(res.data, dict):
         return []
     by_id = {c.id: c for c in candidates}
@@ -185,8 +188,8 @@ def _sample_records(ds: Dataset, n: int = 15) -> list[dict]:
     return out
 
 
-MIN_GROUPS = 3  # a proposed dependency is checked only where at least this many entities have 2+ values
-MIN_CLEAR_SHARE = 0.5  # ... and at least this share of them have a clear majority value (else the data contradicts it)
+MIN_GROUPS = 3  # a suggested dependency needs at least 3 entities that appear in 2 or more records
+MIN_CLEAR_SHARE = 0.5  # ... and at least half of them must have one clear majority value (otherwise the data contradicts it)
 
 
 def _field_counts(ds: Dataset, semantic: dict | None) -> list[dict]:
@@ -201,9 +204,11 @@ def _field_counts(ds: Dataset, semantic: dict | None) -> list[dict]:
 
 
 def proposed_dependencies(ds: Dataset, res: FMResult, covered: set) -> tuple[list[Issue], list[Issue]]:
-    """The FM's proposals -> (issues to verify, proposals the data does not support, as dropped issues).
-    Python decides: both fields exist in the same record or array, enough entities have several values, most of
-    them agree on one value, and some values break it. covered: (determinant, dependent) pairs already accepted."""
+    """Check the dependencies the FM suggested. Returns (issues to verify, suggestions the data does not
+    support, as dropped issues). Python keeps a suggestion only if both fields are in the same record (or JSON
+    list), enough entities appear in several records, at least half of these have a clear majority value, and
+    some values break it.
+    covered: (A, B) pairs that are already accepted."""
     from fmclean.candidates import _selector
     keep, rejected = [], []
     props = res.data.get("dependencies") or [] if isinstance(res.data, dict) else []
@@ -253,12 +258,12 @@ def detect(ds: Dataset, client: FMClient, run: int = 0, use_semantic: bool = Tru
            fields: list[str] | None = None, progress=None, knowledge: str | None = None,
            feedback: str | None = None, examples=None, k_examples: int = 8,
            propose_dependencies: bool = True, source_authority: bool = True) -> DetectionResult:
-    """knowledge: optional documentation of the data (data dictionary, survey questions, code tables),
-    given to every FM stage. Must contain source documentation only, never ground-truth labels.
-    feedback: the analyst's earlier decisions/comments in this session (Feedback.summarize()).
-    examples: optional few-shot demonstrations (fmclean.examples.Examples), up to k_examples per field in
-    Stage B; they must come from other records than the ones judged (the analyst's decisions, or labelled
-    records outside the evaluation sample)."""
+    """Find and verify the issues in a dataset.
+    knowledge: optional documentation of the data (data dictionary, survey questions, code tables), given to
+        every FM stage. Only the source's own documentation, never the answers.
+    feedback: the analyst's earlier decisions and comments in this session (Feedback.summarize()).
+    examples: optional few-shot examples (examples.Examples), up to k_examples per field in Stage B. They
+        must come from other records than the ones being judged."""
     calls: list[FMResult] = []
     semantic: dict[str, Any] | None = None
     relationships: list[dict] = []

@@ -1,11 +1,10 @@
-"""Session feedback: what the analyst decided, changed, asked and said, fed into the next suggestions.
+"""Session feedback: what the analyst accepted, rejected, changed, asked or said, passed on to later suggestions.
 
-Every accept / reject (with optional reason) / modification / question / comment becomes an entry.
-summarize() turns the entries into a short text block that is added to later FM prompts, so a
-correction such as "keep mixed breeds as their own category" shapes the suggestions that follow.
+Each of these becomes an entry. summarize() turns the entries into a short text that is added to later FM
+prompts, so a correction such as "keep mixed breeds as their own category" shapes what comes next.
 
-Scope is one analysis session (one dataset). It is deliberately not carried across datasets: in the
-evaluation that would leak information from dev to test data.
+Feedback lasts for one session (one dataset) and is never carried to another dataset: in the evaluation
+that would leak information from dev to test.
 """
 from __future__ import annotations
 
@@ -37,8 +36,8 @@ class Feedback:
         return len(self.entries)
 
     def summarize(self, focus_field: str | None = None, max_entries: int = 25) -> str:
-        """Most informative entries first: the analyst's own words and changes, then plain decisions.
-        Entries about `focus_field` are listed before the rest."""
+        """The feedback as a short text. The analyst's own words and changes come first, then plain decisions;
+        entries about focus_field come before the rest."""
         if not self.entries:
             return ""
         weight = {"comment": 0, "modified": 1, "categories": 1, "rejected": 2, "question": 3, "accepted": 4}
@@ -62,7 +61,7 @@ class Feedback:
 
 
 def action_diff(recommended, final) -> str:
-    """Human-readable difference between the recommended and the analyst's final action."""
+    """In words: how the analyst's final fix differs from the recommended one."""
     if recommended is None or final is None:
         return ""
     if recommended.op != final.op:

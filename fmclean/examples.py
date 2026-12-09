@@ -1,18 +1,18 @@
 """Few-shot demonstrations (after Narayan, Chami, Orr & Ré 2022, "Can foundation models wrangle your data?").
 
-Narayan et al. show an FM a handful of labelled values ("is there an error in this value? yes/no", with the
-correction) before asking about a new one. Here a demonstration is one value of a field with a person's verdict:
+Narayan et al. show the FM a few labelled values (is this value an error? yes or no, and the correction)
+before asking about a new one. Here an example is one value of a field with a person's verdict:
 
   {"value": "Labrador retriver", "verdict": "error", "issue_type": "typo_variant", "corrected": "Labrador Retriever"}
   {"value": "Beagle", "verdict": "correct"}
 
-Where demonstrations may come from (never from the values being judged):
-  * the analyst's decisions in THIS session (from_decisions): accepted or modified changes are errors with
-    their correction, rejected issues are correct values. Like feedback, they are not carried across datasets.
+Examples come from one of two places, never from the values being judged:
+  * the analyst's decisions in this session (from_decisions): an accepted or modified change is an error with
+    its correction; a rejected issue shows correct values. Like feedback, they never move to another dataset.
   * labelled records outside the evaluation sample (eval/few_shot.py: the "rest" split of a benchmark).
 
-Stage B and C prompts include the demonstrations of the field they are about (prompts._examples); with no
-demonstrations the prompts are unchanged.
+The Stage B and C prompts include the examples for the field they are about; without examples the prompts
+are unchanged.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class Example:
 
 @dataclass
 class Examples:
-    """Demonstrations per field (field ids as in Dataset.fields, e.g. "patient.drug[].medicinalproduct")."""
+    """Examples, stored per field (field names as in Dataset.fields)."""
     by_field: dict[str, list[Example]] = field(default_factory=lambda: defaultdict(list))
 
     def add(self, ex: Example) -> None:
@@ -55,8 +55,8 @@ class Examples:
         return sum(len(v) for v in self.by_field.values())
 
     def for_field(self, f: str, k: int = 8, seed: int = 795, exclude: set[str] | None = None) -> list[dict]:
-        """Up to k demonstrations for one field, errors and correct values balanced, in a fixed order.
-        exclude: values that are being judged right now (a demonstration never shows the answer itself)."""
+        """Up to k examples for one field, half errors and half correct values where possible, in a fixed order.
+        exclude: values being judged right now (an example must never give away the answer)."""
         pool = [e for e in self.by_field.get(field_of(f), []) if not exclude or e.value not in exclude]
         errors = [e for e in pool if e.verdict == "error"]
         correct = [e for e in pool if e.verdict == "correct"]
@@ -70,8 +70,8 @@ class Examples:
 
 
 def from_decisions(ds, issues: list, decisions: dict, recs: dict, per_issue: int = 3) -> Examples:
-    """Demonstrations from the analyst's decisions: an accepted or modified change shows its before -> after
-    values (errors with their correction), a rejected issue shows its values as correct."""
+    """Examples from the analyst's decisions: an accepted or modified change gives errors with their
+    correction (before -> after); a rejected issue gives correct values."""
     from fmclean.actions import preview
     out = Examples()
     for issue in issues:

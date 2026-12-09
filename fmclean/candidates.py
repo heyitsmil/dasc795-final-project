@@ -1,14 +1,12 @@
-"""Candidates: the structural statistics turned into concrete questions for the FM (prompt v7).
+"""Candidates: the statistics from structure.py turned into questions for the FM.
 
-Each candidate names a set of values that statistics single out (values that don't fit the field's type, one
-way of writing a unit, rare spellings close to a common value, a placeholder for missing, a rare pattern, a
-repeat in an identifier, a dependency between fields with the values that break it, duplicate records). The FM
-only judges: is this a data-quality issue for this field, of which type, and why. Python writes the selector,
-so an accepted candidate always selects exactly the values the statistics found, over the full data.
+A candidate is a group of values the statistics single out, for example values of the wrong type, one way of
+writing a unit, rare spellings close to a common value, a placeholder for missing, a rare pattern, a repeated
+id, values that break a dependency, or duplicate records. The FM only judges each one: is it a real problem,
+of which type, and why? Python then selects exactly those values in the full data.
 
-Values are assigned to one candidate only, in this order: encoding, missing, variant, off-type, separator, unit,
-pattern; a value
-explained by an earlier candidate is not asked about again.
+Each value goes into one candidate only, in this order: encoding, missing, variant, off-type, separator,
+unit, pattern. A value already covered by an earlier candidate is not asked about again.
 """
 from __future__ import annotations
 
@@ -19,7 +17,7 @@ from fmclean.profile import as_text
 from fmclean.records import Dataset, cell_id
 from fmclean.structure import broken_characters, pattern, unit_of, value_types
 
-SHOW_VALUES = 15  # values listed in the prompt per candidate (the selector covers all of them)
+SHOW_VALUES = 15  # values shown to the FM per candidate (the fix still covers all of them)
 
 
 @dataclass
@@ -51,13 +49,13 @@ def _selector(kind: str, f: str, **kw) -> dict:
     return sel
 
 
-MIXED_SHARE = 0.1  # a field mixes forms when its second most common form is at least this share of its values
+MIXED_SHARE = 0.1  # a field mixes forms if its second most common form is at least 10% of its values
 
 
 def form_check(types: dict) -> tuple[bool, str]:
-    """Whether a field writes its numbers in several forms (units, spellings of a unit, plain numbers), decided
-    by counting, not by the FM: only when a second form makes up at least MIXED_SHARE of the values. Typos and
-    placeholders are not forms, and a handful of odd values never makes a field mixed."""
+    """Does the field write its numbers in several forms (different units, or plain numbers next to numbers with
+    a unit)? Decided by counting, not by the FM: yes only if a second form is at least 10% of the values.
+    Typos and placeholders do not count, so a few odd values never make a field mixed."""
     forms = {u["unit"]: u["count"] for u in types.get("units") or []}
     if types.get("n_plain_numbers"):
         forms["plain number"] = types["n_plain_numbers"]
@@ -72,7 +70,7 @@ def form_check(types: dict) -> tuple[bool, str]:
 
 
 def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidates: int = 12) -> list[Candidate]:
-    """prof: structural_profile(ds)["fields"][f]."""
+    """The candidates for one field. prof: its statistics, structural_profile(ds)["fields"][f]."""
     by_text: dict[str, list] = defaultdict(list)
     for k, v in ds.values(f):
         by_text[as_text(v).strip()].append(k)
@@ -141,7 +139,7 @@ def field_candidates(ds: Dataset, f: str, prof: dict, prefix: str, max_candidate
 
 
 def dataset_candidates(ds: Dataset, prof: dict, max_candidates: int = 15) -> list[Candidate]:
-    """Dependencies between fields (with the values that break them) and duplicate records."""
+    """The candidates across fields: dependencies (with the values that break them) and duplicate records."""
     out: list[Candidate] = []
     for d in prof["dependencies"][:max_candidates]:
         examples = [o["id"] for v in d["violations"] for o in v["other"]] + [e for f in d.get("fillable", []) for e in f["empty"]]

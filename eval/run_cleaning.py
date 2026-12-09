@@ -126,21 +126,24 @@ def load_eval(name: str, split: str):
 
 
 def clean_one(spec: ModelSpec, name: str, ds, run: int, use_knowledge: bool = True, few_shot: int = 0,
-              workers: int = 4) -> tuple[dict, dict]:
-    """Returns (result row, run details for the runs/ folder)."""
+              workers: int = 4, few_shot_stages: str = "both") -> tuple[dict, dict]:
+    """Returns (result row, run details for the runs/ folder).
+    few_shot_stages: which stage gets the examples: "both", "find" (Stage B only) or "fix" (Stage C only)."""
     client = make_client(spec)
     if spec.provider == "fake":
         client.dataset = ds
     knowledge = load_knowledge(name) if use_knowledge else None
     k = few_shot if few_shot and available(name) else 0
     examples = benchmark_examples(name) if k else None
+    find_ex = examples if few_shot_stages in ("both", "find") else None
+    fix_ex = examples if few_shot_stages in ("both", "fix") else None
     t0 = time.perf_counter()
-    res = detect(ds, client, run=run, knowledge=knowledge, examples=examples, k_examples=k or 8)
+    res = detect(ds, client, run=run, knowledge=knowledge, examples=find_ex, k_examples=k or 8)
     sem = {f.get("field"): f for f in (res.semantic or {}).get("fields", [])}
 
     def rec(issue):
         return recommend(ds, issue, client, sem.get(issue.field), run=run, knowledge=knowledge,
-                         examples=examples, k_examples=k or 8)
+                         examples=fix_ex, k_examples=k or 8)
     with ThreadPoolExecutor(max_workers=max(workers, 1)) as pool:
         recs = list(pool.map(rec, res.verified))
     accepted = [(i.id, i.cells, r.action) for i, r in zip(res.verified, recs)
@@ -153,8 +156,11 @@ def clean_one(spec: ModelSpec, name: str, ds, run: int, use_knowledge: bool = Tr
     clean = clean_cells(name, ds)
     gold = {key: {"error"} for key in clean if as_text(ds.cells.get(key)) != as_text(clean[key])}
     det = score(res.flagged_cells(), gold, n_cells=len(ds.cells))
-    row = {"config": config_name(spec, use_knowledge, few_shot), "model": spec.name, "model_id": spec.model,
-           "prompt_version": PROMPT_VERSION, "few_shot": k, "dataset": name, "records": len(ds.records),
+    stages = few_shot_stages if k else ""
+    cfg = config_name(spec, use_knowledge, few_shot) + (f" ({stages} only)" if stages in ("find", "fix") else "")
+    row = {"config": cfg, "model": spec.name, "model_id": spec.model,
+           "prompt_version": PROMPT_VERSION, "few_shot": k, "few_shot_stages": stages, "dataset": name,
+           "records": len(ds.records),
            "run": run, "issues": len(res.verified), "recommendations": sum(r.action is not None for r in recs),
            "accepted_changes": len(accepted), "detect_f1": round(det["f1"], 4),
            **cleaning_scores(ds.cells, cleaned.cells, clean),
@@ -247,6 +253,8 @@ def main() -> None:
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--no-knowledge", action="store_true")
     ap.add_argument("--few-shot", type=int, default=0, metavar="K")
+    ap.add_argument("--few-shot-stages", choices=["both", "find", "fix"], default="both",
+                    help="which stage gets the examples: finding (B), fixing (C) or both")
     ap.add_argument("--workers", type=int, default=4, help="recommendation calls in parallel per run")
     ap.add_argument("--final", action="store_true", help="required for test/full: the one final evaluation")
     ap.add_argument("--estimate", action="store_true", help="estimate tokens and cost; no model is called")
@@ -277,7 +285,8 @@ def main() -> None:
     for spec in specs:
         for name, ds in data.items():
             for run in range(args.runs):
-                row, details = clean_one(spec, name, ds, run, not args.no_knowledge, args.few_shot, args.workers)
+                row, details = clean_one(spec, name, ds, run, not args.no_knowledge, args.few_shot, args.workers,
+                                         args.few_shot_stages)
                 out = RESULTS / "cleaning_runs" / args.tag / row["config"].replace(" ", "_") / name
                 out.mkdir(parents=True, exist_ok=True)
                 (out / f"run{run}.json").write_text(json.dumps(details, indent=1, default=str))

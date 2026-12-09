@@ -1,16 +1,14 @@
-"""Source authority (prompt v16): which sources to trust when several report on the same entity.
+"""Trusted sources: which source to believe when several sources disagree about the same thing.
 
-When records about one entity come from several sources that disagree, a majority vote treats every source as
-equally reliable. Whether a source is the entity's own (an organisation's own website about its own products, a
-registry about its own entries) is a matter of meaning, so the FM proposes it:
+A dependency fix normally takes the majority value, as if every source were equally reliable. But some
+sources know best about some things, e.g. an organisation's own website about its own products. That is a
+question of meaning, so the FM proposes: the field that names the source, the field that names the thing
+(the entity), and rules saying which sources to trust for which entities.
 
-    source field, entity field, rules: [{sources, entity_pattern, reason}]
-
-and Python checks it against the data without labels: the sources must exist, the pattern must select entities,
-and the authoritative values must agree with the other sources' plurality at least as often as an ordinary
-source does (pooled over the rules, with enough comparisons; a rule that on its own clearly does worse is
-dropped). An accepted proposal changes only the dependency fix: in a group of records about an entity the
-authoritative source's value is used, otherwise the majority (fmclean/structure.py dependency_majorities).
+Python then checks the proposal against the data, without labels: the sources must exist, each rule must
+match some entities, and the trusted values must agree with the other sources at least as often as an
+ordinary source does. A rule that clearly does worse is dropped. If the proposal is accepted, the
+dependency fix uses the trusted source's value instead of the majority (structure.dependency_majorities).
 """
 from __future__ import annotations
 
@@ -24,20 +22,20 @@ from fmclean.fm.schemas import SOURCE_AUTHORITY
 from fmclean.profile import as_text
 from fmclean.records import Dataset
 
-MIN_COMPARISONS = 10  # authoritative values that can be compared with the other sources' plurality
-MAX_DISTINCT_SHOWN = 60  # fields with at most this many distinct values are shown in full to the FM
+MIN_COMPARISONS = 10  # the check needs at least this many trusted values to compare with the other sources
+MAX_DISTINCT_SHOWN = 60  # a field with this many distinct values or fewer is shown to the FM in full
 MAX_RULES = 20
 
 
 @dataclass
 class Authority:
-    """An accepted proposal: in groups of records sharing a value of entity_field, values from records whose
-    source_field is in a rule's sources (and whose entity value matches its pattern) are trusted."""
+    """An accepted proposal. Among records about the same entity, values from a trusted source are believed
+    (a rule's sources, for the entities its pattern matches)."""
     source_field: str
     entity_field: str
     rules: list[dict]  # {"sources": [...], "entity_pattern": str, "reason": str}
-    agreement: float = 0.0  # authoritative values agreeing with the other sources' plurality
-    baseline: float = 0.0  # the same for every other value
+    agreement: float = 0.0  # how often trusted values agree with what most other sources say
+    baseline: float = 0.0  # the same, for all other values
     comparisons: int = 0
     notes: list[str] = field(default_factory=list)
 
@@ -51,7 +49,7 @@ class Authority:
 
 
 def trusted_sources(authority: dict, entity: str) -> set[str]:
-    """The sources an authority selector (Authority.as_selector) trusts for one entity value."""
+    """The sources trusted for one entity (authority: Authority.as_selector())."""
     out: set[str] = set()
     for r in authority.get("rules", []):
         try:
@@ -63,8 +61,8 @@ def trusted_sources(authority: dict, entity: str) -> set[str]:
 
 
 def fields_view(ds: Dataset, semantic: dict | None) -> list[dict]:
-    """Record-level fields with their meaning; the distinct values of fields with few of them (with counts),
-    examples of the others. Enough for the FM to recognise a source field and the entities' owners."""
+    """What the FM sees: each field with its meaning and its values (all of them if there are few, otherwise
+    examples), enough to spot a field that names sources and which source owns which entity."""
     meaning = {f.get("field"): f for f in (semantic or {}).get("fields", []) if isinstance(f, dict)}
     out = []
     for f in ds.fields:
@@ -83,8 +81,8 @@ def fields_view(ds: Dataset, semantic: dict | None) -> list[dict]:
 
 def suggest(ds: Dataset, client: FMClient, semantic: dict | None, dependencies: list[tuple[str, str]], run: int = 0,
             knowledge: str | None = None, feedback: str | None = None) -> FMResult:
-    """dependencies: (determinant, dependent) pairs the fixes will use; the entity field is one of their
-    determinants."""
+    """Ask the FM which sources to trust. dependencies: the (A, B) pairs the fixes use ("A determines B");
+    the entity field must be one of the A's."""
     return client.complete_json(prompts.SYSTEM_S,
                                 prompts.user_s(fields_view(ds, semantic), sorted({a for a, _ in dependencies}),
                                                ds.kind, knowledge, feedback),
@@ -92,8 +90,9 @@ def suggest(ds: Dataset, client: FMClient, semantic: dict | None, dependencies: 
 
 
 def _agreements(ds: Dataset, source_field: str, entity_field: str, dependents: list[str], rules: list[dict]):
-    """For every non-empty value of a dependent field whose other group members (records with the same entity)
-    have a unique plurality of at least two values: (index of the rule trusting it or None, agrees?)."""
+    """For each value of a dependent field: (the rule that trusts it, or None; does it agree with the most
+    common value among the other records about the same entity?). Skipped if there is no clear most common
+    value (at least two records, no tie)."""
     groups = defaultdict(list)
     for (rid, f), v in ds.cells.items():
         if f == entity_field and as_text(v).strip():
@@ -115,7 +114,7 @@ def _agreements(ds: Dataset, source_field: str, entity_field: str, dependents: l
 
 
 def check(ds: Dataset, res: FMResult, dependencies: list[tuple[str, str]]) -> tuple[Authority | None, list[str]]:
-    """The FM's proposal -> (an accepted Authority or None, notes on what was dropped and why)."""
+    """Check the FM's proposal against the data: (the accepted Authority or None, notes on what was dropped)."""
     data = res.data if isinstance(res.data, dict) else {}
     src, ent = str(data.get("source_field") or ""), str(data.get("entity_field") or "")
     if not src:

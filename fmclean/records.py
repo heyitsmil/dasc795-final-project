@@ -1,13 +1,12 @@
 """The common representation every loader produces: records -> fields -> values.
 
-A *cell* is one value, addressed by (record_id, path):
-  - tabular:  ("6", "pets_age")
-  - JSON:     ("10003307", "patient.drug[1].medicinalproduct")
-A *field* is the path with array indices removed ("patient.drug[].medicinalproduct"),
-so all values that mean the same thing are profiled together.
+A cell is one value, found by (record id, path):
+  - table: ("6", "pets_age")
+  - JSON:  ("10003307", "patient.drug[1].medicinalproduct")
+A field is the path without list positions ("patient.drug[].medicinalproduct"), so all values that mean the
+same thing are counted together.
 
-Cell ids shown to the FM are "<record_id>:<path>". Record-level cells (duplicates)
-use the path "*".
+The FM sees cell ids written "<record id>:<path>". A whole record (for duplicates) uses the path "*".
 """
 from __future__ import annotations
 
@@ -42,9 +41,9 @@ def slugify(label: str, max_words: int = 4) -> str:
 class Dataset:
     name: str
     kind: str  # tabular | json | html | text
-    records: dict[str, Any]  # record_id -> original row dict / JSON object
+    records: dict[str, Any]  # record id -> the original row or JSON object
     cells: dict[CellKey, Any]  # every leaf value, in record order
-    labels: dict[str, str] = field(default_factory=dict)  # field -> human label (e.g. survey question)
+    labels: dict[str, str] = field(default_factory=dict)  # field -> its label as people read it (e.g. a survey question)
     meta: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -79,7 +78,7 @@ class Dataset:
         )
 
     def with_cells(self, cells: dict[CellKey, Any], dropped_records: set[str] = frozenset()) -> "Dataset":
-        """A copy with replaced cell values (used by the action executor)."""
+        """A copy with new cell values (used when fixes are applied)."""
         return Dataset(
             name=self.name,
             kind=self.kind,

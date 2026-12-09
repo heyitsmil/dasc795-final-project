@@ -1,8 +1,8 @@
-"""The fixed set of cleaning operations. The FM recommends one; Python carries it out.
+"""The cleaning operations. The FM picks one; Python applies it.
 
-preview()  -> before/after for each affected cell (dry run, nothing changes)
-apply()    -> a new Dataset plus a change log; the original is never modified, so undo = keep the old one
-export()   -> write the cleaned data back to CSV or nested JSON
+preview(): before and after for each affected cell; nothing changes yet.
+apply():   a new copy of the data plus a log of the changes. The original is kept, so undo = keep the old copy.
+export():  save the cleaned data as CSV or JSON.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from typing import Any
 from fmclean.profile import as_text
 from fmclean.records import RECORD_PATH, CellKey, Dataset, cell_id
 
-FLAG = object()  # marker: value unchanged but flagged
+FLAG = object()  # marker: the value stays as it is, but is flagged for the analyst
 
 
 @dataclass
@@ -27,7 +27,7 @@ class Action:
     pattern: str | None = None
     replacement: str | None = None
     case: str | None = None
-    cell_values: dict = field(default_factory=dict)  # cell id -> new value; set by Python (dependency fixes), never by the FM
+    cell_values: dict = field(default_factory=dict)  # cell id -> new value; filled in by Python only (dependency fixes)
 
     @classmethod
     def from_dict(cls, d: dict) -> "Action":
@@ -84,7 +84,7 @@ class ChangeLog:
 
 
 def apply(ds: Dataset, approved: list[tuple[str, list[CellKey], Action]], log: ChangeLog | None = None) -> tuple[Dataset, ChangeLog]:
-    """approved: (issue_id, cells, action) in the order the analyst approved them."""
+    """Apply the approved fixes. approved: (issue id, cells, action), in the order the analyst approved them."""
     log = log or ChangeLog()
     cells = dict(ds.cells)
     for issue_id, keys, action in approved:

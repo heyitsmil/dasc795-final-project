@@ -1,8 +1,9 @@
-"""Deterministic profiling: the facts the FM interprets. Python counts; the FM never has to.
+"""Profiling: the facts the FM reads. Python does all the counting, so the FM never has to.
 
-profile_field() builds the *targeted evidence* for one field: value shapes with counts,
-top and rare values, placeholder-like values, numeric summary, whitespace/case variants,
-type mix and key presence (JSON). Every example carries its cell id so the FM can cite it.
+profile_field() collects the evidence for one field: value patterns with counts, the most common and rare
+values, values that look like placeholders, a numeric summary, values that differ only in spaces or capitals,
+and for JSON the mix of value types and how often the key is present. Every example has its cell id, so the
+FM can cite it.
 """
 from __future__ import annotations
 
@@ -46,7 +47,7 @@ def shape(v: Any, max_len: int = 40) -> str:
     s = re.sub(r"[A-Za-z]+", "a", re.sub(r"\d+", "9", as_text(v)))
     s = s.replace("\t", "\\t").replace("\n", "\\n")
     if as_text(v) != as_text(v).strip():
-        s = f"⟨{s}⟩"  # mark leading/trailing whitespace visibly
+        s = f"⟨{s}⟩"  # make spaces at the start or end visible
     return s if len(s) <= max_len else s[:max_len] + "…"
 
 
@@ -164,17 +165,8 @@ def profile_field(ds: Dataset, f: str, n_examples: int = 2, n_top: int = 12, n_r
     return prof
 
 
-def profile_dataset(ds: Dataset, **kw) -> dict:
-    return {
-        "dataset": ds.name,
-        "kind": ds.kind,
-        "n_records": len(ds.records),
-        "fields": {f: profile_field(ds, f, **kw) for f in ds.fields},
-    }
-
-
 def overview(ds: Dataset, n_values: int = 6, n_shapes: int = 4) -> list[dict]:
-    """A compact per-field summary for Stage A (semantic profiling)."""
+    """A short summary of each field for Stage A (what each field means)."""
     out = []
     for f in ds.fields:
         p = profile_field(ds, f, n_examples=1, n_top=n_values, n_rare=0, n_shapes=n_shapes)

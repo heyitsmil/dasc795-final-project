@@ -77,3 +77,26 @@ def test_recall_by_kind():
     after = {**before, ("1", "a"): "5", ("2", "a"): "OK", ("3", "a"): "z"}
     assert recall_by_kind(before, after, clean) == {"missing_value": (1, 1), "unclassified": (1, 2),
                                                     "whitespace_or_case": (0, 1)}
+
+
+@pytest.mark.parametrize("stages,find,fix", [("both", True, True), ("find", True, False), ("fix", False, True)])
+def test_few_shot_examples_go_to_the_chosen_stages(monkeypatch, stages, find, fix):
+    import eval.run_cleaning as rc
+    seen = {}
+    real_detect, real_recommend = rc.detect, rc.recommend
+
+    def detect(*a, **kw):
+        seen["find"] = kw.get("examples") is not None
+        return real_detect(*a, **kw)
+
+    def recommend(*a, **kw):
+        seen["fix"] = seen.get("fix", False) or kw.get("examples") is not None
+        return real_recommend(*a, **kw)
+
+    monkeypatch.setattr(rc, "detect", detect)
+    monkeypatch.setattr(rc, "recommend", recommend)
+    ds = load_eval("beers", "dev")
+    row, _ = clean_one(ModelSpec("fake", "fake", "fake"), "beers", ds, run=0, few_shot=8, workers=1,
+                       few_shot_stages=stages)
+    assert seen["find"] is find and seen.get("fix", False) is fix
+    assert row["few_shot_stages"] == stages and (stages == "both") == ("only" not in row["config"])

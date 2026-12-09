@@ -1,0 +1,6 @@
+config,model,model_id,prompt_version,few_shot,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v16,0,hospital,300,0,131,131,96,0.7519,0.8092,0.9211,0.8615,152,173,140,0.8092,0.9211,0.8615,133,0,1.0,0.0624,4.13,4.4
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v16,0,flights,300,0,13,13,11,0.401,0.7688,0.2047,0.3233,601,160,123,0.7987,0.2047,0.3258,23,0,1.0,0.0188,,0.1
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v16,0,beers,300,0,21,21,17,0.9724,0.3915,0.3872,0.3893,545,539,211,0.9348,0.9192,0.9269,31,0,1.0,0.0199,,0.2
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v16,0,movies,300,0,13,13,5,0.8438,0.9228,0.7028,0.7979,323,246,227,0.05,0.0137,0.0215,35,0,1.0,0.0275,2.37,3.0
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v16,0,hospital_json,300,0,127,127,101,0.6492,0.5148,0.9145,0.6588,152,270,139,0.7765,0.9145,0.8399,127,0,1.0,0.0615,2.68,3.0

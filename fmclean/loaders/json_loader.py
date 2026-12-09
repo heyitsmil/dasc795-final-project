@@ -1,5 +1,6 @@
 """JSON / JSON Lines -> Dataset. Each top-level object is a record; nested values become paths
-like "patient.drug[1].medicinalproduct". Original value types are kept (type drift is an issue to find)."""
+like "patient.drug[1].medicinalproduct". Value types are kept as they are (a number stored as text is an
+issue to find)."""
 from __future__ import annotations
 
 import json

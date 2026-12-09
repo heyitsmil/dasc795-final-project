@@ -1,18 +1,20 @@
-"""Structural profiling: statistics that need no understanding of the data, computed in Python.
+"""Statistics about the data, counted in Python before the FM is asked anything.
 
-Adapted from Cocoon (Zhang, Huang & Wu, 2024), which profiles a table in SQL and asks an LLM one narrow
-question per error type (types, patterns, disguised missing values, dependencies, duplicates). This module
-computes the same kinds of statistics for any format, tables and nested JSON alike; the questions for the
-FM are built on top of it. What it changes:
-  - every finding carries cell ids, so an issue built on it can be verified like any other (detect.verify)
-  - types are measured, not read from a database catalog: the share of values that parse as each type, with
-    numbers written with a unit ("12.0 oz.", "5%") kept apart from plain numbers and their units counted
-  - disguised missing values are found statistically (placeholders, repeated values that don't fit the
-    field's type, repeated sentinel numbers at the edge of the range), not only among the most frequent values
-  - dependencies are checked within the right scope (the same record, or the same JSON array element), are
-    ranked by how many values would have to change for them to hold, and every violation names the majority
-    value
-  - nothing is changed here: the findings are evidence for the FM and the analyst
+This file only counts and lists; it never changes the data. Its findings become the "candidates" that the FM
+judges in Stage B (is this group of values a real problem?).
+
+For each field it finds:
+  - values of the wrong type (a word in a field of numbers), and numbers written with a unit ("12.0 kg")
+  - how values are written (their pattern) and which patterns are rare
+  - rare values spelled almost like a common one (likely typos)
+  - values that probably mean "missing" ("none", -1, 999)
+  - repeats in a field that should be unique (an id)
+Across fields it finds:
+  - "A determines B" rules that almost hold (every ISBN has one title), and the values that break them
+  - duplicate records
+
+Based on Cocoon (Zhang, Huang & Wu, 2024), which does this for a table in SQL. Differences: it works on
+tables and nested JSON alike, and every finding lists the cells it comes from, so it can be checked.
 """
 from __future__ import annotations
 
@@ -33,8 +35,8 @@ DATE_FORMATS = ["%Y-%m-%d", "%Y%m%d", "%m/%d/%Y", "%m/%d/%y", "%d/%m/%Y", "%Y/%m
                 "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"]
 _INT = re.compile(r"^[+-]?\d+$")
 _NUMBER = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
-# thousands separators; a number under 1,000 fits too (it has nothing to separate), so "310" is not off-type
-# in a field of "66,807"-style numbers
+# a number with thousands separators ("1,234,567"); a number under 1,000 also fits, so "310" is not
+# the wrong type in a field of such numbers
 _SEPARATED = re.compile(r"^[+-]?\d{1,3}(,\d{3})*(\.\d+)?$")
 _TIME = re.compile(r"^\d{1,2}:\d{2}(:\d{2})?\s*([ap]\.?\s?m\.?)?$", re.I)
 _WITH_UNIT = re.compile(r"^([$€£¥])?\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*([A-Za-z%°][A-Za-z.%°/]{0,11})?\s*$")
@@ -56,7 +58,7 @@ def _date_format(text: str) -> str | None:
 
 
 def value_types(text: str) -> set[str]:
-    """Every type the (non-empty) text can be read as. A value can be several (20240105: integer and date)."""
+    """All the types a value can be read as. It can be more than one: 20240105 is an integer and a date."""
     t = text.strip()
     out: set[str] = set()
     if t.lower() in BOOLEAN:
@@ -78,7 +80,7 @@ def value_types(text: str) -> set[str]:
 
 
 def unit_of(text: str) -> str | None:
-    """The unit (or currency sign) written with a number: '12.0 oz.' -> 'oz.', '0.05%' -> '%'."""
+    """The unit or currency sign next to a number: '12.0 kg' -> 'kg', '$4.50' -> '$'. None if there is none."""
     m = _WITH_UNIT.match(text.strip())
     if not m or not (m.group(1) or m.group(3)) or _date_format(text.strip()) or _TIME.match(text.strip()):
         return None
@@ -86,8 +88,8 @@ def unit_of(text: str) -> str | None:
 
 
 def _ascii_letter(c: str) -> str:
-    """Accented letters count as their base letter (é -> e); anything else outside ASCII, including combining
-    marks left over from broken encodings and the replacement character, becomes '~' so it stays visible."""
+    """é counts as e. Any other unusual character (such as leftovers of a broken encoding) becomes '~',
+    so it shows up in the pattern."""
     if ord(c) < 128:
         return c
     base = unicodedata.normalize("NFKD", c)[0]
@@ -98,15 +100,14 @@ _MOJIBAKE = re.compile("\ufffd|Ã[\u0080-\u00bf]|â€")
 
 
 def broken_characters(text: str) -> bool:
-    """Signs of a broken encoding: the replacement character, combining marks that compose with nothing
-    ('L\u0326sel'), or UTF-8 read as Latin-1 ('Ã©', 'â€™')."""
+    """True if the text looks garbled by a wrong encoding, e.g. 'Ã©' instead of 'é', or '�'."""
     t = unicodedata.normalize("NFC", text)
     return bool(_MOJIBAKE.search(t)) or any(unicodedata.combining(c) for c in t)
 
 
 def pattern(text: str, max_len: int = 40) -> str:
-    """Case-aware value pattern: runs of digits -> 9, upper-case runs -> A, lower-case runs -> a, a capitalised
-    word -> Aa; punctuation and single spaces kept. '12.0 OZ.' -> '9.9 A.', 'San Diego CA' -> 'Aa Aa A'."""
+    """The shape of a value: digits become 9, capitals A, small letters a, a capitalised word Aa;
+    punctuation and spaces stay. '12.0 KG' -> '9.9 A', 'Main Street 5' -> 'Aa Aa 9'."""
     s = re.sub(r"\d+", "9", "".join(map(_ascii_letter, unicodedata.normalize("NFC", text))))
     s = re.sub(r"[A-Z][a-z]+", "\x01", s)
     s = re.sub(r"[A-Z]+", "A", s)
@@ -124,7 +125,7 @@ def _non_empty(ds: Dataset, f: str) -> list[tuple[CellKey, str]]:
 
 
 def type_profile(ds: Dataset, f: str, n_examples: int = 10) -> dict:
-    """Share of values that parse as each type, the dominant type, and the values that don't fit it."""
+    """Which types the field's values have, the main type, and the values that are not of that type."""
     vals = [(k, t) for k, t in _non_empty(ds, f) if not is_null_like(t)]
     if not vals:
         return {"n_values": 0, "dominant": None}
@@ -162,7 +163,7 @@ def type_profile(ds: Dataset, f: str, n_examples: int = 10) -> dict:
 
 
 def pattern_profile(ds: Dataset, f: str, minority_share: float = 0.05, n_patterns: int = 8) -> dict:
-    """How the values are written: patterns with their coverage, and the rare ones (format candidates)."""
+    """The patterns the values follow, how common each is, and the rare ones (possible format errors)."""
     vals = _non_empty(ds, f)
     if not vals:
         return {"n_values": 0}
@@ -192,7 +193,7 @@ def _norm(text: str) -> str:
 
 
 def _edits(a: str, b: str) -> int:
-    """Levenshtein distance (short strings only)."""
+    """How many single-letter changes turn a into b (edit distance)."""
     prev = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
         cur = [i]
@@ -203,9 +204,9 @@ def _edits(a: str, b: str) -> int:
 
 
 def _different_quantity(a: str, b: str) -> bool:
-    """True when two values differ only in their numbers ('16.0 oz' vs '12.0 oz': a different value, not a
-    typo) or only in their unit ('12.0 oz.' vs '12.0 oz': reported as unit forms). A digit replaced by a letter
-    ('1xx35' vs '10035') still counts as a possible typo."""
+    """True if two values are different amounts, not a typo: only the number differs ('16 kg' vs '12 kg'),
+    or only the unit ('12 kg.' vs '12 kg', counted elsewhere as unit forms). A letter in place of a digit
+    ('1xx35' vs '10035') can still be a typo."""
     if re.sub(r"\d", "", a) == re.sub(r"\d", "", b) and re.sub(r"\D", "", a) != re.sub(r"\D", "", b):
         return True
     ma, mb = _WITH_UNIT.match(a.strip()), _WITH_UNIT.match(b.strip())
@@ -214,9 +215,8 @@ def _different_quantity(a: str, b: str) -> bool:
 
 def variant_profile(ds: Dataset, f: str, min_ratio: float = 0.8, rare_max: int = 2, common_factor: int = 3,
                     max_common: int = 60, max_rare: int = 600, max_len: int = 80, n_results: int = 30) -> dict:
-    """Rare values that are written almost like a common value (typos, one-letter changes, spelling variants),
-    each with the common value it is closest to. Case and spacing variants are reported by profile.py already;
-    numbers are compared too ('1xx35' vs '10035'), but values of very different length are not."""
+    """Rare values spelled almost like a common value (likely typos), each with that common value.
+    Differences only in capitals or spaces are left to profile.py."""
     vals = _non_empty(ds, f)
     counts = Counter(_norm(t) for _, t in vals)
     by_value: dict[str, list[CellKey]] = defaultdict(list)
@@ -251,7 +251,8 @@ def variant_profile(ds: Dataset, f: str, min_ratio: float = 0.8, rare_max: int =
 
 def missing_profile(ds: Dataset, f: str, types: dict | None = None, variants: dict | None = None,
                     n_examples: int = 3) -> dict:
-    """Empty values, and candidates for values that stand for 'missing' without being empty."""
+    """Empty values, and values that probably mean "missing": placeholder words ("none"), a word repeated in a
+    field of numbers, or a repeated -1, 0 or 999 at the end of the range."""
     vals = ds.values(f)
     empty = [k for k, v in vals if not as_text(v).strip() and not isinstance(v, list)]
     by_value: dict[str, list[CellKey]] = defaultdict(list)
@@ -293,7 +294,7 @@ def missing_profile(ds: Dataset, f: str, types: dict | None = None, variants: di
 
 
 def uniqueness_profile(ds: Dataset, f: str, near: float = 0.9, n_examples: int = 5) -> dict:
-    """Unique share; for nearly-unique fields (likely identifiers) the values that repeat."""
+    """How many values are unique. If almost all are (likely an id), the values that repeat."""
     vals = _non_empty(ds, f)
     counts = Counter(t for _, t in vals)
     n = len(vals)
@@ -312,12 +313,12 @@ def uniqueness_profile(ds: Dataset, f: str, near: float = 0.9, n_examples: int =
 
 # --------------------------------------------------------------------------------------- across fields
 def scope_of(f: str) -> str:
-    """The unit a field's values belong to: '' for the record, or the innermost array ('patient.drug[]')."""
+    """What one value of the field belongs to: the record (''), or a JSON list inside it ('patient.drug[]')."""
     return f[: f.rfind("[]") + 2] if "[]" in f else ""
 
 
 def _units(ds: Dataset, f: str) -> dict[tuple, tuple[CellKey, str]]:
-    """(record id, array indices) -> (cell, value text): one entry per record or array element."""
+    """One entry per record (or JSON list item): where it is -> (cell, value)."""
     out = {}
     for k, v in ds.values(f):
         out[(k[0], tuple(_INDEX.findall(k[1])))] = (k, as_text(v).strip())
@@ -326,8 +327,8 @@ def _units(ds: Dataset, f: str) -> dict[tuple, tuple[CellKey, str]]:
 
 def dependency_groups(ds: Dataset, a: str, b: str, units: dict | None = None,
                       include_empty: bool = False) -> dict[str, list[tuple[CellKey, str]]]:
-    """Value of A -> the (cell, value) of B in every record or array element that has both (with
-    include_empty, also the empty values of B)."""
+    """Groups by A: each value of A -> the values of B in the records that have it (empty ones too if
+    include_empty)."""
     units = units or {}
     a_units = units.get(a) or _units(ds, a)
     b_units = units.get(b) or _units(ds, b)
@@ -339,8 +340,8 @@ def dependency_groups(ds: Dataset, a: str, b: str, units: dict | None = None,
 
 
 def _majority(group: list[tuple[CellKey, str]]) -> tuple[str, int, int] | None:
-    """The value most non-empty units in the group share, its count and the number of non-empty units;
-    None without a clear majority (more than half, and at least two)."""
+    """The value most of the group has, how many have it, and the group size. None if no value has more
+    than half (and at least two)."""
     values = [v for _, v in group if v]
     if len(values) < 2:
         return None
@@ -350,11 +351,9 @@ def _majority(group: list[tuple[CellKey, str]]) -> tuple[str, int, int] | None:
 
 def dependency_majorities(ds: Dataset, a: str, b: str, fill_empty: bool = True,
                           authority: dict | None = None) -> dict[CellKey, str]:
-    """Each cell of B that breaks 'A determines B' -> the value of B that most units sharing its value of A
-    have. With fill_empty, empty cells of B in such a group get that value too (imputation from the other
-    records, as in Baran). Groups without a clear majority are left alone.
-    authority (fmclean.authority.Authority.as_selector, for entity field A): in a group where a trusted source
-    gives a value, that value is used instead of the majority."""
+    """The fix for each cell of B that breaks "A determines B": the value most records with the same A have.
+    fill_empty: also fill empty cells of B this way (as Baran does). Groups with no clear majority are skipped.
+    authority: if a trusted source (see authority.py) gives a value in the group, use it instead of the majority."""
     out = {}
     trusted_units: dict[str, dict] = {}
     if authority and authority.get("entity_field") == a and authority.get("source_field") in ds.fields:
@@ -378,25 +377,22 @@ def dependency_majorities(ds: Dataset, a: str, b: str, fill_empty: bool = True,
 
 
 def dependency_violations(ds: Dataset, a: str, b: str, authority: dict | None = None) -> list[CellKey]:
-    """Cells of B that differ from (or, empty, could be filled with) the majority value of B among units
-    sharing their value of A (or the trusted source's value, with authority)."""
+    """The cells of B that break "A determines B" (or are empty and can be filled)."""
     return list(dependency_majorities(ds, a, b, authority=authority))
 
 
 def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int = 3, max_constant_share: float = 0.95,
                  n_violations: int = 10, n_results: int = 20, loose_rate: float = 0.25) -> list[dict]:
-    """Single-field dependencies 'A determines B' that almost hold, with the values that break them.
+    """Rules "A determines B" that almost hold (every ISBN has one title), with the values that break them.
 
-    Only fields in the same scope are paired (both record-level, or both in the same JSON array), so a
-    dependency is checked within one record or one array element. A group is the set of units sharing a
-    value of A; it is consistent if they all share one value of B. Ranked by the share of values that would
-    have to change for the dependency to hold (lower first), then by support.
+    Records with the same value of A form a group; the rule holds if each group has one value of B.
+    Fields are only paired within the same record (or the same JSON list item).
 
-    A dependency is kept when at most max_violation_rate of its values break it, or, for a dependent field with
-    many different values, up to loose_rate scaled by how varied the field is (loose_rate * (1 - share of its
-    most common value)). Several sources disagreeing about one entity break a real dependency more often than
-    15%; a skewed dependent (mostly one country, yes/no) is "determined" by almost anything, so it gets no
-    extra room. The FM still judges whether each dependency is real."""
+    A rule is kept if at most 15% of its values break it (max_violation_rate). If B has many different values,
+    up to 25% is allowed (loose_rate, less the more B is dominated by one value), because several sources
+    disagreeing can break a real rule often. If B is nearly always the same value (yes/no), anything seems to
+    "determine" it, so no extra room is given. Rules are listed fewest breaks first. The FM then judges which
+    rules are real."""
     fields = list(ds.fields)
     units = {f: _units(ds, f) for f in fields}
     results = []
@@ -443,7 +439,7 @@ def dependencies(ds: Dataset, max_violation_rate: float = 0.15, min_groups: int 
 
 
 def duplicate_records(ds: Dataset, n_examples: int = 5) -> dict:
-    """Records whose values are all equal once fields that are unique per record (ids, row numbers) are left out."""
+    """Records that are identical apart from fields that differ in every record (ids, row numbers)."""
     record_level = [f for f in ds.fields if not ds.is_array_field(f)]
     id_like = {f for f in record_level if len({as_text(v) for _, v in ds.values(f)}) == len(ds.records) > 1}
     content: dict[str, list] = defaultdict(list)
@@ -459,7 +455,7 @@ def duplicate_records(ds: Dataset, n_examples: int = 5) -> dict:
 
 
 def structural_profile(ds: Dataset) -> dict:
-    """Everything above for one dataset."""
+    """All of the above for one dataset."""
     fields = {}
     for f in ds.fields:
         types, variants = type_profile(ds, f), variant_profile(ds, f)

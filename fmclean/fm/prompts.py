@@ -9,7 +9,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v17"  # saved with every result; change it when a prompt changes (history: docs/prompt_versions.md)
+PROMPT_VERSION = "v18"  # saved with every result; change it when a prompt changes (history: docs/prompt_versions.md)
 
 
 def _feedback(feedback: str | None) -> str:
@@ -49,7 +49,7 @@ dataset is and what each field means. Your answer is used later as the expected 
 For every field give:
 - its meaning and a semantic type (e.g. "postal code", "currency amount", "ISO date");
 - the expected format: the convention most of its values follow (unit, symbol, case, abbreviation,
-  the word used for missing). Numbers never include thousands separators (66807, not "66,807");
+  the word used for missing). Numbers never include thousands separators (1234567, not "1,234,567");
 - its allowed values if it is categorical (otherwise an empty list);
 - a plausible range if it is numeric (otherwise null);
 - whether an empty value is legitimate;
@@ -86,7 +86,7 @@ Rules:
   * compare_fields: flags `field` where `field` OP `other_field` holds (in the same record/array item).
   * duplicate_records: records identical on `key_fields`.
   * pattern_in: values written in one of the patterns in `values` (digits=9, upper-case=A, lower-case=a,
-    capitalised word=Aa, e.g. "9.9 A.").
+    capitalised word=Aa, e.g. "(555) 123-4567" -> "(9) 9-9", "12-B" -> "9-A").
   * dependency_violation: values of `field` that differ from the usual value among records (or array items)
     that share the same value of `other_field`.
   Fill unused selector properties with null, [] or false.
@@ -95,9 +95,9 @@ Rules:
 - Cite evidence_ids copied exactly from the evidence (e.g. "12:age"). Never invent ids.
 - An empty value is not an issue if the field may be empty, and documented codes are valid values.
 - The target is the field's own convention: a form that most values use consistently is correct
-  (e.g. every percentage written with "%", every code in lower case). Flag the values that break it.
-- Thousands separators are never a convention: the target is the plain number (66807, not "66,807").
-- A placeholder for missing ("N/A", "unknown", "-") is an issue in a field of numbers or dates, or when
+  (e.g. every weight written in kg, every temperature in °C). Flag the values that break it.
+- Thousands separators are never a convention: the target is the plain number (1234567, not "1,234,567").
+- A placeholder for missing ("none", "?", "missing") is an issue in a field of numbers or dates, or when
   several placeholders (or placeholders and empty values) mean the same thing; the target is an empty value.
 - Confidence is 0-1; lower it when a value may be legitimate.
 - No issues is a valid answer when the field is clean."""
@@ -124,8 +124,8 @@ whole records or several fields:
   values that break them;
 - groups of identical records.
 Judge EVERY candidate, by its id:
-- is_issue: for a dependency, true only if A really determines B given what the fields mean (e.g. a
-  postal code determines its city), so the values that break it are errors; false if it is a
+- is_issue: for a dependency, true only if A really determines B given what the fields mean (e.g. an
+  ISBN determines its book title), so the values that break it are errors; false if it is a
   coincidence of this data. For identical records, true only if they are duplicates of one entity,
   not legitimate repeats.
 - issue_type: one of {", ".join(ISSUE_TYPES)} (null when is_issue is false), and an explanation of one or two
@@ -307,8 +307,8 @@ def user_r(part: str, error: str, whole: bool, context_before: str = "", context
 
 # Dependencies: proposed from what the fields mean
 SYSTEM_P = """You know what the fields of a dataset mean. List the dependencies that hold in the real world: field A
-determines field B when every record about the same A must have the same B (e.g. a postal code
-determines its city; an order id determines its order date).
+determines field B when every record about the same A must have the same B (e.g. an ISBN determines
+its book title; an order id determines its order date).
 - Include dependencies the data may break often, e.g. when several sources report on the same thing
   and disagree: those breaks are the errors to find.
 - Do not list coincidences of this data, fields that only narrow each other down, or pairs where B can

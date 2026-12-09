@@ -1,18 +1,17 @@
-"""Type-specific format standardisers (after CleanAgent, Qi, Miao & Wang 2024).
+"""Format standardisers: rewrite dates, phone numbers, e-mails and similar values into one format
+(after CleanAgent, Qi, Miao & Wang 2024).
 
-CleanAgent gives an LLM a library of type-specific cleaning functions (dates, phone numbers, e-mail
-addresses, ...) and lets it choose the function and its target format per column; the library, not the
-model, rewrites the values. Here likewise:
+As in CleanAgent, the FM only chooses; a fixed library of functions rewrites the values:
 
-  suggest()  FM:     for each field, which standardiser fits (or none), its target format and options
-                     (date order for numeric dates, default country code, decimal mark)
-  build()    Python: runs the standardiser over EVERY value of the field; values it cannot read are left
-                     unchanged and listed, never guessed
-  action()   Python: the changes as one Action, previewed and applied only after the analyst approves
+  suggest()  FM:     for each field, which standardiser fits (or none), the target format and options
+                     (day/month order, default country code, decimal mark)
+  build()    Python: runs it on every value of the field; values it cannot read stay as they are and are
+                     listed, never guessed
+  action()   Python: the changes as one fix, shown and applied only after the analyst approves
 
-Standardisers only rewrite how a value is written, never what it says: a value that would need
-information that is not in it (a date without a year, a phone number without a country code when none is
-given) is reported as unreadable.
+A standardiser changes how a value is written, never what it says. A value that would need information it
+does not contain (a date without a year, a phone number with no country code when none is given) is
+reported as unreadable.
 """
 from __future__ import annotations
 
@@ -55,7 +54,7 @@ STANDARDIZERS: dict[str, dict] = {
 
 
 def _year(y: str) -> int | None:
-    """Four digits as written; two digits as in POSIX strptime (69-99 -> 19xx, 00-68 -> 20xx)."""
+    """The year: four digits as written; two digits as Python reads them (69-99 -> 19xx, 00-68 -> 20xx)."""
     if len(y) == 4:
         return int(y)
     if len(y) == 2:
@@ -67,8 +66,8 @@ _NUMERIC_DATE = re.compile(r"^(\d{1,4})\s*([/.\-])\s*(\d{1,2})\s*\2\s*(\d{1,4})$
 
 
 def parse_date(text: str, order: str = "MDY") -> date | None:
-    """A calendar date, or None. Numeric dates are read in `order` (a 4-digit first part is always a year);
-    other forms (month names) through dateutil, accepted only if day, month and year are all written."""
+    """The date, or None. Numeric dates are read in `order` (a first part with 4 digits is always the year).
+    Dates with month names are accepted only if day, month and year are all written."""
     t = text.strip()
     m = _NUMERIC_DATE.match(t)
     try:
@@ -95,7 +94,7 @@ def parse_date(text: str, order: str = "MDY") -> date | None:
 
 
 def infer_date_order(values: list[str]) -> str | None:
-    """MDY or DMY when the values themselves decide it (a first part above 12 means day first), else None."""
+    """MDY or DMY if the values show it (a first part above 12 means the day comes first), else None."""
     firsts, seconds = [], []
     for v in values:
         m = _NUMERIC_DATE.match(v.strip())

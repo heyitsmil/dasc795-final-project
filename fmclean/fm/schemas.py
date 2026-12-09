@@ -1,13 +1,13 @@
 """JSON schemas for each stage's output.
 
-Written to satisfy the strictest provider (OpenAI strict mode): every property is required,
-additionalProperties is false everywhere, and "optional" values are nullable instead of absent.
+Written for the strictest provider (OpenAI strict mode): every property is required, no extra properties
+are allowed, and an optional value is given as null rather than left out.
 """
 from fmclean.selectors import KINDS, OPS
 
 ISSUE_TYPES = [
     "missing_value",        # value absent where one is expected
-    "disguised_missing",    # placeholder standing in for missing ("N/A", "UNK", 0000-00-00, 999)
+    "disguised_missing",    # placeholder standing in for missing ("none", "UNK", 0000-00-00, 999)
     "format_inconsistency", # same kind of value written in different formats
     "whitespace_or_case",   # stray spaces, inconsistent capitalisation
     "typo_variant",         # misspelling of a value that appears elsewhere
@@ -31,8 +31,8 @@ def _nullable(t: str) -> dict:
 
 
 def _nullable_enum(values: list[str]) -> dict:
-    """One of `values`, or null. Written as anyOf: Claude's structured outputs reject an enum combined
-    with a type list (["string", "null"]); anyOf is accepted by Claude, OpenAI strict mode and Gemini."""
+    """One of `values`, or null. Written with anyOf because Claude rejects an enum with a list of types
+    (["string", "null"]); anyOf works for Claude, OpenAI strict mode and Gemini."""
     return {"anyOf": [{"type": "string", "enum": list(values)}, {"type": "null"}]}
 
 
@@ -117,7 +117,7 @@ ISSUES = {
     },
 }
 
-# v7: Stage B judges the candidates Python found (fmclean/candidates.py) and may add issues they missed.
+# Stage B judges the candidates Python found (candidates.py) and may add issues they missed.
 JUDGED_ISSUES = {
     "type": "object",
     "additionalProperties": False,

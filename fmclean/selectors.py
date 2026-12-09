@@ -1,9 +1,9 @@
-"""Selectors: how the FM says WHICH cells an issue affects, without listing them.
+"""Selectors: how the FM says which cells an issue affects, without listing them.
 
-The FM sees only a sample; its selector runs here over the full data. That gives exact
-affected counts and a cell set to score against ground truth.
+The FM sees only a sample of the values; its selector is run here on all of them. That gives the exact
+cells affected, which can be counted, fixed and scored.
 
-Every selector is a flat dict (so it fits a strict JSON schema):
+A selector is a flat dict (so it fits a strict JSON schema):
   kind          one of KINDS
   field         the field it applies to
   pattern       regex (Python `re.search`; write ^...$ anchors yourself)   [regex_match, regex_not_match]
@@ -13,9 +13,9 @@ Every selector is a flat dict (so it fits a strict JSON schema):
   other_field   second field                                              [compare_fields]
   op            <, <=, >, >=, ==, !=   "flag `field` where field OP other_field"   [compare_fields]
   key_fields    fields that together identify a duplicate                 [duplicate_records]
-                value patterns, as written by structure.pattern ("9.9 A.")  [pattern_in, in `values`]
-  other_field   for dependency_violation: the field that determines `field`; flags cells of `field` that
-                differ from the majority value among records (or array elements) sharing other_field's value
+                value patterns, as written by structure.pattern ("(9) 9-9")  [pattern_in, in `values`]
+  other_field   for dependency_violation: the field that determines `field`; flags the values of `field`
+                that differ from the majority among records with the same value of other_field
   include_empty whether "" counts as missing                              [null_like]
 """
 from __future__ import annotations
@@ -41,7 +41,8 @@ class SelectorError(ValueError):
 
 
 def _comparable(v: Any) -> float | None:
-    """Numbers as-is; dates (YYYYMMDD, YYYY-MM-DD, MM/DD/YYYY) as ordinal days."""
+    """A value as something that can be compared: a number stays a number; a date (YYYYMMDD, YYYY-MM-DD,
+    MM/DD/YYYY) becomes a day count."""
     x = to_number(v)
     s = as_text(v).strip()
     if re.fullmatch(r"(19|20)\d{6}", s):
@@ -60,7 +61,7 @@ def _comparable(v: Any) -> float | None:
 
 
 def _sibling(path: str, f: str, other: str) -> str | None:
-    """Path of `other` in the same record/array element as `path` (a cell of field `f`)."""
+    """The path of field `other` in the same record (or JSON list item) as `path`, a cell of field `f`."""
     idx = re.findall(r"\[(\d+)\]", path)
     parts = other.split("[]")
     if len(parts) - 1 > len(idx):

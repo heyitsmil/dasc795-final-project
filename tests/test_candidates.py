@@ -39,7 +39,7 @@ def test_prompts_use_no_example_from_the_benchmarks():
 
 
 def test_prompt_version_and_cross_prompt_has_no_candidates():
-    assert PROMPT_VERSION == "v18"
+    assert PROMPT_VERSION == "v19"
     assert "Judge EVERY candidate" in SYSTEM_B and "candidate" not in SYSTEM_B_CROSS.lower()
     assert "Candidates found by statistics" in user_b({}, None, [], "tabular", candidates=[])
 
@@ -241,3 +241,11 @@ def test_a_proposal_already_found_by_the_statistics_is_not_repeated():
     res = FMResult(data={"dependencies": [{"determinant": "a", "dependent": "b", "reason": "r", "confidence": 1}]},
                    raw_text="", schema_valid=True)
     assert proposed_dependencies(ds, res, {("a", "b")}) == ([], [])
+
+
+def test_labelled_examples_outrank_the_field_profile():
+    """v19: when labelled examples are given, the prompt says to follow them over the field profile."""
+    from fmclean.fm.prompts import _examples
+    assert _examples(None) == ""
+    text = _examples([{"value": "12.0 oz.", "verdict": "error", "corrected": "12"}])
+    assert "disagree with the field profile" in text and "follow the examples" in text

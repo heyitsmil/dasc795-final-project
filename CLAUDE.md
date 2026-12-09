@@ -34,7 +34,7 @@ Labelled examples (few-shot) are optional in Stages B and C.
   label sheets with model output.
 - Labelled examples come only from records outside dev and test (the "rest" split).
 - Analyst feedback is per session; never carry it across datasets or between dev and test.
-- Prompts are frozen at v18. Any prompt change means a new `PROMPT_VERSION` in `fmclean/fm/prompts.py`, a
+- Prompts are frozen at v19. Any prompt change means a new `PROMPT_VERSION` in `fmclean/fm/prompts.py`, a
   line in `docs/prompt_versions.md`, and new dev runs.
 
 ## Working conventions

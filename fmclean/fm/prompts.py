@@ -9,7 +9,7 @@ import json
 from fmclean.fm.schemas import ACTION_OPS, ISSUE_TYPES
 from fmclean.selectors import KINDS
 
-PROMPT_VERSION = "v18"  # saved with every result; change it when a prompt changes (history: docs/prompt_versions.md)
+PROMPT_VERSION = "v19"  # saved with every result; change it when a prompt changes (history: docs/prompt_versions.md)
 
 
 def _feedback(feedback: str | None) -> str:
@@ -33,7 +33,8 @@ def _examples(examples: list[dict] | None) -> str:
     if not examples:
         return ""
     return ("Examples from other records of this field, labelled by a person (learn from them what counts "
-            "as an error and how it is corrected; do not judge them):\n"
+            "as an error and how it is corrected; do not judge them; where they disagree with the field profile "
+            "about the correct form, follow the examples):\n"
             "<examples>\n" + "\n".join(_j(e) for e in examples) + "\n</examples>\n\n")
 
 

@@ -1,7 +1,7 @@
 # Prompt versions
 
 History of `PROMPT_VERSION` in `fmclean/fm/prompts.py`. Every result file records the version it was made with.
-The first test run used v16 (frozen); the final rerun uses v18 (frozen before any paid call).
+The first test run used v16 (frozen); the final rerun uses v19 (frozen before the dev screening).
 
 | Version | What changed |
 |---|---|
@@ -22,3 +22,4 @@ The first test run used v16 (frozen); the final rerun uses v18 (frozen before an
 | v16 | one new call (B:authority), only when dependency fixes exist: the FM says which sources are authoritative for which entities (an organisation's own site about its own products); Python checks it against the other sources. All other prompts are unchanged |
 | v17 | after the final test: simpler wording for the documentation, feedback and examples blocks; Stage A shortened to a list, without the mixed-forms rule (Python decides it for Stage B) and without the ounces example; Stage B shortened, without dataset examples (ounces, "98%", "empty", lower-case states) and with the mixed-forms rule stated once; dependency and duplicate judging written as a list; B:cross, C and Why in plainer words (C: "applied exactly as written"); grouping prompts S1 and S2 written as lists; F and R in plainer words (R keeps its one-shot example); P and S written as lists (S: "trusted" instead of "authoritative") |
 | v18 | before the final rerun (no model called yet): examples that matched benchmark data replaced by ones that match none. Stage B convention example: weights in kg and temperatures in °C (was "%" and lower-case codes: Hospital, Beers); thousands-separator example in Stages A and B: 1234567 / "1,234,567" (was a Movies value); placeholder examples in Stage B: "none", "?", "missing" (was "N/A": Beers); dependency example in B:dependencies and B:propose: an ISBN determines its book title (was postal code → city: Hospital); pattern example in Stage B selectors: "(555) 123-4567" -> "(9) 9-9", "12-B" -> "9-A" (was "9.9 A.", the shape of 154 Beers values). No rule changed. |
+| v19 | before the final rerun, after one dev smoke run (Claude Haiku 5.5, Beers, 32 examples) and a look at the earlier dev runs: one rule added to the labelled-examples block (Stages B and C): where the examples disagree with the field profile about the correct form, follow the examples. In 2 of 4 dev runs the fix followed Stage A's format instead of the labelled corrections (`12.0` or `12.0 oz` where the examples show `12`). Same principle as the feedback block (a person's input overrides the model's defaults). No other change. |

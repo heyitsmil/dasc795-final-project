@@ -3,8 +3,8 @@
 Every source the project relies on, and where it is used. Bibliographic details were checked on
 2026-10-22 against Crossref (DOIs) or the publisher/arXiv page. BibTeX for all entries: `docs/references.bib`.
 
-Our own design choices (the 0.05 margin, the number of runs per model, the 300-row selection sample) are not
-taken from a paper; they are stated as decisions in the methods, with the references below as motivation.
+Our own design choices (the models compared, the number of labelled examples, the 300-record dev split) are not
+taken from a paper; they were made on the dev split, with the references below as motivation.
 
 ## Related work (from the proposal)
 

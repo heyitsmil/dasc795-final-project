@@ -1,0 +1,6 @@
+config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+gpt-6-luna (few-shot 32),gpt-6-luna,gpt-6-luna,v19,32,both,hospital,600,0,170,170,139,0.9392,0.9304,0.8383,0.8819,303,273,254,0.9304,0.8383,0.8819,176,0,1.0,0.053,1.94,245.2
+gpt-6-luna (few-shot 32),gpt-6-luna,gpt-6-luna,v19,32,both,flights,600,0,25,25,20,0.6067,0.8447,0.2806,0.4213,1240,412,348,0.855,0.2806,0.4226,35,0,1.0,0.0196,2.22,124.9
+gpt-6-luna (few-shot 32),gpt-6-luna,gpt-6-luna,v19,32,both,beers,600,0,23,23,22,0.9995,0.7311,0.7196,0.7253,1077,1060,775,1.0,0.9782,0.989,36,0,1.0,0.017,2.63,108.4
+gpt-6-luna (few-shot 32),gpt-6-luna,gpt-6-luna,v19,32,both,movies,600,0,19,19,7,0.8831,0.9472,0.769,0.8488,606,492,466,0.3659,0.15,0.2128,40,0,1.0,0.0221,2.92,109.7
+gpt-6-luna (few-shot 32),gpt-6-luna,gpt-6-luna,v19,32,both,hospital_json,600,0,163,163,130,0.941,0.973,0.8317,0.8968,303,259,252,0.973,0.8317,0.8968,167,0,1.0,0.0531,1.95,247.2

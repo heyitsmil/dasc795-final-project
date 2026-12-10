@@ -6,6 +6,7 @@ Reads dev and rest records only.
 """
 from __future__ import annotations
 
+import csv
 import collections
 import datetime as dt
 import json
@@ -25,6 +26,24 @@ MOJIBAKE = re.compile("[̀-ͯ�]|Ã|â€")
 SPREADSHEET = re.compile(r"^(\d{1,2}-[A-Z][a-z]{2}|[A-Z][a-z]{2}-\d{1,2})$")
 ISSN = re.compile(r"^\d{4}-\d{3}[\dX]$")
 
+
+
+def crossref_lines() -> list[str]:
+    """The Crossref check of the publication years, from eval/results/rayyan_years.csv
+    (written by scripts/check_rayyan_years.py). Empty if that file is missing."""
+    path = ROOT / "eval/results/rayyan_years.csv"
+    if not path.exists():
+        return []
+    rows = [r for r in csv.DictReader(path.open()) if r["changed"] == "True"]
+    found = [r for r in rows if r["found"] == "True"]
+    dirty = sum(r["matches_dirty"] == "True" for r in found)
+    clean = sum(r["matches_clean"] == "True" for r in found)
+    both = sum(r["matches_dirty"] == "True" and r["matches_clean"] == "True" for r in found)
+    return [f"- **Publication years (Crossref).** The titles of the {len(rows)} changed dates were looked up in the "
+            "Crossref API (api.crossref.org/works, title search; `python -m scripts.check_rayyan_years`). "
+            f"{len(found)} were found. The Crossref year matches the dirty date for **{dirty}** of them and the clean "
+            f"date for **{clean}**; {both} of these {clean} match both (the search returned more than one year), so "
+            f"{clean - both} supports only the clean file. Per record: `eval/results/rayyan_years.csv`.", ""]
 
 def misparse(text: str) -> str:
     """The clean file's date rule: 'a/b/c' read as YY/MM/DD and written as M/D/YY, if that is a valid date."""
@@ -133,15 +152,7 @@ def report() -> str:
               f"dates the clean year is the dirty month (`8/1/14`, August 2014, becomes `1/14/08`, 2008), so "
               f"{a['in_2001']} of the {a['dates_changed']} articles are dated to 2001, the year of every dirty date in January.", "",
               "### Checks outside the data (2026-12-02)", "",
-              "- **Publication years (Crossref).** Six titles with changed dates were looked up in the Crossref API "
-              "(api.crossref.org/works, title search); four were found with matching titles, two lookups failed (rate "
-              "limit). All four match the dirty year, none the clean year:", "",
-              "  | Title (start) | Dirty | Clean | Crossref |",
-              "  |---|---|---|---|",
-              "  | Clinical course of patients with aspirin-exacerbated respiratory disease | 1/1/14 (2014) | 1/14/01 (2001) | 2014 |",
-              "  | An internet-based program to enhance motivation to change in females with symptoms of an eating disorder | 1/1/14 (2014) | 1/14/01 (2001) | 2013 (online before print) |",
-              "  | Timely access to specialist medical oncology services closer to home for rural patients | 8/1/14 (2014) | 1/14/08 (2008) | 2014 |",
-              "  | Reporting methods in studies developing prognostic models in cancer: a review | 1/1/10 (2010) | 1/10/01 (2001) | 2010 |", "",
+              *crossref_lines(),
               "- **The files are the official ones.** `dirty.csv` and `clean.csv` are byte-identical (git blob hashes "
               "`161b58a8…`, `bf5bd10e…`) to `datasets/rayyan/` in github.com/BigDaMa/raha, both at the cited commit "
               "`7be1334b` and at `master`. Since they were added (commit `8c1c5d6b`, 2019-11-12) they changed once "

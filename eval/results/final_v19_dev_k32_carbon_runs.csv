@@ -1,0 +1,6 @@
+config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+gemini-4-carbon (few-shot 32),gemini-4-carbon,gemini-4-carbon,v19,32,both,hospital,300,0,114,114,103,1.0,1.0,0.9671,0.9833,152,147,147,1.0,0.9671,0.9833,116,1,0.9914,2.6283,,423.6
+gemini-4-carbon (few-shot 32),gemini-4-carbon,gemini-4-carbon,v19,32,both,flights,300,0,15,15,12,0.7201,0.816,0.2879,0.4256,601,212,173,0.8398,0.2879,0.4287,24,0,1.0,1.1578,,0.1
+gemini-4-carbon (few-shot 32),gemini-4-carbon,gemini-4-carbon,v19,32,both,beers,300,0,19,19,17,0.9936,0.9962,0.9706,0.9833,545,531,529,0.9975,0.962,0.9794,33,0,1.0,1.2227,,0.2
+gemini-4-carbon (few-shot 32),gemini-4-carbon,gemini-4-carbon,v19,32,both,movies,300,0,19,19,10,0.9521,0.9597,0.8111,0.8792,323,273,262,0.5217,0.1644,0.25,40,0,1.0,2.76,,0.3
+gemini-4-carbon (few-shot 32),gemini-4-carbon,gemini-4-carbon,v19,32,both,hospital_json,300,0,118,118,111,1.0,1.0,0.9671,0.9833,152,147,147,1.0,0.9671,0.9833,116,0,1.0,3.5869,,0.2

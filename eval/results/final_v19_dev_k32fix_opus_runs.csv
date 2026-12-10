@@ -1,0 +1,6 @@
+config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+claude-opus-5-5 (few-shot 32) (fix only),claude-opus-5-5,claude-opus-5-5,v19,32,fix,hospital,300,0,119,119,111,0.9075,0.9733,0.9605,0.9669,152,150,146,0.9733,0.9605,0.9669,118,0,1.0,2.0423,3.24,182.3
+claude-opus-5-5 (few-shot 32) (fix only),claude-opus-5-5,claude-opus-5-5,v19,32,fix,flights,300,0,14,14,14,0.5665,0.7417,0.3344,0.461,601,271,201,0.7585,0.3344,0.4642,22,0,1.0,0.5846,4.74,14.9
+claude-opus-5-5 (few-shot 32) (fix only),claude-opus-5-5,claude-opus-5-5,v19,32,fix,beers,300,0,21,21,20,0.9733,0.9851,0.9706,0.9778,545,537,529,0.983,0.962,0.9724,32,0,1.0,0.7141,3.24,65.5
+claude-opus-5-5 (few-shot 32) (fix only),claude-opus-5-5,claude-opus-5-5,v19,32,fix,movies,300,0,13,13,3,0.8801,0.9791,0.7245,0.8327,323,239,234,0.6154,0.1096,0.186,34,0,1.0,0.8886,3.82,15.5
+claude-opus-5-5 (few-shot 32) (fix only),claude-opus-5-5,claude-opus-5-5,v19,32,fix,hospital_json,300,0,118,118,112,0.9102,0.98,0.9671,0.9735,152,150,147,0.98,0.9671,0.9735,117,0,1.0,2.0685,3.1,63.9

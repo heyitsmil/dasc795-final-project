@@ -1,0 +1,6 @@
+config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+gemini-3.8-flash (few-shot 32),gemini-3.8-flash,gemini-3.8-flash,v19,32,both,hospital,600,0,154,154,131,0.9849,1.0,0.8614,0.9255,303,261,261,1.0,0.8614,0.9255,167,0,1.0,0.7714,4.67,711.9
+gemini-3.8-flash (few-shot 32),gemini-3.8-flash,gemini-3.8-flash,v19,32,both,flights,600,0,17,17,13,0.7303,0.7989,0.4871,0.6052,1240,756,604,0.8043,0.4871,0.6067,25,0,1.0,0.2322,11.14,259.5
+gemini-3.8-flash (few-shot 32),gemini-3.8-flash,gemini-3.8-flash,v19,32,both,beers,600,0,15,15,14,0.9131,0.9944,0.8273,0.9032,1077,896,891,0.9938,0.7748,0.8707,26,0,0.9615,0.2424,6.87,395.5
+gemini-3.8-flash (few-shot 32),gemini-3.8-flash,gemini-3.8-flash,v19,32,both,movies,600,0,16,16,8,0.9528,0.998,0.8432,0.9141,606,512,511,0.8571,0.06,0.1121,37,0,1.0,0.3459,11.01,428.9
+gemini-3.8-flash (few-shot 32),gemini-3.8-flash,gemini-3.8-flash,v19,32,both,hospital_json,600,0,159,159,131,0.9781,1.0,0.8482,0.9179,303,257,257,1.0,0.8482,0.9179,168,0,1.0,0.8341,5.01,830.0

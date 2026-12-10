@@ -1,0 +1,11 @@
+config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+gemini-3.8-flash,gemini-3.8-flash,gemini-3.8-flash,v19,0,,hospital,300,0,119,119,98,0.9967,0.9862,0.9408,0.963,152,145,143,0.9862,0.9408,0.963,117,0,1.0,0.4447,,0.2
+gemini-3.8-flash,gemini-3.8-flash,gemini-3.8-flash,v19,0,,flights,300,0,13,13,12,0.5671,0.8008,0.3344,0.4718,601,251,201,0.8204,0.3344,0.4752,21,0,1.0,0.142,,0.1
+gemini-3.8-flash,gemini-3.8-flash,gemini-3.8-flash,v19,0,,beers,300,0,16,16,15,0.8389,0.2127,0.1596,0.1824,545,409,87,0.9093,0.8812,0.8951,27,0,1.0,0.1947,,0.2
+gemini-3.8-flash,gemini-3.8-flash,gemini-3.8-flash,v19,0,,movies,300,0,12,12,5,0.8468,0.9265,0.7028,0.7993,323,245,227,0.0526,0.0137,0.0217,33,0,1.0,0.2576,,0.6
+gemini-3.8-flash,gemini-3.8-flash,gemini-3.8-flash,v19,0,,hospital_json,300,0,114,114,100,0.9967,0.9862,0.9408,0.963,152,145,143,0.9862,0.9408,0.963,116,0,1.0,0.5136,,0.3
+gemini-3.1-pro,gemini-3.1-pro,gemini-3.1-pro-preview,v19,0,,hospital,300,0,61,23,23,0.8496,1.0,0.7303,0.8441,152,111,111,1.0,0.7303,0.8441,63,49,0.2222,0.4825,,2.0
+gemini-3.1-pro,gemini-3.1-pro,gemini-3.1-pro-preview,v19,0,,flights,300,0,4,4,4,0.4866,0.8249,0.2978,0.4377,601,217,179,0.8249,0.2978,0.4377,12,6,0.5,0.1635,,0.6
+gemini-3.1-pro,gemini-3.1-pro,gemini-3.1-pro-preview,v19,0,,beers,300,0,17,17,16,0.5805,0.9072,0.3945,0.5499,545,237,215,0.8125,0.2162,0.3415,28,2,0.9286,0.458,,0.4
+gemini-3.1-pro,gemini-3.1-pro,gemini-3.1-pro-preview,v19,0,,movies,300,0,15,15,10,0.535,0.6972,0.7059,0.7015,323,327,228,0.0198,0.0274,0.023,34,4,0.8824,0.5874,,0.6
+gemini-3.1-pro,gemini-3.1-pro,gemini-3.1-pro-preview,v19,0,,hospital_json,300,0,4,4,4,0.3568,1.0,0.2171,0.3568,152,33,33,1.0,0.2171,0.3568,24,22,0.0833,0.147,,2.1

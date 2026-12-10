@@ -42,11 +42,6 @@ To use a real model, copy `.env.example` to `.env` and add your API keys; the mo
 
 A step-by-step guide to every tab is in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
-Other tabs: **Group categories** (values that mean the same thing, e.g. `Lab` and `Labrador`),
-**Standardise formats** (dates, phone numbers, ...) and **Feedback** (reasons, questions and comments,
-passed to the model within the session). *Learn from my decisions* uses the values you accepted, changed
-or rejected as labelled examples. A JSON file that doesn't parse is offered a repair.
-
 ## Layout
 
 ```
@@ -93,7 +88,45 @@ python -m eval.run_cleaning --models <names> --split test --final       # the fi
 
 Results go to `eval/results/`. Model answers are cached, so rerunning a finished run is free.
 
-**Results:** to be added after the final run.
+## Results
+
+Prompts frozen at v19. Each finalist was run once on the test splits (600 records per dataset) at the
+setting chosen on dev, with 32 labelled examples per field. Every recommended change is accepted. The
+score is strict cleaning F1: a cell counts as cleaned only if it now holds exactly the clean value.
+
+| Model (examples in) | Hospital | Flights | Beers | Movies | Hospital-JSON | Mean | Cost (5 datasets) | Time (5 datasets) |
+|---|---|---|---|---|---|---|---|---|
+| **Gemini 3.8 Flash** (both stages), default | .926 | .605 | .903 | .914 | .918 | .853 | $2.43 | 44 min |
+| Claude Opus 5.5 (fixing) | .934 | .571 | .989 | .856 | .929 | .856 | $8.75 | 18 min |
+| Claude Haiku 5.5 (both stages), budget option | .827 | .604 | .952 | .853 | .877 | .822 | $0.29 | 15 min |
+| GPT-6 Luna (both stages) | .882 | .421 | .725 | .849 | .897 | .755 | $0.16 | 14 min |
+
+- **Default model:** Gemini 3.8 Flash is level with Claude Opus 5.5 at about a quarter of the cost. Claude
+  Haiku 5.5 is 0.031 lower, at an eighth of the cost and a third of the time.
+- **Errors that need meaning:** every finalist finds 62–76% of the injected meaning errors in the vet-visit
+  table and 92–98% in the nested JSON, against 40% for the rule baseline. On openFDA, every finalist places 36
+  of the 44 drug names that differ by meaning in the correct group; the baseline places 1.
+- **Tables and nested JSON:** each finalist's Hospital and Hospital-JSON scores are at most 0.05 apart.
+- **Labelled examples:** on dev, 32 examples per field raise every model's mean by 0.12 to 0.26, more than
+  the gap between models.
+- **What is left for the analyst:** mainly fixes that need other records (Flights: times only another
+  site's record holds), a value inside another field, and formats the examples did not settle.
+- **Case study:** one analyst (the author) cleaned a pet-name survey with no clean version. The four review
+  rounds took 90 active minutes and cost $2.19; the analyst rejected no fix. A breed grouping session followed
+  (68 minutes, $2.15); after the analyst added ten categories, 627 of the 636 distinct spellings were mapped.
+
+Files in `eval/results/`:
+
+| What | File |
+|---|---|
+| Test runs | `final_v19_test_k32*_summary.md` (one per finalist) |
+| Dev runs (model choice) | `final_v19_dev_*_summary.md` |
+| Meaning vs syntactic errors, openFDA | `final_v19_semantic_summary.md` |
+| What is left, per dataset | `final_v19_test_gaps.md` |
+| Case study | `case_study_petnames.md`, `case_study_decisions.jsonl` |
+| Rayyan audit | `rayyan_audit.md` |
+
+Older files (`cleaning_*`, `fewshot_*`, `debug_*`, `cases_*`) come from earlier prompt versions and development and are not reported.
 
 ## Techniques
 

@@ -1,0 +1,16 @@
+config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v19,0,,hospital,300,0,127,127,104,0.8268,0.7722,0.9145,0.8373,152,180,139,0.7722,0.9145,0.8373,127,0,1.0,0.0583,2.15,206.8
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v19,0,,flights,300,0,13,13,10,0.4026,0.8028,0.1897,0.3069,601,142,114,0.8382,0.1897,0.3094,23,0,1.0,0.018,4.56,81.4
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v19,0,,beers,300,0,20,20,14,0.8411,0.3051,0.1853,0.2306,545,331,101,0.3061,0.2399,0.269,31,0,1.0,0.0214,3.29,53.0
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v19,0,,movies,300,0,22,22,7,0.8339,0.9234,0.709,0.8021,323,248,229,0.1364,0.0411,0.0632,43,0,1.0,0.0299,2.88,74.9
+claude-haiku-5-5,claude-haiku-5-5,claude-haiku-5-5,v19,0,,hospital_json,300,0,127,127,104,0.8098,0.7368,0.9211,0.8187,152,190,140,0.7368,0.9211,0.8187,126,0,1.0,0.0605,2.38,196.4
+claude-sonnet-5-5,claude-sonnet-5-5,claude-sonnet-5-5,v19,0,,hospital,300,0,122,122,107,0.8172,0.7647,0.9408,0.8437,152,187,143,0.7647,0.9408,0.8437,122,0,1.0,0.8351,2.2,162.0
+claude-sonnet-5-5,claude-sonnet-5-5,claude-sonnet-5-5,v19,0,,flights,300,0,13,13,13,0.5671,0.8008,0.3344,0.4718,601,251,201,0.8204,0.3344,0.4752,21,0,1.0,0.2238,3.23,53.4
+claude-sonnet-5-5,claude-sonnet-5-5,claude-sonnet-5-5,v19,0,,beers,300,0,20,20,19,0.8207,0.2826,0.167,0.2099,545,322,91,0.3013,0.2162,0.2517,29,0,1.0,0.2761,2.44,62.1
+claude-sonnet-5-5,claude-sonnet-5-5,claude-sonnet-5-5,v19,0,,movies,300,0,11,10,6,0.8384,0.8833,0.7028,0.7828,323,257,227,0.0323,0.0137,0.0192,32,0,1.0,0.3631,2.08,71.2
+claude-sonnet-5-5,claude-sonnet-5-5,claude-sonnet-5-5,v19,0,,hospital_json,300,0,129,129,112,0.8686,0.8614,0.9408,0.8994,152,166,143,0.8614,0.9408,0.8994,128,0,1.0,0.8797,1.89,156.1
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v19,0,,hospital,300,0,118,118,104,0.9967,0.9724,0.9276,0.9495,152,145,141,0.9724,0.9276,0.9495,117,0,1.0,1.8012,2.46,233.3
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v19,0,,flights,300,0,14,14,14,0.5665,0.7417,0.3344,0.461,601,271,201,0.7585,0.3344,0.4642,22,0,1.0,0.5269,4.89,89.4
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v19,0,,beers,300,0,21,21,18,0.8601,0.3376,0.1927,0.2453,545,311,105,0.3608,0.2494,0.2949,32,0,1.0,0.6829,3.47,117.5
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v19,0,,movies,300,0,13,13,6,0.8801,0.8731,0.7028,0.7787,323,260,227,0.0294,0.0137,0.0187,34,0,1.0,0.8115,4.19,111.1
+claude-opus-5-5,claude-opus-5-5,claude-opus-5-5,v19,0,,hospital_json,300,0,118,118,102,0.9102,0.8125,0.9408,0.872,152,176,143,0.8125,0.9408,0.872,117,0,1.0,1.8106,2.62,224.7

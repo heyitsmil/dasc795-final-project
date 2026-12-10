@@ -71,7 +71,7 @@ def _parse_json(text: str) -> Any:
 class FMClient:
     """What every provider shares: saving answers, logging, checking the schema. Each adapter adds _call()."""
 
-    def __init__(self, spec: ModelSpec, cache_dir: str | Path | None = None, log_path: str | Path = "logs/fm_calls.jsonl",
+    def __init__(self, spec: ModelSpec, cache_dir: str | Path | None = None, log_path: str | Path | None = None,
                  use_cache: bool = True, cache_only: bool | None = None):
         """cache_only: answer only from saved answers; anything not saved returns an error and is never sent,
         so it costs nothing. Default: the FMCLEAN_CACHE_ONLY environment variable (to re-run saved results)."""
@@ -79,7 +79,8 @@ class FMClient:
         self.cache_only = bool(os.environ.get("FMCLEAN_CACHE_ONLY")) if cache_only is None else cache_only
         # Saved outside the project by default: a synced folder (e.g. iCloud Documents) can make it slow.
         self.cache_dir = Path(cache_dir or os.environ.get("FMCLEAN_CACHE_DIR") or Path.home() / ".cache" / "cs795" / "fm")
-        self.log_path = Path(log_path)
+        # The call log; FMCLEAN_CALL_LOG moves it (the tests send theirs to a temporary file).
+        self.log_path = Path(log_path or os.environ.get("FMCLEAN_CALL_LOG", "logs/fm_calls.jsonl"))
         self.use_cache = use_cache
 
     # -- adapters override this --------------------------------------------------------
@@ -193,14 +194,19 @@ class OpenAIClient(FMClient):
                 "output_tokens": resp.usage.completion_tokens, "stop_reason": choice.finish_reason}
 
 
+GEMINI_TIMEOUT_S = 900  # the slowest call logged took about 600 s; a call that hangs longer is given up
+
+
 class GeminiClient(FMClient):
     """Gemini. params: thinking_budget (optional), max_tokens. Reads GEMINI_API_KEY (or GOOGLE_API_KEY)."""
 
     def __init__(self, spec: ModelSpec, **kw):
         super().__init__(spec, **kw)
         from google import genai
+        from google.genai import types
         self._genai = genai
-        self._client = genai.Client()
+        # Without a time limit a stalled request can hang the app; a timed-out call is recorded as an error.
+        self._client = genai.Client(http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_S * 1000))
 
     def _call(self, system, user, schema, schema_name):
         from google.genai import types

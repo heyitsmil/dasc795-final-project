@@ -18,9 +18,12 @@ the offline demo model, a rule-based stand-in for trying the interface.
    pick a sample.
 2. Optional: under **Knowledge for the model**, add documentation of the data (what each field means, codes,
    units, valid values). It helps the model read the fields; it should not list the errors to find.
-3. Optional: under **Advanced settings**, choose the model. The default is `gemini-3.8-flash`;
-   `claude-haiku-5-5` is cheaper and faster, and slightly lower in quality. **Learn from my decisions** (on by
-   default) gives the values you accept, edit or reject to the model as examples.
+3. Optional: under **Advanced settings**, choose the model. The online version offers `gemini-3.8-flash`, the
+   default, and the offline demo model. On your own computer the app also offers `claude-haiku-5-5`,
+   `claude-opus-5-5`, `gpt-6-luna` (each when its API key is set) and `llama-3.1-8b` (local, with Ollama);
+   `claude-haiku-5-5` is cheaper and faster than the default, and slightly lower in quality.
+   **Learn from my decisions** (on by default) gives the values you accept, edit or reject to the model as
+   examples.
 
 The sidebar shows the number of records and fields, the current stage, and the model calls and cost so far.
 
@@ -71,6 +74,8 @@ first. The table at the top lists the fields that could be grouped and their sta
    (for example *Other dog breed*) for values the list does not cover; otherwise they go to *Unknown*.
 3. Click **Map all values to these categories**. Spelling variants are merged first; the model maps the rest in
    batches.
+   If some values could not be sent or mapped (for example the provider returned an error), a red note says
+   how many, and **Map the N unmapped values again** maps just those, keeping your list and the other mappings.
 4. Check the result: **2. Result by category** shows how many values each category got (look at *Unknown*
    first), and in **3. Check the mappings** you can change any value's category.
 5. Choose where to write the result (a new column, `<field>_standardized`, or in place) and click **Apply

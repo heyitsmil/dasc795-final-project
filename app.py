@@ -8,6 +8,7 @@ Without an API key it runs the offline demo model. Every decision is saved to lo
 from __future__ import annotations
 
 import hashlib
+from collections import Counter
 import json
 import os
 import tempfile
@@ -36,9 +37,9 @@ ROOT = Path(__file__).resolve().parent
 DECISION_LOG = Path(os.environ.get("FMCLEAN_DECISION_LOG", ROOT / "logs" / "decisions.jsonl"))
 KNOWLEDGE = ROOT / "knowledge"
 SELECTED = ROOT / "eval" / "results" / "selected_models.json"
-# The default model: the best at writing fixes in the final evaluation (see README). A cheaper option per
-# format, from the model screening, is shown next to it.
-DEFAULT_MODEL = "claude-opus-5-5"
+# The default model, chosen on dev by the rule in the paper (best mean cleaning F1, ties within 0.02 go to the
+# cheaper model) and confirmed on test with prompt v19. Claude Haiku 5.5 is the cheaper, faster option.
+DEFAULT_MODEL = "gemini-3.8-flash"
 SAMPLES = {  # name -> (file, loader options, documentation file)
     "Debug set (vet visits, CSV)": (ROOT / "data/injected/debug_dirty.csv", {"id_column": "visit_id"}, "vet_visits.md"),
     "Vet visits (nested JSON)": (ROOT / "data/injected/vet_visits_dirty.json", {"id_key": "visit_id"}, "vet_visits.md"),
@@ -55,18 +56,44 @@ STATUS_STYLE = {"accepted": ("✅", "green"), "modified": ("✏️", "orange"), 
 
 st.set_page_config(page_title="FM data cleaner", page_icon="🧹", layout="wide")
 load_env()
+
+
+def secrets_to_env() -> None:
+    """On Streamlit Community Cloud the API keys are in the app's Secrets, not in a .env file."""
+    try:
+        items = dict(st.secrets)
+    except Exception:  # no secrets file: running locally
+        return
+    for k, v in items.items():
+        if isinstance(v, str) and k.isupper() and not os.environ.get(k):
+            os.environ[k] = v
+
+
+secrets_to_env()
 ss = st.session_state
+# The public online version (FMCLEAN_PUBLIC=1 in its Secrets) offers only the default model, takes smaller files
+# and limits what one session can spend; after that the offline demo model takes over. Run locally for more.
+PUBLIC = os.environ.get("FMCLEAN_PUBLIC") == "1"
+PUBLIC_MODELS = ["gemini-3.8-flash"]
+PUBLIC_MAX_RECORDS = 2000
+PUBLIC_SESSION_USD = 1.0
 
 
 # ---------------------------------------------------------------------------------- helpers
+# The models offered to the analyst: the four finalists of the evaluation, default first, then a local model
+# (data never leaves the computer). The offline demo is added last. eval/models.json keeps every model tested.
+OFFERED = ["gemini-3.8-flash", "claude-haiku-5-5", "claude-opus-5-5", "gpt-6-luna", "llama-3.1-8b"]
+
+
 def models() -> list[ModelSpec]:
     cfg = json.loads((ROOT / "eval" / "models.json").read_text())
-    specs = [ModelSpec.from_dict(m) for m in cfg["models"]]
-    return [s for s in specs if s.model != "TODO" and has_credentials(s.provider)] + [FAKE]
+    specs = {m["name"]: ModelSpec.from_dict(m) for m in cfg["models"]}
+    offered = [specs[n] for n in (PUBLIC_MODELS if PUBLIC else OFFERED) if n in specs]
+    return [s for s in offered if s.model != "TODO" and has_credentials(s.provider)] + [FAKE]
 
 
 def reset_review() -> None:
-    for k in ("result", "recs", "decisions", "why", "editing", "applied", "changes", "std", "formats"):
+    for k in ("result", "recs", "decisions", "why", "editing", "applied", "changes", "std", "std_applied", "formats"):
         ss.pop(k, None)
 
 
@@ -85,6 +112,10 @@ def load_input(src_key: str, path: Path, opts: dict, name: str, knowledge_file: 
         ss.knowledge_text = ""
         return
     ss.pop("broken", None)
+    if PUBLIC and len(ds.records) > PUBLIC_MAX_RECORDS:
+        st.error(f"The online version takes files of up to {PUBLIC_MAX_RECORDS:,} records; this one has "
+                 f"{len(ds.records):,}. Run the app on your own computer for larger files (see the README).")
+        return
     ds.name = name
     ss.src_key, ss.ds, ss.history, ss.calls = src_key, ds, [], []
     kf = KNOWLEDGE / knowledge_file if knowledge_file else None
@@ -111,6 +142,12 @@ def knowledge_text() -> str | None:
 
 
 def client_for(d):
+    if PUBLIC and ss.spec.provider != "fake" and (session_cost() or 0) >= PUBLIC_SESSION_USD:
+        st.warning("This session has used its share of the online model, so the offline demo model takes over. "
+                   "To keep using a real model, run the app on your own computer with your own API key.")
+        client = make_client(FAKE)
+        client.dataset = d
+        return client
     client = make_client(ss.spec)
     if ss.spec.provider == "fake":
         client.dataset = d
@@ -122,6 +159,11 @@ def log_event(entry: dict) -> None:
     entry = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "dataset": ss.ds.name, "model": ss.spec.name, **entry}
     with DECISION_LOG.open("a") as fh:
         fh.write(json.dumps(entry, default=str) + "\n")
+
+
+def unmapped_count(plan) -> int:
+    """Distinct values the model gave no category for (they are set to the unknown label with confidence 0)."""
+    return sum(1 for v, c in plan.mapping.items() if c == plan.unknown_label and not plan.confidence.get(v))
 
 
 def data_format(ds) -> str:
@@ -256,12 +298,13 @@ with st.sidebar:
         # (a local model is slow; choose it on purpose)
         first = next((m for m in (DEFAULT_MODEL, picked.get("model")) if m in names), FAKE.name)
         choice = st.selectbox("Foundation model", names, index=names.index(first), key=f"model-{fmt}",
-                              help="Default: the model that wrote the best fixes in the final test. Change it for a "
-                                   "reason, e.g. a cheaper model, or a local one so data never leaves your computer.")
-        st.caption(f"Default: {DEFAULT_MODEL}, best at fixing in the final test (highest cost)"
-                   + ("" if DEFAULT_MODEL in names else " (not available: no API key)") + ". "
-                   + (f"Cheapest near the best at finding issues in {fmt} data: {picked['model']}."
-                      if picked.get("model") else ""))
+                              help="Default: the best cleaner in the final evaluation for its cost. Change it for a "
+                                   "reason, e.g. a cheaper or faster model, or a local one so data never leaves your "
+                                   "computer.")
+        st.caption(f"Default: {DEFAULT_MODEL}, level with the best model in the final evaluation at a quarter of "
+                   "its cost" + ("" if DEFAULT_MODEL in names else " (not available: no API key)") + ". "
+                   + ("The online version offers this model only." if PUBLIC
+                      else "Cheaper and faster, slightly lower: claude-haiku-5-5."))
         spec = options[names.index(choice)]
         if ss.get("spec") is None or ss.spec.name != spec.name:
             ss.spec = spec
@@ -338,6 +381,7 @@ if "result" not in ss:
         client = make_client(ss.spec)
         if ss.spec.provider == "fake":
             client.dataset = ds
+        started = time.time()  # the analysis time is logged, so the case study can report it
         with st.status("Analysing…", expanded=True) as status:
             st.write("Profiling fields and understanding what they mean…")
             bar = st.progress(0.0)
@@ -358,6 +402,8 @@ if "result" not in ss:
             if errors:
                 st.warning(f"{len(errors)} model call(s) failed: {errors[0][:200]}")
             status.update(label="Done", state="complete", expanded=False)
+        log_event({"decision": "analysed", "seconds": round(time.time() - started, 1),
+                   "issues": len(res.verified), "model_calls": len(res.calls) + sum(1 for r in recs.values() if r.call)})
         ss.result, ss.recs, ss.decisions, ss.why, ss.editing = res, recs, {}, {}, set()
         ss.result_knowledge = knowledge
         ss.recs_feedback_n = ss.result_feedback_n = len(ss.feedback)
@@ -508,6 +554,7 @@ with tab_review:
         ss.ds = new
         ss.applied = ss.get("applied", set()) | {i.id for i in approved}
         ss.changes = ss.get("changes", []) + log.entries
+        log_event({"decision": "applied", "n_issues": len(approved), "n_cells": len(log.entries)})
         st.rerun()
     if a2.button("Undo last apply", disabled=not ss.history):
         ss.ds = ss.history.pop()
@@ -531,9 +578,32 @@ with tab_groups:
                "before anything is written.")
     cands = candidate_fields(ss.ds)
     plans = ss.setdefault("std", {})
+    applied_std = ss.setdefault("std_applied", {})
     if not cands:
         st.info("No category-like text fields found in this data.")
     else:
+        # one row per field that could be grouped, so the analyst sees what is done and what is left
+        summary = []
+        for c in cands:
+            e, a = plans.get(c["field"]), applied_std.get(c["field"])
+            p_ = e["plan"] if e else None
+            n_unmapped = unmapped_count(p_) if e and e["mapped"] else None
+            if a:
+                status = f"Applied at {a['time']} ({a['short']})"
+            elif e and e["mapped"]:
+                status = "Mapped, not applied yet"
+            elif e and not p_.applicable:
+                status = "Model: not a category field"
+            elif e:
+                status = "Categories proposed, not mapped yet"
+            else:
+                status = "Not asked yet"
+            summary.append({"field": c["label"][:60], "distinct values": c["n_distinct"],
+                            "categories": str(len(p_.categories)) if p_ else "–",
+                            "not mapped": "–" if n_unmapped is None else str(n_unmapped), "status": status})
+        n_prop = sum(1 for c in cands if c["field"] in plans)
+        st.markdown(f"**{len(cands)} field(s) could be grouped: {n_prop} proposed, {len(applied_std)} applied.**")
+        st.dataframe(pd.DataFrame(summary), width="stretch", hide_index=True)
         options = {f"{c['label'][:70]}  ·  {c['n_distinct']} distinct values": c["field"] for c in cands}
         f = options[st.selectbox("Field", list(options), key="std-field")]
         if st.button("Propose categories", key=f"prop-{f}"):
@@ -580,6 +650,30 @@ with tab_groups:
                 entry["mapped"] = dict(plan.mapping)
                 st.rerun()
 
+            done = applied_std.get(f)
+            if done:
+                st.success(f"✅ Grouping applied at {done['time']}: {done['n_records']:,} records grouped into "
+                           f"{done['n_categories']} categories, written to {done['where']}. "
+                           "See the Data tab; Undo last apply takes it back.")
+                if done.get("preview"):
+                    st.dataframe(pd.DataFrame(done["preview"]), width="stretch", hide_index=True)
+            if entry["mapped"] and unmapped_count(plan):
+                st.error(f"{unmapped_count(plan)} of {len(plan.mapping)} distinct values could not be mapped by the "
+                         f"model and are set to '{plan.unknown_label}'. Map just these again (your category list "
+                         "and the other mappings are kept), or check them in the table below.")
+                if st.button(f"Map the {unmapped_count(plan)} unmapped values again", key=f"remap-{f}"):
+                    todo = [v for v, c in plan.mapping.items()
+                            if c == plan.unknown_label and not plan.confidence.get(v)]
+                    n_before = len(plan.calls)
+                    bar = st.progress(0.0)
+                    map_all(ss.ds, plan, client_for(ss.ds), knowledge_text(), fb_text(f), only=todo,
+                            progress=lambda b, n: bar.progress((b + 1) / n,
+                                                               text=f"Mapping unmapped values: batch {b + 1} of {n}"))
+                    ss.calls += plan.calls[n_before:]
+                    entry["mapped"] = dict(plan.mapping)
+                    log_event({"field": f, "decision": "remapped", "n_values": len(todo),
+                               "still_unmapped": unmapped_count(plan)})
+                    st.rerun()
             if entry["mapped"]:
                 groups = plan.groups(ss.ds)
                 st.markdown("**2. Result by category**")
@@ -605,7 +699,11 @@ with tab_groups:
                 mode = st.radio("Write the result to", ["A new column (keep the original values)",
                                                         "The original column (replace values)"],
                                 key=f"mode-{f}", horizontal=True)
-                if st.button("Apply grouping", type="primary", key=f"apply-{f}"):
+                sig = hash((mode, tuple(sorted((r["_raw"], r["category"]) for r in edited.to_dict("records"))),
+                            tuple(sorted(plan.mapping.items()))))
+                same = bool(done) and done.get("sig") == sig
+                if st.button("Applied ✓ (change a mapping or the target to apply again)" if same else "Apply grouping",
+                             type="primary", key=f"apply-{f}", disabled=same):
                     changed = []
                     for r in edited.to_dict("records"):
                         if plan.mapping.get(r["_raw"]) != r["category"]:
@@ -615,14 +713,23 @@ with tab_groups:
                     if changed:
                         ss.feedback.add("modified", f, "category_mapping", "",
                                         "corrected category mappings: " + "; ".join(changed[:15]))
-                    new, log = apply_plan(ss.ds, plan, "replace" if mode.startswith("The original") else "new_column")
+                    replace = mode.startswith("The original")
+                    new, log = apply_plan(ss.ds, plan, "replace" if replace else "new_column")
+                    n_records = len(log) if replace else (log[-1].get("n_values", 0) if log else 0)
+                    top = Counter(v for _, v in ss.ds.values(f) if as_text(v).strip()).most_common()
+                    preview = [{"original": show(v), "category": plan.mapping.get(as_text(v), plan.unknown_label),
+                                "records": n} for v, n in top if plan.mapping.get(as_text(v)) != as_text(v)][:8]
+                    applied_std[f] = {"time": time.strftime("%H:%M"), "n_records": n_records,
+                                      "n_categories": len(set(plan.mapping.values())), "sig": sig,
+                                      "where": "the original column" if replace
+                                      else f"a new column '{ss.ds.labels.get(f, f)} (standardized)'",
+                                      "short": "original column" if replace else "new column", "preview": preview}
                     ss.history.append(ss.ds)
                     ss.ds = new
                     ss.changes = ss.get("changes", []) + log
                     log_event({"field": f, "decision": "standardized", "n_categories": len(plan.categories),
                                "n_distinct_values": len(plan.mapping), "n_corrected_by_analyst": len(changed),
                                "mode": mode, "categories": plan.category_names()})
-                    st.success(f"Applied. {len(changed)} mapping(s) corrected by you; see the Data tab.")
                     st.rerun()
 
 # ---------------------------------------------------------------------------------- standardise formats

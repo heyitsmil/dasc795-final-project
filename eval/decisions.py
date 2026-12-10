@@ -82,7 +82,80 @@ def _table(title: str, groups: dict[str, dict], label: str) -> list[str]:
     return lines + [""]
 
 
-def summarize(events: list[dict]) -> tuple[str, dict]:
+IDLE_MIN = 5  # a gap of more than this many minutes with no action and no model call is a break, not work
+CALLS = ROOT / "logs" / "fm_calls.jsonl"
+
+
+def read_calls(path: Path) -> list[dict]:
+    """Model calls (time = when the answer arrived, latency_s = how long it took)."""
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if e.get("time"):
+            out.append(e)
+    return out
+
+
+def timing(events: list[dict], calls: list[dict] | None = None, idle_min: float = IDLE_MIN) -> dict:
+    """Active time per round. Each "Find issues" run starts a round, at the "analysed" event's time minus its
+    duration; the round lasts until the next round starts. Within a round, time counts as work while the model is
+    answering (the analysis, and any model call in the log, such as grouping or a "why" question) and between
+    two of the analyst's actions that are at most idle_min minutes apart. Longer gaps are breaks and are not
+    counted, nor is anything after the round's last action. Waiting for the model is the time a call was running;
+    the rest of the active time is the analyst's."""
+    from datetime import datetime, timedelta
+    t = lambda x: datetime.fromisoformat(x)
+    out = {}
+    for key in sorted({(e.get("dataset"), e.get("model")) for e in events}, key=str):
+        ev = sorted((e for e in events if (e.get("dataset"), e.get("model")) == key and e.get("time")),
+                    key=lambda e: t(e["time"]))
+        starts = [t(e["time"]) - timedelta(seconds=e.get("seconds") or 0) for e in ev if e.get("decision") == "analysed"]
+        runs = [e for e in ev if e.get("decision") == "analysed"]
+        for i, (start, run) in enumerate(zip(starts, runs), 1):
+            end = starts[i] if i < len(starts) else None
+            inside = lambda x: start <= x and (end is None or x < end)
+            busy = [(start, t(run["time"]))]  # the analysis itself
+            busy += [(t(c["time"]) - timedelta(seconds=c.get("latency_s") or 0), t(c["time"]))
+                     for c in calls or [] if c.get("model") == key[1] and inside(t(c["time"]))
+                     and t(c["time"]) > t(run["time"])]
+            busy.sort()
+            merged = []  # model-busy time, overlaps merged
+            for s_, e_ in busy:
+                if merged and s_ <= merged[-1][1]:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], e_))
+                else:
+                    merged.append((s_, e_))
+            points = sorted({start} | {t(e["time"]) for e in ev if inside(t(e["time"]))}
+                            | {x for iv in merged for x in iv})
+            covered = lambda a, b: any(s_ <= a and b <= e_ for s_, e_ in merged)
+            active = sum((b - a).total_seconds() for a, b in zip(points, points[1:])
+                         if covered(a, b) or (b - a).total_seconds() <= idle_min * 60)
+            model = sum((e_ - s_).total_seconds() for s_, e_ in merged)
+            out[f"{key[0]} / {key[1]} / round {i}"] = {
+                "total_min": round(active / 60, 1), "model_min": round(model / 60, 1),
+                "review_min": round(max(active - model, 0) / 60, 1), "issues": run.get("issues") or 0,
+                "model_calls": (run.get("model_calls") or 0) + len(busy) - 1}
+    return out
+
+
+def drop_excluded(events: list[dict], calls: list[dict] | None) -> tuple[list[dict], list[dict], list[dict]]:
+    """Leave out stretches of a session the analyst chose to exclude. An "excluded" event in the log gives the
+    stretch (from, to) and the reason; the events and model calls inside it are kept in the logs but not counted.
+    Returns (events, calls, exclusions)."""
+    excl = [e for e in events if e.get("decision") == "excluded"]
+    inside = lambda x: any(w["from"] <= x <= w["to"] for w in excl)
+    events = [e for e in events if e.get("decision") != "excluded" and not inside(e.get("time", ""))]
+    calls = [c for c in calls or [] if not inside(c.get("time", ""))]
+    return events, calls, excl
+
+
+def summarize(events: list[dict], calls: list[dict] | None = None) -> tuple[str, dict]:
+    events, calls, excluded = drop_excluded(events, calls)
     issue = [e for e in events if e.get("decision") in ISSUE_DECISIONS]
     overall = rates(issue)
     kinds = Counter(e.get("decision") for e in events)
@@ -121,6 +194,22 @@ def summarize(events: list[dict]) -> tuple[str, dict]:
         if data["modifications"]:
             lines += ["### How the analyst modified suggestions", ""]
             lines += [f"- {k}: {v}" for k, v in sorted(data["modifications"].items(), key=lambda x: -x[1])] + [""]
+    data["timing"] = timing(events, calls)
+    if data["timing"]:
+        lines += ["### Time spent", "", "| Round | Total (min) | Waiting for the model | Reviewing | Issues | Model calls |",
+                  "|---|---|---|---|---|---|"]
+        lines += [f"| {k} | {v['total_min']} | {v['model_min']} | {v['review_min']} | {v['issues']} | {v['model_calls']} |"
+                  for k, v in data["timing"].items()]
+        tot = {x: round(sum(v[x] for v in data["timing"].values()), 1) for x in ("total_min", "model_min", "review_min")}
+        n_iss = sum(v["issues"] for v in data["timing"].values())
+        n_calls = sum(v["model_calls"] for v in data["timing"].values())
+        lines += [f"| **All rounds** | {tot['total_min']} | {tot['model_min']} | {tot['review_min']} | {n_iss} | {n_calls} |",
+                  "", f"Each Find issues run is a round. Only active time counts: model calls, and gaps of at most {IDLE_MIN} "
+                  "minutes between the analyst's actions; longer gaps are breaks. Model calls include grouping and "
+                  "\"why\" questions when the call log is given.", ""]
+    if excluded:
+        lines += ["### Excluded", ""] + [f"- {w['from']} to {w['to']}: {w.get('reason', '')}" for w in excluded] + [""]
+    data["excluded"] = excluded
     lines += ["### Other review steps", "",
               f"- Questions asked (\"Why?\"): {kinds.get('asked', 0)}; comments: {kinds.get('comment', 0)}; "
               f"rejections with a reason: {data['reasons_given']}",
@@ -139,9 +228,10 @@ def main() -> None:
     ap.add_argument("--log", type=Path, default=LOG)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--dataset")
+    ap.add_argument("--calls", type=Path, default=CALLS, help="model call log, for the time spent waiting")
     ap.add_argument("--include-demo", action="store_true", help="include sessions with the offline demo model")
     args = ap.parse_args()
-    text, _ = summarize(read(args.log, args.include_demo, args.dataset))
+    text, _ = summarize(read(args.log, args.include_demo, args.dataset), read_calls(args.calls))
     args.out.write_text(text)
     print(text)
     print(f"wrote {args.out}")

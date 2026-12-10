@@ -255,3 +255,76 @@ def test_recommend_drops_a_fix_that_empties_values(tmp_path):
                   ["1:n"], 0.9, "fm", status="verified", cells=[("1", "n")])
     rec = recommend(ds, issue, Broken(ModelSpec("b", "anthropic", "b"), cache_dir=tmp_path, log_path=tmp_path / "l"))
     assert rec.action is None and "would empty 1 value" in rec.error and "296,307" in rec.error
+
+
+def test_map_all_splits_a_cut_off_batch(tmp_path):
+    """A mapping answer cut off at the output limit is asked again in halves, so no value is left unmapped."""
+    import json as _json
+    from fmclean.fm.client import FMResult
+    from fmclean.standardize import Plan, map_all
+    words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet",
+             "kilo", "lima", "mike", "november", "oscar", "papa", "quebec", "romeo", "sierra", "tango",
+             "uniform", "victor", "whiskey", "xray"]
+    p = tmp_path / "w.csv"
+    p.write_text("id,weight\n" + "\n".join(f"{i},kg {w}" for i, w in enumerate(words)))
+    ds = load(p, id_column="id")
+    client = make_client(ModelSpec("fake", "fake", "fake"), log_path=tmp_path / "l.jsonl")
+    client.dataset = ds
+    real = client.complete_json
+
+    def cut_off_long_lists(system, user, schema, schema_name="", **kw):
+        if schema_name == "category_mapping" and len(_json.loads(user.rsplit("):\n", 1)[1])) > 8:
+            return FMResult(data=None, raw_text='{"mappings": [', schema_valid=False, stop_reason="MAX_TOKENS")
+        return real(system, user, schema, schema_name=schema_name, **kw)
+
+    client.complete_json = cut_off_long_lists
+    plan = Plan("weight", "Weight", True, "", [{"name": "kg", "description": ""}], [], "Unknown")
+    plan = map_all(ds, plan, client, batch_size=24)
+    assert not plan.problems  # nothing left unmapped
+    assert all(plan.mapping[f"kg {w}"] == "kg" for w in words)
+    assert len(plan.calls) == 7  # 24 cut off -> 12, 12 cut off -> 6, 6, 6, 6
+
+
+def _words_setup(tmp_path):
+    words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet",
+             "kilo", "lima", "mike", "november", "oscar", "papa", "quebec", "romeo", "sierra", "tango",
+             "uniform", "victor", "whiskey", "xray"]
+    p = tmp_path / "w.csv"
+    p.write_text("id,weight\n" + "\n".join(f"{i},kg {w}" for i, w in enumerate(words)))
+    ds = load(p, id_column="id")
+    client = make_client(ModelSpec("fake", "fake", "fake"), log_path=tmp_path / "l.jsonl")
+    client.dataset = ds
+    return words, ds, client
+
+
+def test_map_all_stops_on_a_provider_error_and_maps_the_rest_later(tmp_path):
+    """A provider error (e.g. a spending cap) stops mapping at once, without splitting or retrying; mapping
+    only the unmapped values later fills them in and keeps the mappings already made."""
+    from fmclean.fm.client import FMResult
+    from fmclean.standardize import Plan, map_all
+    words, ds, client = _words_setup(tmp_path)
+    real = client.complete_json
+    state = {"calls": 0, "cap": True}
+
+    def capped(system, user, schema, schema_name="", **kw):
+        if schema_name == "category_mapping":
+            state["calls"] += 1
+            if state["cap"] and state["calls"] > 1:
+                return FMResult(data=None, raw_text="", schema_valid=False, error="429 spending cap")
+        return real(system, user, schema, schema_name=schema_name, **kw)
+
+    client.complete_json = capped
+    plan = Plan("weight", "Weight", True, "", [{"name": "kg", "description": ""}], [], "Unknown")
+    plan = map_all(ds, plan, client, batch_size=8)
+    assert state["calls"] == 2  # first batch answered, second refused, nothing more sent
+    assert plan.error == "429 spending cap"
+    assert len(plan.unmapped) == 16 and any("could not be sent" in p for p in plan.problems)
+    first = {v: plan.mapping[v] for v in plan.mapping if plan.mapping[v] == "kg"}
+    assert len(first) == 8
+
+    state["cap"] = False
+    todo = [v for v, c in plan.mapping.items() if c == "Unknown" and not plan.confidence.get(v)]
+    plan = map_all(ds, plan, client, batch_size=8, only=todo)
+    assert plan.error is None and not plan.unmapped and not plan.problems
+    assert all(plan.mapping[f"kg {w}"] == "kg" for w in words)
+    assert state["calls"] == 2 + 2  # only the 16 leftovers were sent

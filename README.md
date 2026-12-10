@@ -18,10 +18,10 @@ load -> statistics -> Stage A: meaning (FM)
 
 ## Try it
 
-**Online demo:** https://dasc795-fm-cleaner.streamlit.app/ (for now it runs the demo model; a real model
-will be added).
+**Online:** https://dasc795-fm-cleaner.streamlit.app/ runs the tool with Gemini 3.8 Flash, the default
+model, on files of up to 2,000 records.
 
-On your own computer:
+On your own computer (larger files, other models, your own API keys):
 
 ```bash
 git clone https://github.com/heyitsmil/dasc795-final-project.git
@@ -39,6 +39,8 @@ To use a real model, copy `.env.example` to `.env` and add your API keys; the mo
 2. Click **Find issues**.
 3. For each issue: Accept, Modify, Reject, or ask Why?
 4. Click **Apply**. Undo restores the previous version; the cleaned file and a change log can be downloaded.
+
+A step-by-step guide to every tab is in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
 Other tabs: **Group categories** (values that mean the same thing, e.g. `Lab` and `Labrador`),
 **Standardise formats** (dates, phone numbers, ...) and **Feedback** (reasons, questions and comments,

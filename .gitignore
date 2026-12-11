@@ -17,3 +17,16 @@ colab/fm_cache*.zip
 paper/
 slide_screenshots/
 notes/
+
+# development results not reported in the paper (kept locally)
+eval/results/pilot_v*
+eval/results/smoke_v18_*
+eval/results/local_llama_*
+eval/results/selection_runs.csv
+eval/results/selection_summary.md
+eval/results/v6_selected_models.json
+eval/results/semantic_injected_*
+eval/results/cases_fake.*
+eval/results/fewshot_dev_*
+eval/results/fewshot_dev3_*
+eval/results/fewshot_summary.md

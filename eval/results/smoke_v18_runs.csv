@@ -1,2 +1,0 @@
-config,model,model_id,prompt_version,few_shot,few_shot_stages,dataset,records,run,issues,recommendations,accepted_changes,detect_f1,clean_precision,clean_recall,clean_f1,n_wrong,n_changed,n_correct,lenient_precision,lenient_recall,lenient_f1,n_calls,call_errors,schema_valid_rate,cost_usd,median_latency_s,wall_s
-claude-haiku-5-5 (few-shot 32),claude-haiku-5-5,claude-haiku-5-5,v18,32,both,beers,300,0,21,21,19,0.9733,0.719,0.6055,0.6574,545,459,330,0.6168,0.4893,0.5457,32,0,1.0,0.0245,4.26,100.3

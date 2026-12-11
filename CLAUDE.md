@@ -1,4 +1,4 @@
-# Reducing Manual Data Cleaning Effort Using Foundation Models for Tables and JSON
+# Analyst-in-the-Loop Data Cleaning with Foundation Models for Tables and Nested JSON
 
 DASC/CS 795 project. An analyst-in-the-loop cleaning tool for tables and nested JSON: a foundation model
 (FM) interprets the data and proposes checks and fixes, rule-based verification checks them on the full
